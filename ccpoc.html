@@ -4000,7 +4000,7 @@ function renderBothTeamsSummary(card,first,second,overNo,balls,liveData){
 }
 
 
-// Milestone celebrations (Layout 4 only). No fabricated stats or historical replay.
+// Milestone celebrations (Layouts 4 and 7). No fabricated stats or historical replay.
 const milestoneEnabled = !/^(0|false|off)$/i.test(params.get('milestones')||'1');
 const milestoneDemo = /^(1|true|yes|on)$/i.test(params.get('milestoneDemo')||'false');
 const milestoneDefs = {
@@ -4062,7 +4062,7 @@ function milestonePlayNext(){
 // Optional visual QA: play every defined milestone, sequentially, 10 seconds
 // after page load. Does not change scores, live milestone tracking, or API data.
 function startMilestoneDemo(){
-  if(!milestoneDemo || overlayLayout!=='4' || (params.get('view')||'').trim()==='8')return;
+  if(!milestoneDemo || !['4','7'].includes(overlayLayout) || (params.get('view')||'').trim()==='8')return;
   const samples=[
     ['team50','','TEAM TOTAL'],['team100','','TEAM TOTAL'],
     ['team150','','TEAM TOTAL'],['team200','','TEAM TOTAL'],
@@ -4214,12 +4214,12 @@ function hatProcess(payload,inning,allowCelebration=true){
   return detected;
 }
 function observeHatTrick(data,inning,preMatch,onBreak,isFinished){
-  if(milestoneDemo||!milestoneEnabled||overlayLayout!=='4'||preMatch)return;
+  if(milestoneDemo||!milestoneEnabled||!['4','7'].includes(overlayLayout)||preMatch)return;
   const payload=hatTrickFeed||data;
   hatProcess(payload,inning,!onBreak&&!isFinished);
 }
 async function fetchHatTrickFeed(){
-  if(!hatTrickFeedUrl || !milestoneEnabled || overlayLayout!=='4')return;
+  if(!hatTrickFeedUrl || !milestoneEnabled || !['4','7'].includes(overlayLayout))return;
   try{
     const response=await fetch(hatTrickFeedUrl,{cache:'no-store'});
     if(!response.ok)throw Error('Hat-trick feed HTTP '+response.status);
@@ -4228,7 +4228,7 @@ async function fetchHatTrickFeed(){
 }
 
 function observeMilestones(data,v,second,t1,t2,preMatch,onBreak,isFinished){
-  if(milestoneDemo||!milestoneEnabled||overlayLayout!=='4'||preMatch)return;
+  if(milestoneDemo||!milestoneEnabled||!['4','7'].includes(overlayLayout)||preMatch)return;
   const now=milestoneRead(data,v,second,t1,t2);
   const prev=milestoneBaseline;
   const changedInning=!prev||prev.inning!==now.inning;
@@ -4839,6 +4839,7 @@ window.addEventListener('resize',()=>{if(document.body.classList.contains('layou
 
 'use strict';const p=new URLSearchParams(location.search),demo=false;const opacity=Number(p.get('opacity')??'.8');document.getElementById('ccL7').style.setProperty('--opacity',String(Number.isFinite(opacity)?Math.max(0,Math.min(1,opacity)):.8));const $=id=>document.getElementById('ccL7_'+id);const str=(x,f='')=>x==null||x===''?f:String(x);const get=(o,k,f='')=>str(o?.[k],f);const num=x=>Number(x);const abbr=s=>str(s,'TEAM').trim().split(/\s+/).map(w=>w[0]).join('').slice(0,3).toUpperCase();function message(s){$('message').textContent=s;$('message').classList.toggle('visible',!!s)}function logo(id,initialId,src,name){const e=$(id);if(!e)return;const path=String(src??'').trim();let img=e.querySelector('img');if(!path){if(img)img.remove();return;}let href;try{href=path.startsWith('http')?path:new URL(path,'https://cricclubs.com').href;}catch{return;}if(!img){img=document.createElement('img');img.alt='';e.append(img);}if(img.getAttribute('src')!==href)img.src=href;img.onerror=()=>{img.style.display='none';};img.style.display='';}
 let lastBallSignature='';
+let lastBallOvers='';
 function formatL7Delivery(raw){
   const source=raw&&typeof raw==='object'?(raw.ballResult??raw.result??raw.runs??raw.delivery??''):raw;
   const value=String(source??'').trim();
@@ -4910,7 +4911,7 @@ function setBalls(arr,overs){
   const total=typeof thisOverRuns==='function'?thisOverRuns(recent):null;
   $('overRuns').textContent='('+(total==null?0:total)+' runs)';
   const signature=JSON.stringify(recent);
-  if(signature===lastBallSignature)return;
+  if(signature===lastBallSignature){lastBallOvers=String(overs??'');return;}
   // Detect a newly appended ball even when the API exposes a rolling window.
   // Do not animate initial load, corrections, unchanged polls or over resets.
   let animateIndex=-1;
@@ -4925,11 +4926,18 @@ function setBalls(arr,overs){
         // Sliding window: old first delivery dropped and new one appended.
         const slide=recent.length===previous.length && recent.length>1 &&
           previous.slice(1).every((ball,i)=>same(ball,recent[i]));
-        if(prefix || slide)animateIndex=recent.length-1;
+        // Some feeds replace the last placeholder in place instead of appending.
+        // Only animate that replacement when the legal-ball count advanced.
+        const lastReplaced=recent.length===previous.length &&
+          previous.slice(0,-1).every((ball,i)=>same(ball,recent[i])) &&
+          !same(previous[previous.length-1],recent[recent.length-1]) &&
+          lastBallOvers!=='' && String(overs??'')!==lastBallOvers;
+        if(prefix || slide || lastReplaced)animateIndex=recent.length-1;
       }
     }catch(e){}
   }
   lastBallSignature=signature;
+  lastBallOvers=String(overs??'');
   const fragment=document.createDocumentFragment();
   recent.forEach((raw,i)=>{
     const formatted=formatL7Delivery(raw);
