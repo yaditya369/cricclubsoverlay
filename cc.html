@@ -1,9 +1,10 @@
 
 <!DOCTYPE html>
+
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
 <title>Cricket Score Overlay</title>
 <style>
 *{box-sizing:border-box}
@@ -890,41 +891,21 @@ body.show-full-break .overlay{display:none!important}
 @media (max-aspect-ratio: 1/1){#fullInningsBreak{left:1%;right:1%;font-size:10px;max-height:92dvh}.ib-grid{grid-template-columns:1fr}.ib-table{font-size:10px}.ib-table td,.ib-table th{padding:4px 3px}.ib-header{padding:6px}.ib-right{grid-template-columns:1fr}.ib-panel h3{font-size:12px}}
 
 /* Compact landscape summary: centered for 5 seconds after each completed over. */
-#overSummary{display:none;position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(660px,88vw);z-index:200;box-sizing:border-box;color:#f6fbff;font:600 clamp(11px,1.05vw,16px)/1.35 system-ui,Arial,sans-serif;background:rgba(9,35,63,.96);border:2px solid #277cc2;border-radius:12px;padding:10px;box-shadow:0 10px 35px #0009;pointer-events:none}
-body.show-over-summary #overSummary{display:block}
-body.show-over-summary .overlay,body.show-over-summary #fullInningsBreak{display:none!important}
-.os-head,.os-foot{background:#146cb5;border-radius:5px;padding:7px 10px;display:flex;justify-content:space-between;gap:10px;align-items:center}
-.os-head{font-weight:900;letter-spacing:.6px}.os-score{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 5px}.os-score strong{font-size:clamp(20px,2.1vw,29px)}
-.os-second-score{border-top:1px solid #466784;padding-top:7px}.os-second-score[hidden]{display:none!important}.os-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.os-panel{background:#193c60;border-radius:6px;padding:9px 12px;min-width:0}.os-panel h3{color:#afcbe6;margin:0 0 8px;font-size:12px;letter-spacing:.6px}.os-row{display:flex;justify-content:space-between;gap:10px;padding:3px 0;font-variant-numeric:tabular-nums}.os-row span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.os-row span:last-child{white-space:nowrap}.os-foot{margin-top:9px;font-size:12px}
+
+
+
+
+
+
 @media(max-width:520px){#overSummary{width:95vw;padding:6px}.os-panel{padding:6px}.os-grid{gap:5px}.os-row{font-size:10px}.os-foot{font-size:10px}}
 /* Match summary: center each team score independently of name/overs widths. */
-#overSummary .os-score {
-  display: grid !important;
-  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) !important;
-  align-items: center;
-  column-gap: 12px;
-}
-#overSummary .os-score > span:first-child {
-  min-width: 0;
-  text-align: left;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-#overSummary .os-score > strong {
-  justify-self: center;
-  text-align: center;
-  white-space: nowrap;
-  font-variant-numeric: tabular-nums;
-}
-#overSummary .os-score > span:last-child {
-  justify-self: end;
-  text-align: right;
-  white-space: nowrap;
-}
+
+
+
+
 
 /* Keep the second innings row hidden despite the higher-specificity centered grid. */
-#overSummary .os-second-score[hidden] { display: none !important; }
+
 
 /* Money Heist-inspired crimson broadcast theme; theme=red. */
 .layout2.theme-red, .overlay.theme-red {
@@ -969,16 +950,10 @@ body.show-over-summary .overlay,body.show-over-summary #fullInningsBreak{display
 .overlay.theme-red .ball.boundary { background: #f1c76c !important; border-color: #ffe2a4 !important; color: #401017 !important; }
 .overlay.theme-red .ball.six { background: #f5e9df !important; border-color: #fff !important; color: #6f0c1b !important; }
 /* Match summary and innings-break panels share the selected red palette. */
-body.theme-red-active #overSummary {
-  background: rgba(68, 7, 16, var(--overlay-opacity, .70)) !important;
-  border-color: #e43a4a !important;
-  color: #fff6f2 !important;
-  font-family: "Arial Narrow", "Roboto Condensed", Arial, sans-serif !important;
-}
-body.theme-red-active #overSummary .os-head,
-body.theme-red-active #overSummary .os-foot { background: rgba(184, 20, 41, var(--overlay-opacity, .70)) !important; }
-body.theme-red-active #overSummary .os-panel { background: rgba(117, 19, 32, var(--overlay-opacity, .70)) !important; }
-body.theme-red-active #overSummary .os-panel h3 { color: #ffd9c8 !important; }
+
+
+
+
 body.theme-red-active #fullInningsBreak { border-color: #e43a4a !important; }
 body.theme-red-active #fullInningsBreak .ib-header,
 body.theme-red-active #fullInningsBreak .ib-foot { background: rgba(165, 16, 37, var(--overlay-opacity, .70)) !important; }
@@ -1095,8 +1070,8 @@ body::before, body::after { content: none !important; }
   background: transparent !important;
 }
 /* Match summary and innings break surfaces use the same query-controlled alpha. */
-body:not(.theme-red-active) #overSummary {background:rgba(9,35,63,var(--overlay-opacity,.70)) !important;}
-body:not(.theme-red-active) #overSummary .os-panel {background:rgba(25,60,96,var(--overlay-opacity,.70)) !important;}
+
+
 body:not(.theme-red-active) #fullInningsBreak .ib-header,
 body:not(.theme-red-active) #fullInningsBreak .ib-panel,
 body:not(.theme-red-active) #fullInningsBreak .ib-foot {
@@ -1259,8 +1234,84 @@ body.show-final-result .overlay.layout2 .top { display:grid!important; }
  .layout2 .prematch-emblem {width:28px!important;height:28px!important;}
  .layout2 .prematch-versus {font-size:18px!important;}
 }
+
+/* Isolated, responsive MH end-of-over component; no changes to scoreboard selectors. */
+
+
+
+
+
+
+
+
+
+
+@media(max-height:500px){#overSummary.os-v2{padding:7px!important;top:calc((100dvh - 70px)/2)!important}#overSummary.os-v2 .os-head{padding:5px 10px}#overSummary.os-v2 .os-score{padding:4px}#overSummary.os-v2 .os-deliveries{margin:0 0 5px;min-height:29px}#overSummary.os-v2 .os-ball{width:27px;height:27px;flex-basis:27px;font-size:12px}#overSummary.os-v2 .os-metric{padding:4px 2px}#overSummary.os-v2 .os-metric strong{font-size:16px}#overSummary.os-v2 .os-metrics{margin-bottom:5px}#overSummary.os-v2 .os-panel{padding:6px}#overSummary.os-v2 .os-panel h3{margin-bottom:3px}#overSummary.os-v2 .os-situation{padding:6px;margin-top:5px}#overSummary.os-v2 .os-foot{display:none}}
+
+/* L7 approved broadcast reference: isolated visual skin, tune these variables only. */
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+@media(max-height:440px){body.layout7-active #overSummary.os-v2{padding:15px 9px 6px!important}body.layout7-active #overSummary.os-v2 .os-situation{padding:3px!important}body.layout7-active #overSummary.os-v2 .os-deliveries{margin-bottom:3px!important}}
+/* Layout 7: keep target inside the chase panel, aligned with the chase metrics. */
+
+
+
 </style>
 
+<style id="layout7-approved-summary-visual-v3">
+/* Layout 7 only. Broadcast-size reference proportions; leave the footer scoreboard untouched. */
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+@media(max-height:560px){body.layout7-active #overSummary.os-v2{width:min(1000px,82vw)!important;padding:17px 26px 12px!important;border-radius:22px!important}body.layout7-active #overSummary.os-v2 .os-head{height:34px;top:-19px;font-size:clamp(16px,2vw,25px)!important}body.layout7-active #overSummary.os-v2 .os-deliveries{min-height:42px!important;margin:0 0 7px!important}body.layout7-active #overSummary.os-v2 .os-ball{width:clamp(29px,3.6vw,45px)!important;height:clamp(29px,3.6vw,45px)!important;flex-basis:clamp(29px,3.6vw,45px)!important;font-size:clamp(14px,2vw,24px)!important}body.layout7-active #overSummary.os-v2 .os-metric{min-height:43px;padding:4px!important}body.layout7-active #overSummary.os-v2 .os-metrics{margin-bottom:8px!important}body.layout7-active #overSummary.os-v2 .os-panel h3{padding:4px 12px!important;margin-bottom:3px!important}body.layout7-active #overSummary.os-v2 .os-row{padding:4px 8px!important;margin:2px 0!important}body.layout7-active #overSummary.os-v2 .os-situation{margin-top:7px!important;padding:5px 10px!important}body.layout7-active #overSummary.os-v2 .os-score{padding:3px!important}}
+</style>
 <style id="match-result-legibility-fix">
 /* Match result: balanced two-team rows, with overs alongside scores. */
 #finalMatchResult{
@@ -1308,7 +1359,6 @@ body.show-final-result .overlay.layout2 .top { display:grid!important; }
  #finalMatchResult .mr-team strong{font-size:23px}
 }
 </style>
-
 <style id="layout2-grid-regression-fix">
 /* Restore the five-slot broadcast grid. Previous regression CSS replaced it
    with two columns while .team remained display:contents. */
@@ -1332,7 +1382,6 @@ body.show-final-result .overlay.layout2 .top { display:grid!important; }
 .overlay.layout2 .top .player-stats{white-space:nowrap!important}
 .overlay.layout2 .bottom.visible{position:relative!important;inset:auto!important;display:flex!important}
 </style>
-
 <style id="layout2-center-score-highlight">
 /* Match the darker lower information panel without changing layout or opacity controls. */
 .overlay.layout2 .top .team.left .scorebox {
@@ -1346,7 +1395,6 @@ body.show-final-result .overlay.layout2 .top { display:grid!important; }
 .overlay.layout2 .top .team.left .scorebox .score { color: #fff !important; }
 .overlay.layout2 .top .team.left .scorebox .meta { color: #d8e5f5 !important; }
 </style>
-
 <style id="prematch-single-header-fix">
 /* In pre-match/toss, show ONLY the VS header; never the live five-column grid. */
 .overlay.layout2.is-prematch > .top,
@@ -1354,7 +1402,6 @@ body.show-final-result .overlay.layout2 .top { display:grid!important; }
 .overlay.is-prematch > #prematchTemplate:not([hidden]) { display:grid !important; }
 .overlay.is-prematch .bottom { position:relative !important; }
 </style>
-
 <style id="layout2-compact-fixed-55px">
 /* Regression: override inherited flex-basis 70px/25px and outer 1px borders. */
 .overlay.layout2 {border-width:0!important;box-sizing:border-box!important;}
@@ -1442,7 +1489,6 @@ html body .overlay.theme-mh .bottom.visible {
  background-color:transparent!important;
 }
 </style>
-
 <style id="player-name-bold-plus-one-px">
 /* Only batsmen and bowler names: 11px -> 12px, regular -> bold. */
 html body .overlay.layout2:not(.is-prematch) > .top .player-name,
@@ -1460,7 +1506,6 @@ html body .overlay.layout2:not(.is-prematch) > .top .player-score {
   font-weight:700!important;
 }
 </style>
-
 <style id="layout2-45px-top-override">
 /* 45px top + unchanged 15px footer = 60px total; applies only to layout 2. */
 html body .overlay.layout2 {height:60px!important;min-height:60px!important;max-height:60px!important;}
@@ -1468,12 +1513,10 @@ html body .overlay.layout2 > .top,
 html body .overlay.layout2 > .prematch-template:not([hidden]) {flex:0 0 45px!important;height:45px!important;min-height:45px!important;max-height:45px!important;}
 html body .overlay.layout2.is-prematch > #prematchTemplate:not([hidden]) {height:45px!important;min-height:45px!important;max-height:45px!important;}
 </style>
-
 <style id="this-over-white-label">
 /* Keep THIS OVER white in every theme and both layouts. */
 html body .overlay .top .this-over-label .ball-label { color:#ffffff !important; }
 </style>
-
 <style id="bold-this-over-deliveries">
 /* Bold delivery values in THIS OVER, across themes and layouts. */
 html body .overlay .top .balls > .ball {font-weight:900!important;}
@@ -1547,7 +1590,6 @@ html body .overlay .top .balls > .ball {font-weight:900!important;}
  .overlay.layout3 #details2 .bowler-row .l3-bowler-initial {font-size:11px;}
 }
 </style>
-
 <style id="layout3-bowler-stacked-fix">
 /* Layout 3: portrait left; bowler name and bowling figures on SAME top row; THIS OVER on second row. */
 .overlay.layout3 #details2 .l3-bowler-block {display:grid!important;grid-template-columns:30px minmax(0,1fr);column-gap:5px;align-items:center;height:100%;min-height:0;width:100%;}
@@ -1562,7 +1604,6 @@ html body .overlay .top .balls > .ball {font-weight:900!important;}
 .overlay.layout3 #details2 .l3-bowler-block .ball {height:16px!important;min-width:16px!important;font-size:9px!important;padding:0 2px!important;}
 @media(max-width:650px){.overlay.layout3 #details2 .l3-bowler-block {grid-template-columns:24px minmax(0,1fr);column-gap:3px;}.overlay.layout3 #details2 .l3-bowler-block .l3-bowler-portrait {width:24px;height:35px;}}
 </style>
-
 <style id="layout4-gold-panels">
 /* Layout 4 only. No changes to the original layouts 1, 2, or 3. */
 html body .overlay.layout4,
@@ -1642,8 +1683,6 @@ html body .overlay.layout4.theme-graphite > .top {
   .overlay.layout4 > .top .team.right .identity {padding-right:12px!important;}
 }
 </style>
-
-
 <style id="layout4-final-refinements">
 /* Layout 4 exclusively: 50px top, existing 15px footer; bottom-aligned. */
 html body .overlay.layout4:not(.is-prematch) {
@@ -1688,8 +1727,6 @@ html body .overlay.layout4 > .top .team .team-name {max-height:20px!important;ov
  html body .overlay.layout4 #details2 .l3-bowler-block {grid-template-columns:26px minmax(0,1fr)!important;}
 }
 </style>
-
-
 <style id="layout4-center-real-transparency-fix">
 /* Layout 4: keep the center hex fill inside the gold SVG only. Disable
    the legacy duplicate center background and border so areas OUTSIDE
@@ -1711,7 +1748,6 @@ html body .overlay.layout4 > .top .team.left .scorebox .mh-hex-outline {
 /* Clear any remaining legacy top-row shading at the center join. */
 html body .overlay.layout4 > .top {background:transparent!important;background-image:none!important;}
 </style>
-
 <style id="layout4-unified-player-font-and-strike">
 /* Layout 4 only: identical bold names and a visible gold striker star. */
 html body .overlay.layout4 #details1 .l3-batter-name,
@@ -1732,7 +1768,6 @@ html body .overlay.layout4 #details1 .l3-batter-name .l4-strike-star {
 .overlay.layout4.theme-blue {--l4-grad-edge:#092344;--l4-grad-mid:#175aa0;--l4-grad-bright:#2d80cc;}
 .overlay.layout4.theme-graphite {--l4-grad-edge:#15191f;--l4-grad-mid:#39424e;--l4-grad-bright:#566273;}
 </style>
-
 <style id="layout4-footer-strike-final-fix">
 /* Layout 4 only: position the 15px footer between the outer SVG shoulders,
    not at the screen edges. Explicit absolute positioning avoids inherited
@@ -1773,8 +1808,6 @@ html body .overlay.layout2.layout4 #details1 .l4-score-strike-star {
   text-shadow:0 0 2px #492000;
 }
 </style>
-
-
 <style id="layout4-striker-highlight-transition">
 /* Layout 4: richer metallic-gold striker emphasis, without changing geometry. */
 html body .overlay.layout4 #details1 .l3-batter {
@@ -1835,7 +1868,6 @@ html body .overlay.layout2.layout4:not(.is-prematch) > .bottom.visible {
   -webkit-clip-path:inset(0 1.6% 0 1.6%)!important;
 }
 </style>
-
 <style id="layout4-highlight-all-delivery-events">
 /* Layout 4 only: distinct high-contrast indicators for wickets, boundaries and extras. */
 html body .overlay.layout4 .balls .ball {
@@ -1861,7 +1893,6 @@ html body .overlay.layout4 .balls .ball.extra {
   border:2px solid #ffe28a!important;
 }
 </style>
-
 <style id="layout4-delivery-center-alignment-fix">
 /* Layout 4 only: normalize glyph alignment regardless of delivery type/border. */
 html body .overlay.layout4 .top .balls > .ball {
@@ -1885,7 +1916,6 @@ html body .overlay.layout4 .top .balls {
   align-items:center!important;
 }
 </style>
-
 <style id="layout4-powered-credit-visibility-fix">
 /* Layout 4 only: keep the credit fully inside the 20px footer and its SVG shoulders. */
 html body .overlay.layout2.layout4:not(.is-prematch) > .bottom.visible,
@@ -1948,7 +1978,6 @@ html body.show-final-result .overlay.layout2.layout4:not(.is-prematch) > .bottom
   z-index:2!important;
 }
 </style>
-
 <style id="layout4-actually-connected-footer-v2">
 /* One uninterrupted lower band; no separate inset rectangle or 1px overlap. */
 html body .overlay.layout2.layout4:not(.is-prematch) > .bottom,
@@ -2005,7 +2034,6 @@ html body .overlay.layout4:not(.is-prematch) > .top .team .identity {gap:3px!imp
  html body .overlay.layout4:not(.is-prematch) > .top #details2 {padding-right:5px!important;}
 }
 </style>
-
 <style id="milestone-celebrations-v1">
 /* Additive milestone layer: existing FOUR/SIX/WICKET styles remain untouched. */
 #milestoneEvent{position:fixed;left:50%;top:49%;transform:translate(-50%,-50%);z-index:1100;pointer-events:none;width:min(900px,94vw);text-align:center;opacity:0;display:none;filter:drop-shadow(0 7px 16px #000)}
@@ -2030,7 +2058,6 @@ html body .overlay.layout4:not(.is-prematch) > .top .team .identity {gap:3px!imp
 @keyframes msFlip{from{transform:perspective(500px) rotateY(-85deg);opacity:0}75%{transform:perspective(500px) rotateY(10deg);opacity:1}to{transform:none}}
 @keyframes msImpact{0%{transform:scale(2.4);filter:blur(12px);opacity:0}50%{transform:scale(.85);filter:none;opacity:1}100%{transform:scale(1)}}
 </style>
-
 <style id="milestone-broadcast-sizing-v2">
 /* Milestones use the same stable, full-size typography as boundary celebrations.
    No zoom/flip/skew: the message enters at its final readable size. */
@@ -2067,7 +2094,6 @@ html body #milestoneEvent.active .ms-content{
   100%{opacity:0;transform:translateY(0)}
 }
 </style>
-
 <style id="delivery-glyph-bold-center-final">
 /* Final scoped override: center and bold delivery values without changing box geometry. */
 html body .overlay .top .balls > .ball {
@@ -2117,7 +2143,6 @@ html body .overlay.layout4 #details1 .l3-batter.l4-on-strike .l3-batter-score sm
   font-weight:800!important;
 }
 </style>
-
 <style id="layout4-this-over-group-centering-final">
 /* Center the full THIS OVER label + delivery sequence in the bowler's second row.
    Previous fixes centered glyphs only, leaving the sequence left-justified. */
@@ -2133,7 +2158,6 @@ html body .overlay.layout4 #details2 .l3-bowler-block .balls > .ball {
   text-align:center!important;line-height:1!important;flex:0 0 auto!important;
 }
 </style>
-
 <style id="layout4-no-player-images-no-gold-highlight">
 /* Layout 4 only: remove batter/bowler portraits and striker gold rectangle. */
 html body .overlay.layout4 #details1 .l3-portrait,
@@ -2182,7 +2206,6 @@ html body .overlay.layout2.layout4:not(.is-prematch) #details1 .l3-batter-info {
   text-align:left!important;
 }
 </style>
-
 <style id="layout4-bowler-typography-and-position-final">
 /* Layout 4 only: match batsmen's name/score sizes, and anchor the bowler at the left. */
 html body .overlay.layout4 #details2 .l3-bowler-block .l3-bowler-content {
@@ -2202,7 +2225,6 @@ html body .overlay.layout4 #details2 .l3-bowler-block .bowler-meta {
   text-align:left!important;
 }
 </style>
-
 <style id="layout4-identity-dividers-v66">
 /* Dividers at the team/player boundary on both sides; do not change center geometry. */
 html body .overlay.layout4:not(.is-prematch) > .top .team.left > .identity {
@@ -2228,7 +2250,6 @@ html body .overlay.layout4 #details2 .balls::-webkit-scrollbar{display:none!impo
 html body .overlay.layout4 #details2 .balls > .ball{flex-shrink:0!important;position:relative!important;transform-origin:center center!important;}
 html body .overlay.layout4 #details2 .balls > .ball.delivery-zoom-in{animation:ccDeliveryZoomV64 1000ms ease-in-out 1!important;z-index:8!important;}
 </style>
-
 <style id="layout4-bowler-left-alignment-v67">
 /* With the portrait removed, the content must occupy grid column 1.
    The inherited Layout 3 rule pins it to column 2 and leaves unused space. */
@@ -2312,7 +2333,6 @@ html body .overlay.layout4:not(.is-prematch) > .top .team .team-name {
 }
 /* Team identity darkening reverted; original SVG gradient is retained. */
 </style>
-
 <style id="milestone-landscape-legibility-v3">
 /* Broadcast-size milestone treatment: stable dimensions, no squeeze, and
    readable against match summary/video backgrounds. */
@@ -2390,7 +2410,6 @@ html body #milestoneEvent.active:is(.team50,.team100,.team150,.team200,.team250)
  }
 }
 </style>
-
 <style id="layout5-broadcast-angled-scorebar">
 /* Layout 5 is opt-in; all declarations are scoped to .layout5. */
 html body .overlay.layout5 {width:100%!important;max-width:100%!important;height:86px!important;left:0!important;right:0!important;bottom:0!important;top:auto!important;overflow:visible!important;}
@@ -2420,100 +2439,300 @@ html body .overlay.layout5 > .bottom.visible #bottomText {position:absolute!impo
 html body .overlay.layout5 > .bottom.visible .powered-credit {position:absolute!important;right:8px!important;top:0!important;bottom:0!important;left:auto!important;display:flex!important;align-items:center!important;height:20px!important;line-height:20px!important;transform:none!important;}
 @media(max-width:850px){html body .overlay.layout5 .identity{flex-basis:74px!important;width:74px!important}html body .overlay.layout5 .identity .logo{width:24px!important;height:24px!important;flex-basis:24px!important}html body .overlay.layout5 .team-name{font-size:10px!important}html body .overlay.layout5 .scorebox{flex-basis:84px!important;width:84px!important}html body .overlay.layout5 .details{padding:2px!important}}
 </style>
+<style>
+/* Layout 7 is an isolated presentation. Existing score processing remains active. */
+body.layout7-active .overlay>.top,body.layout7-active .overlay>.bottom,body.layout7-active .overlay>.prematch-template{visibility:hidden!important}
+body.layout7-active .overlay{min-height:0!important;height:0!important;overflow:visible!important}
+#layout7Frame{display:none;position:fixed;bottom:var(--scoreboard-bottom-offset,0px);left:0;width:100%;height:150px;border:0;background:transparent;pointer-events:none;z-index:40}
+body.layout7-active #layout7Frame{display:block}
+</style><style id="layout7-exclusive-fix">
+html body.layout7-active .overlay,
+html body.layout7-active.show-final-result .overlay {display:none!important;visibility:hidden!important;opacity:0!important;pointer-events:none!important}
+html body.layout7-active #layout7Frame {display:block!important;visibility:visible!important;opacity:1!important;position:fixed!important;left:0!important;right:0!important;bottom:0!important;width:100%!important;height:155px!important;border:0!important;background:transparent!important;pointer-events:none!important;z-index:30!important}
+html body.layout7-active #finalMatchResult:not([hidden]) {z-index:50!important}
+html body.layout7-active #overSummary,html body.layout7-active #fullInningsBreak,html body.layout7-active #scoreEvent {z-index:45}
+</style><style id="cc-l7-brand-isolation-fix">
+/* Layout 7 only: branding is an overlay, never a flex/grid participant. */
+#ccL7 .board { position:absolute!important; isolation:isolate!important; }
+#ccL7 .board > .brand {
+  position:absolute!important; display:block!important;
+  left:auto!important;right:8.2%!important;top:auto!important;bottom:3px!important;
+  width:auto!important;max-width:16%!important;height:9px!important;
+  margin:0!important;padding:0!important;
+  line-height:9px!important;text-align:right!important;
+  font-size:clamp(6px,.55vw,8px)!important;
+  white-space:nowrap!important;pointer-events:none!important;
+  z-index:6!important;
+}
+/* Give delivery chips their own bounded line above the branding. */
+#ccL7 .board > .bowling { min-width:0!important;overflow:hidden!important; }
+#ccL7 .bowling .over-ribbon { min-width:0!important;max-width:100%!important;overflow:hidden!important; }
+#ccL7 .bowling .balls { min-width:0!important;overflow:hidden!important; }
+#ccL7 .bowling .balls .ball { align-items:center!important;justify-content:center!important;line-height:1!important; }
+</style>
+<style id="layout7-direct-scoped-v2">#ccL7{--opacity:.8;--bar-h:60px;--bar-w:96%;--junction:13px}
+#ccL7, #ccL7 *{box-sizing:border-box}
+#ccL7, #ccL7{margin:0;width:100%;height:100%;overflow:hidden;background:transparent;color:white;font-family:Arial,Helvetica,sans-serif}
+#ccL7 .stage{position:absolute;inset:0;pointer-events:none;overflow:visible}
+#ccL7 .board{position:absolute;left:50%;transform:translateX(-50%);bottom:12px;width:var(--bar-w);height:var(--bar-h);border-radius:36px;background:linear-gradient(180deg,rgba(211,14,28,var(--opacity)),rgba(124,4,17,var(--opacity)) 65%,rgba(66,2,12,var(--opacity)));box-shadow:0 3px 9px #0008;overflow:visible;isolation:isolate}
+#ccL7 .board>.team, #ccL7 .board>.scorebox, #ccL7 .board>.batters, #ccL7 .board>.bowling, #ccL7 .board>.brand{position:absolute;min-width:0;margin:0}
+#ccL7 .team{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;overflow:visible;z-index:4;padding-bottom:5px}
+#ccL7 .logo{position:absolute;left:50%;top:-25px;transform:translateX(-50%);width:52px;height:52px;border-radius:50%;background:linear-gradient(#a30b19,#2c0309);box-shadow:0 2px 5px #0009;overflow:hidden;display:flex;align-items:center;justify-content:center}
+#ccL7 .logo img{width:100%;height:100%;object-fit:cover;border-radius:50%}
+#ccL7 .abbr{font-size:14px;line-height:1;font-weight:900;white-space:nowrap;text-shadow:0 1px 2px #000}
+#ccL7 .scorebox{display:flex;align-items:center;gap:9px;padding:2px 8px 2px 12px;border-radius:28px;background:linear-gradient(100deg,rgba(39,1,7,.9),rgba(87,1,13,.8));overflow:hidden;z-index:3}
+#ccL7 .score{font-size:clamp(20px,2.55vw,37px);font-weight:900;letter-spacing:-.8px;white-space:nowrap;flex:0 0 auto}
+#ccL7 .meta{display:flex;flex:1;min-width:0;flex-direction:column;align-items:center;justify-content:center;gap:4px;overflow:hidden}
+#ccL7 .overs{font-size:clamp(12px,1.4vw,19px);font-weight:900;white-space:nowrap}
+#ccL7 .chase{font-size:clamp(9px,1.02vw,13px);font-weight:800;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis;text-align:center;border-radius:12px;background:#830716;padding:3px 5px}
+#ccL7 .batters{display:flex;flex-direction:column;justify-content:center;z-index:2;overflow:hidden}
+#ccL7 .batter{height:50%;min-height:0;display:flex;align-items:center;justify-content:space-between;gap:4px;padding:0 8px;font-size:clamp(12px,1.35vw,19px);font-weight:900;line-height:1;white-space:nowrap}
+#ccL7 .batter.striker{background:linear-gradient(90deg,#d71b2b,#f33543);border-radius:0 var(--junction) var(--junction) 0}
+#ccL7 .name{overflow:hidden;text-overflow:ellipsis;min-width:0;white-space:nowrap}
+#ccL7 .striker .name:before{content:"▶ ";font-size:.7em}
+#ccL7 .stats{white-space:nowrap;font-variant-numeric:tabular-nums;flex:none}
+#ccL7 .bowling{display:flex;flex-direction:column;justify-content:center;gap:5px;padding:1px 8px 2px 12px;border-left:1px solid #ffffff60;overflow:hidden}
+#ccL7 .bowlerline{display:flex;align-items:center;justify-content:space-between;gap:5px;font-size:clamp(12px,1.25vw,18px);font-weight:900;min-width:0;white-space:nowrap}
+#ccL7 .bowlername{flex:1 1 0;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#ccL7 .bowlerstats{flex:none;white-space:nowrap}
+#ccL7 .balls{display:flex;align-items:center;gap:4px;overflow:hidden;min-width:0}
+#ccL7 .ball{display:flex;flex:0 0 auto;align-items:center;justify-content:center;width:clamp(17px,1.85vw,26px);height:clamp(17px,1.85vw,26px);border-radius:50%;font-size:clamp(10px,1.1vw,15px);font-weight:900;background:#870918;line-height:1}
+#ccL7 .ball.dot{font-size:0!important;line-height:1!important;padding:0!important;align-items:center!important;justify-content:center!important}
+#ccL7 .ball.dot:after{content:"";display:block;width:7px;height:7px;flex:0 0 7px;border-radius:50%;background:#fff}
+#ccL7 .ball.four, #ccL7 .ball.six{background:#e92b3a}
+#ccL7 .ball.extra{font-size:10px}
+#ccL7 .ball.wicket{background:#260008}
+#ccL7 .brand{display:flex;align-items:center;justify-content:center;z-index:5;font-size:clamp(7px,.8vw,11px);font-style:italic;font-weight:700;white-space:nowrap;overflow:hidden}
+#ccL7 .message{display:none;position:absolute;left:50%;bottom:105px;transform:translateX(-50%)}
+#ccL7 .message.visible{display:block}
+/* Exact user-supplied panel coordinates, relative to the 60px bar. */
+#ccL7 .board>.team:first-child{left:0%;top:0px;width:8%;height:70px}
+#ccL7 .board>.scorebox{left:8%;top:5px;width:28%;height:50px}
+#ccL7 .board>.batters{left:34.5%;top:0px;width:27%;height:60px}
+#ccL7 .board>.bowling{left:63%;top:0px;width:29%;height:60px}
+#ccL7 .board>.team:nth-last-child(1){left:92%;top:0px;width:8%;height:70px}
+#ccL7 .board>.brand{left:80%;top:49px;width:17%;height:10px}
+@media(max-width:700px){#ccL7 .logo{width:42px;height:42px;top:-21px}
+#ccL7 .abbr{font-size:11px}
+#ccL7 .scorebox{gap:4px;padding-left:7px}
+#ccL7 .batter{padding:0 4px}
+#ccL7 .bowling{padding-left:5px;gap:4px}
+#ccL7 .balls{gap:2px}}
+/* Layout 7 direct-DOM container: one CSS coordinate system, no iframe. */
+#ccL7{position:fixed!important;inset:auto 0 0 0!important;width:100%!important;height:100px!important;min-height:0!important;max-height:none!important;z-index:999!important;overflow:visible!important;pointer-events:none!important;background:transparent!important;color:white;font-family:Arial,Helvetica,sans-serif;box-sizing:border-box;display:none}
+body.layout7-active #ccL7{display:block!important}
+#ccL7 .stage{position:relative!important;width:100%!important;height:100%!important;inset:auto!important;overflow:visible!important}
+#ccL7 .board{bottom:10px!important;height:60px!important;width:96%!important;min-height:0!important;max-height:60px!important}
+#ccL7 .board>.team:first-child{left:0%;top:0;width:8%;height:70px}
+#ccL7 .board>.scorebox{left:8%;top:5px;width:28%;height:50px}
+#ccL7 .board>.batters{left:34.5%;top:0;width:27%;height:60px}
+#ccL7 .board>.bowling{left:63%;top:0;width:29%;height:60px}
+#ccL7 .board>.team:last-child{left:92%;top:0;width:8%;height:70px}
+#ccL7 .board>.brand{left:80%;top:49px;width:17%;height:10px}
+#ccL7 .message{bottom:105px}
+@media(max-width:700px){#ccL7 .brand{font-size:6px!important;justify-content:flex-start!important;padding-left:0!important;letter-spacing:-.25px!important}#ccL7 .team .abbr{font-size:10px!important}}
+html body.layout7-active .overlay,html body.layout7-active.show-final-result .overlay{display:none!important;visibility:hidden!important;opacity:0!important;pointer-events:none!important}
+/* Team abbreviations: centered within the scoreboard bar, clear of raised logos. */
+#ccL7 .board>.team:first-child,#ccL7 .board>.team:last-child{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;box-sizing:border-box!important;padding:12px 2px 0!important}
+#ccL7 .board>.team .abbr{position:relative!important;top:auto!important;bottom:auto!important;left:auto!important;right:auto!important;transform:none!important;margin:0!important;line-height:1.1!important;text-align:center!important;max-width:100%!important;overflow:hidden!important;text-overflow:ellipsis!important}
+#ccL7 .board>.scorebox{display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:flex-start!important;gap:8px!important;padding:2px 8px 2px 12px!important}
+#ccL7 .board>.scorebox>.score{display:block!important;flex:0 0 auto!important;width:auto!important;max-width:none!important;position:static!important;transform:none!important}
+#ccL7 .board>.scorebox>.meta{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;flex:1 1 auto!important;gap:3px!important;min-width:0!important;position:static!important;transform:none!important}
+#ccL7 .board>.scorebox>.meta>.overs,#ccL7 .board>.scorebox>.meta>.chase{position:static!important;transform:none!important;display:block!important;line-height:1.1!important;height:auto!important;min-height:0!important;max-height:none!important;margin:0!important;padding:0!important;overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important}
+#ccL7 .board>.scorebox>.meta>.chase{padding:3px 5px!important}
+
+/* Layout 7 approved panel adjustments: geometry stays independent of inner text inset. */
+#ccL7 .board>.scorebox{width:30%!important;border-radius:28px!important}
+#ccL7 .board>.batters{top:9px!important;height:50px!important;padding:0!important;box-sizing:border-box!important}
+#ccL7 .board>.batters .batter{padding-left:15px!important}
+
+
+/* Layout 7: compact broadcast typography and delivery ribbon. */
+#ccL7 .batter.striker .name{font-size:clamp(15px,1.65vw,22px)!important;font-weight:900!important;display:flex;align-items:center;gap:5px}
+#ccL7 .striker .name:before{content:none!important}
+#ccL7 .striker .name:after{content:"🏏"!important;font-size:17px!important;display:inline-flex;align-items:center;justify-content:center;line-height:1!important;flex:none}
+#ccL7 .bowlerline{font-size:clamp(15px,1.48vw,21px)!important}
+#ccL7 .bowling{gap:3px!important}
+#ccL7 .over-ribbon{display:flex;align-items:center;gap:5px;min-width:0;overflow:hidden}
+#ccL7 .over-caption{display:flex;flex:none;flex-direction:column;align-items:center;justify-content:center;font-size:9px;line-height:1.05;font-weight:900;white-space:nowrap}
+#ccL7 .over-caption .over-runs{font-size:10px;color:#fff}
+#ccL7 .balls{flex:1;min-width:0;overflow:hidden!important;display:flex!important;justify-content:flex-end!important;gap:4px!important}
+#ccL7 .ball{font-weight:900!important;color:#fff!important}
+#ccL7 .ball.new-delivery{animation:ccL7BallIn .3s ease-out both}
+#ccL7 .ball.four{background:#D4A017!important;color:#fff!important}
+#ccL7 .ball.six{background:#16834A!important;color:#fff!important}
+#ccL7 .ball.wicket{background:#800020!important;color:#fff!important;outline:1px solid #b83a52}
+#ccL7 .ball.extra{background:#1769AA!important;color:#fff!important}
+#ccL7 .ball.dot{background:#870918!important}
+@keyframes ccL7BallIn{from{opacity:.3;transform:translateX(8px) scale(.75)}to{opacity:1;transform:translateX(0) scale(1)}}
+@media(prefers-reduced-motion:reduce){#ccL7 .ball{animation:none!important}}
+/* Layout 7: requested panel coordinates and left-anchored delivery sequence. */
+#ccL7 .board>.scorebox{left:9%!important;width:25%!important}
+#ccL7 .board>.batters{left:33.5%!important;width:27%!important}
+#ccL7 .board>.bowling{left:62%!important;width:30%!important}
+#ccL7 .balls{justify-content:flex-start!important}
+</style><style id="cc-l7-basic-deliveries-v1">
+/* Layout 7: basic delivery rendering. Keep all chips in one stable row. */
+#ccL7 .bowling .over-ribbon{display:flex!important;align-items:center!important;min-width:0!important;overflow:hidden!important}
+#ccL7 .bowling .balls{display:flex!important;flex:1 1 0!important;flex-direction:row!important;flex-wrap:nowrap!important;align-items:center!important;justify-content:flex-start!important;align-content:center!important;gap:4px!important;min-width:0!important;max-width:100%!important;overflow:hidden!important;scroll-behavior:auto!important;}
+#ccL7 .bowling .balls>.ball{display:inline-flex!important;position:relative!important;flex:0 0 clamp(17px,1.85vw,26px)!important;width:clamp(17px,1.85vw,26px)!important;height:clamp(17px,1.85vw,26px)!important;align-items:center!important;justify-content:center!important;line-height:1!important;white-space:nowrap!important;transform:none;animation:none!important;transition:none!important;margin:0!important;}
+#ccL7 .bowling .balls>.ball[hidden]{display:none!important}
+</style>
+<style id="cc-l7-delivery-zoom-isolated">
+/* Same zoom keyframes as Layout 4; transforms never affect flex geometry. */
+#ccL7 .balls > .ball {position:relative!important;transform-origin:center center!important;flex-shrink:0!important}
+html body #ccL7 .bowling .balls > .ball.delivery-zoom-in {animation:ccDeliveryZoomV64 1000ms ease-in-out 1!important;z-index:8!important;will-change:transform;transform-origin:center center!important}
+@media(prefers-reduced-motion:reduce){html body #ccL7 .bowling .balls > .ball.delivery-zoom-in{animation:none!important}}
+</style>
+<style id="cc-l7-circular-zoom-v2">
+/* Layout 7 only: scale the circular chip, never animate a rectangular glow. */
+@keyframes ccL7CircularZoom {
+  0%   { transform:scale(1); }
+  30%  { transform:scale(1.5); }
+  65%  { transform:scale(.88); }
+  82%  { transform:scale(1.45); }
+  100% { transform:scale(1); }
+}
+html body #ccL7 .bowling .balls > .ball.delivery-zoom-in {
+  animation:ccL7CircularZoom 1000ms ease-in-out 1!important;
+  border-radius:50%!important;
+  aspect-ratio:1/1!important;
+  transform-origin:center center!important;
+  z-index:8!important;
+  /* Preserve the existing circular chip highlight; no animated square shadow. */
+}
+@media (prefers-reduced-motion:reduce) {
+  html body #ccL7 .bowling .balls > .ball.delivery-zoom-in {animation:none!important;}
+}
+</style>
+<style id="os-layout7-palette-fix">
+/* Exact Layout 7 THIS OVER palette and gloss, scoped only to summary chips. */
+
+
+
+
+
+</style>
+<style id="fresh-eoo-opacity-animation-correction">
+/* Keep the entrance/exit animation on #freshEOO, but apply URL opacity to
+   the inner card so animation keyframes cannot override it. */
+#freshEOO .fe-card { opacity: var(--overlay-opacity, .80) !important; }
+</style>
 </head>
 <body>
 <div class="overlay">
-  <div class="prematch-template" id="prematchTemplate" hidden>
-  <div class="prematch-side"><span class="prematch-emblem"><img class="prematch-logo" id="preLogo1" alt=""><span class="prematch-initials" id="preInitials1"></span></span><span id="preTeam1"></span></div>
-  <div class="prematch-versus">VS</div>
-  <div class="prematch-side"><span class="prematch-emblem"><img class="prematch-logo" id="preLogo2" alt=""><span class="prematch-initials" id="preInitials2"></span></span><span id="preTeam2"></span></div>
+<div class="prematch-template" hidden="" id="prematchTemplate">
+<div class="prematch-side"><span class="prematch-emblem"><img alt="" class="prematch-logo" id="preLogo1"/><span class="prematch-initials" id="preInitials1"></span></span><span id="preTeam1"></span></div>
+<div class="prematch-versus">VS</div>
+<div class="prematch-side"><span class="prematch-emblem"><img alt="" class="prematch-logo" id="preLogo2"/><span class="prematch-initials" id="preInitials2"></span></span><span id="preTeam2"></span></div>
 </div>
 <div class="top">
-<svg class="l4-svg-panels" viewBox="0 0 1000 100" preserveAspectRatio="none" aria-hidden="true">
-  <defs>
-    <linearGradient id="l4-panel-gradient" x1="0%" y1="0%" x2="100%" y2="0%">
-      <stop offset="0%" stop-color="var(--l4-grad-edge,#6e000a)" stop-opacity="var(--overlay-opacity,.8)"/>
-      <stop offset="26%" stop-color="var(--l4-grad-mid,#e60c1c)" stop-opacity="var(--overlay-opacity,.8)"/>
-      <stop offset="50%" stop-color="var(--l4-grad-bright,#f51e2a)" stop-opacity="var(--overlay-opacity,.8)"/>
-      <stop offset="75%" stop-color="var(--l4-grad-late,#c30816)" stop-opacity="var(--overlay-opacity,.8)"/>
-      <stop offset="100%" stop-color="var(--l4-grad-edge,#6e000a)" stop-opacity="var(--overlay-opacity,.8)"/>
-    </linearGradient>
-    <linearGradient id="l4-center-dark-gradient" x1="0%" y1="0%" x2="0%" y2="100%">
-      <stop offset="0%" stop-color="#8b0b1b" stop-opacity="var(--overlay-opacity,.80)"/>
-      <stop offset="48%" stop-color="#66000e" stop-opacity="var(--overlay-opacity,.80)"/>
-      <stop offset="100%" stop-color="#390008" stop-opacity="var(--overlay-opacity,.80)"/>
-    </linearGradient>
-  </defs>
-  <!-- Layout 4: equal-height hexagons; center overlaps each wing by 15% of center width. -->
-  <g fill="url(#l4-panel-gradient)" stroke="#FFD54A" stroke-width="2" stroke-linejoin="round">
-    <polygon points="0,2 432.5,2 447.5,50 432.5,98 0,98"/>
-    <polygon points="567.5,2 1000,2 1000,98 567.5,98 552.5,50"/>
-  </g>
-  <!-- Center polygon is 55px tall, extending approximately 2.5px above and below the 50px side panels. Painted last for visible overlap. -->
-  <polygon points="441,2 559,2 575,50 559,98 441,98 425,50"
-           fill="url(#l4-center-dark-gradient)" stroke="#FFD54A" stroke-width="2" stroke-linejoin="round"/>
+<svg aria-hidden="true" class="l4-svg-panels" preserveaspectratio="none" viewbox="0 0 1000 100">
+<defs>
+<lineargradient id="l4-panel-gradient" x1="0%" x2="100%" y1="0%" y2="0%">
+<stop offset="0%" stop-color="var(--l4-grad-edge,#6e000a)" stop-opacity="var(--overlay-opacity,.8)"></stop>
+<stop offset="26%" stop-color="var(--l4-grad-mid,#e60c1c)" stop-opacity="var(--overlay-opacity,.8)"></stop>
+<stop offset="50%" stop-color="var(--l4-grad-bright,#f51e2a)" stop-opacity="var(--overlay-opacity,.8)"></stop>
+<stop offset="75%" stop-color="var(--l4-grad-late,#c30816)" stop-opacity="var(--overlay-opacity,.8)"></stop>
+<stop offset="100%" stop-color="var(--l4-grad-edge,#6e000a)" stop-opacity="var(--overlay-opacity,.8)"></stop>
+</lineargradient>
+<lineargradient id="l4-center-dark-gradient" x1="0%" x2="0%" y1="0%" y2="100%">
+<stop offset="0%" stop-color="#8b0b1b" stop-opacity="var(--overlay-opacity,.80)"></stop>
+<stop offset="48%" stop-color="#66000e" stop-opacity="var(--overlay-opacity,.80)"></stop>
+<stop offset="100%" stop-color="#390008" stop-opacity="var(--overlay-opacity,.80)"></stop>
+</lineargradient>
+</defs>
+<!-- Layout 4: equal-height hexagons; center overlaps each wing by 15% of center width. -->
+<g fill="url(#l4-panel-gradient)" stroke="#FFD54A" stroke-linejoin="round" stroke-width="2">
+<polygon points="0,2 432.5,2 447.5,50 432.5,98 0,98"></polygon>
+<polygon points="567.5,2 1000,2 1000,98 567.5,98 552.5,50"></polygon>
+</g>
+<!-- Center polygon is 55px tall, extending approximately 2.5px above and below the 50px side panels. Painted last for visible overlap. -->
+<polygon fill="url(#l4-center-dark-gradient)" points="441,2 559,2 575,50 559,98 441,98 425,50" stroke="#FFD54A" stroke-linejoin="round" stroke-width="2"></polygon>
 </svg>
-    <section class="team left">
-      <div class="identity">
-        <img class="logo" id="logo1" alt="">
-        <div class="team-name" id="name1"></div>
-      </div>
-      <div class="details" id="details1"></div>
-      <div class="scorebox">
-        <svg class="mh-hex-outline" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><polygon points="9,2 91,2 98,50 91,98 9,98 2,50" vector-effect="non-scaling-stroke"/></svg>
-        <div class="score" id="score1">--/--</div>
-        <div class="meta" id="meta1">
-  <span id="overs1">Overs --</span>
-  <span id="rr1">RR --</span>
+<section class="team left">
+<div class="identity">
+<img alt="" class="logo" id="logo1"/>
+<div class="team-name" id="name1"></div>
 </div>
-      </div>
-    </section>
-
-    <section class="team right">
-      <div class="scorebox">
-        <div class="score" id="score2">--/--</div>
-        <div class="meta" id="meta2">
-  <span id="overs2">Overs --</span>
-  <span id="rr2">RR --</span>
+<div class="details" id="details1"></div>
+<div class="scorebox">
+<svg aria-hidden="true" class="mh-hex-outline" preserveaspectratio="none" viewbox="0 0 100 100"><polygon points="9,2 91,2 98,50 91,98 9,98 2,50" vector-effect="non-scaling-stroke"></polygon></svg>
+<div class="score" id="score1">--/--</div>
+<div class="meta" id="meta1">
+<span id="overs1">Overs --</span>
+<span id="rr1">RR --</span>
 </div>
-      </div>
-      <div class="details" id="details2"></div>
-      <div class="identity">
-        <img class="logo" id="logo2" alt="">
-        <div class="team-name" id="name2"></div>
-      </div>
-    </section>
-  </div>
-
-  <div class="bottom" id="bottom">
-    <span id="bottomText"></span><span class="powered-credit">Powered by <a href="https://cricclubs.com" target="_blank" rel="noopener noreferrer">CricClubs</a></span>
-  </div>
-  <div class="error" id="error"></div>
 </div>
-
+</section>
+<section class="team right">
+<div class="scorebox">
+<div class="score" id="score2">--/--</div>
+<div class="meta" id="meta2">
+<span id="overs2">Overs --</span>
+<span id="rr2">RR --</span>
+</div>
+</div>
+<div class="details" id="details2"></div>
+<div class="identity">
+<img alt="" class="logo" id="logo2"/>
+<div class="team-name" id="name2"></div>
+</div>
+</section>
+</div>
+<div class="bottom" id="bottom">
+<span id="bottomText"></span><span class="powered-credit">Powered by <a href="https://cricclubs.com" rel="noopener noreferrer" target="_blank">CricClubs</a></span>
+</div>
+<div class="error" id="error"></div>
+</div>
 <!-- Full-viewport event layer: sibling of clipped bottom scoreboard. -->
-  <div class="event-animation" id="scoreEvent" aria-live="polite">
-    <div class="event-rays"></div><div class="event-particles"></div>
-    <span class="event-emoji"></span><span class="event-text"></span><span class="event-subtitle"></span>
-  </div>
-
-<div id="fullInningsBreak" aria-live="polite" aria-label="First innings full scorecard">
- <div class="ib-header"><div class="ib-team" id="ibBatTeam"></div><div class="ib-center"><strong>INNINGS BREAK</strong><div class="ib-score" id="ibScore">—</div><span id="ibOvers">— overs</span></div><div class="ib-team" id="ibBowlTeam"><br><span class="ib-target" id="ibTarget"></span></div></div>
- <div class="ib-grid"><section class="ib-panel"><h3 id="ibBatTitle">BATTING</h3><table class="ib-table"><colgroup><col style="width:24%"><col style="width:32%"><col style="width:8%"><col style="width:8%"><col style="width:8%"><col style="width:8%"><col style="width:12%"></colgroup><thead><tr><th class="ib-name">BATSMAN</th><th class="ib-how">HOW OUT</th><th>R</th><th>B</th><th>4s</th><th>6s</th><th>SR</th></tr></thead><tbody id="ibBatRows"></tbody></table><div class="ib-summary" id="ibFoW"></div></section>
- <div class="ib-right"><section class="ib-panel"><h3 id="ibBowlTitle">BOWLING</h3><table class="ib-table"><colgroup><col style="width:37%"><col style="width:12%"><col style="width:12%"><col style="width:12%"><col style="width:12%"><col style="width:15%"></colgroup><thead><tr><th class="ib-name">BOWLER</th><th>O</th><th>M</th><th>R</th><th>W</th><th>ECON</th></tr></thead><tbody id="ibBowlRows"></tbody></table></section><section class="ib-panel"><h3>EXTRAS BREAKDOWN</h3><div class="ib-extras" id="ibExtras"></div></section><div class="ib-foot" id="ibFoot">SECOND INNINGS STARTING SOON</div></div></div>
+<div aria-live="polite" class="event-animation" id="scoreEvent">
+<div class="event-rays"></div><div class="event-particles"></div>
+<span class="event-emoji"></span><span class="event-text"></span><span class="event-subtitle"></span>
 </div>
+<div aria-label="First innings full scorecard" aria-live="polite" id="fullInningsBreak">
+<div class="ib-header"><div class="ib-team" id="ibBatTeam"></div><div class="ib-center"><strong>INNINGS BREAK</strong><div class="ib-score" id="ibScore">—</div><span id="ibOvers">— overs</span></div><div class="ib-team" id="ibBowlTeam"><br/><span class="ib-target" id="ibTarget"></span></div></div>
+<div class="ib-grid"><section class="ib-panel"><h3 id="ibBatTitle">BATTING</h3><table class="ib-table"><colgroup><col style="width:24%"/><col style="width:32%"/><col style="width:8%"/><col style="width:8%"/><col style="width:8%"/><col style="width:8%"/><col style="width:12%"/></colgroup><thead><tr><th class="ib-name">BATSMAN</th><th class="ib-how">HOW OUT</th><th>R</th><th>B</th><th>4s</th><th>6s</th><th>SR</th></tr></thead><tbody id="ibBatRows"></tbody></table><div class="ib-summary" id="ibFoW"></div></section>
+<div class="ib-right"><section class="ib-panel"><h3 id="ibBowlTitle">BOWLING</h3><table class="ib-table"><colgroup><col style="width:37%"/><col style="width:12%"/><col style="width:12%"/><col style="width:12%"/><col style="width:12%"/><col style="width:15%"/></colgroup><thead><tr><th class="ib-name">BOWLER</th><th>O</th><th>M</th><th>R</th><th>W</th><th>ECON</th></tr></thead><tbody id="ibBowlRows"></tbody></table></section><section class="ib-panel"><h3>EXTRAS BREAKDOWN</h3><div class="ib-extras" id="ibExtras"></div></section><div class="ib-foot" id="ibFoot">SECOND INNINGS STARTING SOON</div></div></div>
+</div>
+<style id="layout7-broadcast-reference-v4">
+/* Strictly scoped to Layout 7's summary. Designed for 1536x688 broadcast frame. */
 
-<div id="overSummary" aria-live="polite"><div class="os-head"><span id="osTitle">OVER SUMMARY</span><span id="osOvers"></span></div><div class="os-score" id="osFirstRow"><span id="osTeam"></span><strong id="osScore">—</strong><span id="osRR"></span></div><div class="os-score os-second-score" id="osSecondRow" hidden><span id="osSecondTeam"></span><strong id="osSecondScore">—</strong><span id="osSecondRR"></span></div><div class="os-grid"><section class="os-panel"><h3>TOP BATTERS</h3><div id="osBatters"></div></section><section class="os-panel"><h3>TOP BOWLERS</h3><div id="osBowlers"></div></section></div><div class="os-foot"><span id="osExtras"></span><span id="osFooter"></span></div></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+@media(max-height:760px){body.layout7-active #overSummary.os-v2{padding:20px 40px 13px!important}body.layout7-active #overSummary.os-v2 .os-head{top:-24px!important;height:48px!important;font-size:clamp(19px,2.6vw,35px)!important}body.layout7-active #overSummary.os-v2 .os-score>span:first-child{font-size:clamp(20px,2.45vw,34px)!important}body.layout7-active #overSummary.os-v2 .os-deliveries{min-height:56px!important;margin-bottom:9px!important}body.layout7-active #overSummary.os-v2 .os-ball{width:clamp(32px,4.2vw,61px)!important;height:clamp(32px,4.2vw,61px)!important;flex-basis:clamp(32px,4.2vw,61px)!important;font-size:clamp(17px,2.5vw,34px)!important}body.layout7-active #overSummary.os-v2 .os-metric{min-height:65px!important;padding:5px!important}body.layout7-active #overSummary.os-v2 .os-metrics{margin-bottom:11px!important}body.layout7-active #overSummary.os-v2 .os-panel{min-height:102px!important}body.layout7-active #overSummary.os-v2 .os-row{padding:4px 10px!important}body.layout7-active #overSummary.os-v2 .os-situation{min-height:58px!important;margin-top:10px!important;padding:6px 12px!important}}
+@media(max-height:490px){body.layout7-active #overSummary.os-v2{width:85vw!important;padding:12px 24px 8px!important}body.layout7-active #overSummary.os-v2 .os-head{height:33px!important;top:-18px!important;font-size:18px!important}body.layout7-active #overSummary.os-v2 .os-deliveries{min-height:37px!important;margin-bottom:4px!important}body.layout7-active #overSummary.os-v2 .os-ball{width:35px!important;height:35px!important;flex-basis:35px!important;font-size:19px!important}body.layout7-active #overSummary.os-v2 .os-metric{min-height:43px!important}body.layout7-active #overSummary.os-v2 .os-panel{min-height:75px!important}body.layout7-active #overSummary.os-v2 .os-panel h3{padding:3px 12px!important}body.layout7-active #overSummary.os-v2 .os-row{padding:2px 6px!important}body.layout7-active #overSummary.os-v2 .os-situation{min-height:38px!important;margin-top:5px!important}}
+</style>
+
 <!-- Match-complete card is viewport centered and independent of the bottom scoreboard. -->
-<div id="finalMatchResult" role="status" aria-live="polite" hidden>
-  <h2>MATCH RESULT</h2>
-  <div class="mr-teams">
-    <div class="mr-team"><img id="mrLogo1" alt="" hidden><div><div class="mr-name" id="mrName1"></div><div class="mr-scoreline"><strong id="mrScore1"></strong><small id="mrOvers1"></small></div></div></div>
-    <div class="mr-team"><img id="mrLogo2" alt="" hidden><div><div class="mr-name" id="mrName2"></div><div class="mr-scoreline"><strong id="mrScore2"></strong><small id="mrOvers2"></small></div></div></div>
-  </div>
-  <div class="mr-result" id="mrWinner"></div>
-  <div class="mr-pom" id="mrPom"></div>
-  <div class="mr-powered">POWERED BY CRICCLUBS</div>
+<div aria-live="polite" hidden="" id="finalMatchResult" role="status">
+<h2>MATCH RESULT</h2>
+<div class="mr-teams">
+<div class="mr-team"><img alt="" hidden="" id="mrLogo1"/><div><div class="mr-name" id="mrName1"></div><div class="mr-scoreline"><strong id="mrScore1"></strong><small id="mrOvers1"></small></div></div></div>
+<div class="mr-team"><img alt="" hidden="" id="mrLogo2"/><div><div class="mr-name" id="mrName2"></div><div class="mr-scoreline"><strong id="mrScore2"></strong><small id="mrOvers2"></small></div></div></div>
+</div>
+<div class="mr-result" id="mrWinner"></div>
+<div class="mr-pom" id="mrPom"></div>
+<div class="mr-powered">POWERED BY CRICCLUBS</div>
 </div>
 <style>
 #finalMatchResult[hidden]{display:none!important}
@@ -2632,7 +2851,6 @@ html body .overlay.layout4 .top .balls > .ball.wicket {
  box-shadow:0 0 0 1px rgba(255,223,113,.45),0 0 9px rgba(255,48,70,.8)!important;
 }
 </style>
-
 <style id="layout4-single-center-border-final">
 /* Layout 4: the full-width l4-svg-panels already draws the center border.
    Suppress only the legacy MH scorebox's second SVG outline and gradient.
@@ -2926,115 +3144,25 @@ html body .overlay.layout2.layout4 > .bottom.visible .powered-credit {
   html body.show-final-result .overlay.layout2.layout4 > .bottom.visible #bottomText {padding-left:85px!important;padding-right:85px!important;}
 }
 </style>
+
 <style id="view8-hide-entire-overlay">
 /* view=8: transparent video-only output, including all independent animation layers. */
 html.cc-view8, html.cc-view8 body { background:transparent!important; }
 html.cc-view8 body > * { display:none!important; visibility:hidden!important; }
 </style>
-<style id="layout5-rendering-isolation-fix">
-/* Must be after Layout 4's authoritative overrides. Scope every rule to Layout 5. */
-html body .overlay.layout2.layout3.layout4.layout5,
-html body.show-final-result .overlay.layout2.layout3.layout4.layout5 {
- position:fixed!important;display:block!important;left:0!important;right:0!important;
- top:auto!important;bottom:0!important;width:100%!important;height:86px!important;
- min-height:86px!important;max-height:86px!important;overflow:visible!important;
- background:transparent!important;opacity:1!important;visibility:visible!important;
-}
-html body .overlay.layout2.layout3.layout4.layout5 > .top,
-html body.show-final-result .overlay.layout2.layout3.layout4.layout5 > .top {
- position:absolute!important;display:flex!important;left:0!important;right:0!important;
- top:0!important;bottom:auto!important;width:100%!important;height:65px!important;
- min-height:65px!important;max-height:65px!important;flex:none!important;
- margin:0!important;padding:0!important;visibility:visible!important;
- background:linear-gradient(90deg,rgba(65,0,12,var(--overlay-opacity,.8)),rgba(168,8,33,var(--overlay-opacity,.8)) 24%,rgba(17,17,22,var(--overlay-opacity,.8)) 51%,rgba(137,4,25,var(--overlay-opacity,.8)) 80%,rgba(54,0,13,var(--overlay-opacity,.8)))!important;
- border-top:2px solid #d4ac60!important;border-bottom:1px solid #e3b657!important;
-}
-html body .overlay.layout2.layout3.layout4.layout5 > .top .team {display:flex!important;visibility:visible!important;}
-html body .overlay.layout2.layout3.layout4.layout5 > .bottom,
-html body .overlay.layout2.layout3.layout4.layout5 > .bottom.visible,
-html body.show-final-result .overlay.layout2.layout3.layout4.layout5 > .bottom.visible {
- position:absolute!important;display:flex!important;left:0!important;right:0!important;
- top:65px!important;bottom:auto!important;width:100%!important;max-width:none!important;
- height:21px!important;min-height:21px!important;max-height:21px!important;
- margin:0!important;padding:0!important;flex:none!important;
- align-items:center!important;justify-content:center!important;
- background:linear-gradient(90deg,rgba(60,0,12,var(--overlay-opacity,.8)),rgba(133,8,28,var(--overlay-opacity,.8)),rgba(38,0,12,var(--overlay-opacity,.8)))!important;
- border-top:1px solid rgba(255,221,145,.6)!important;
-}
-html body .overlay.layout2.layout3.layout4.layout5 > .bottom.visible #bottomText,
-html body.show-final-result .overlay.layout2.layout3.layout4.layout5 > .bottom.visible #bottomText {
- position:absolute!important;display:flex!important;left:110px!important;right:110px!important;
- top:0!important;bottom:0!important;width:auto!important;height:20px!important;
- padding:0!important;margin:0!important;transform:none!important;
- align-items:center!important;justify-content:center!important;
- font:800 12px/20px Arial,sans-serif!important;color:white!important;
-}
-html body .overlay.layout2.layout3.layout4.layout5 > .bottom.visible .powered-credit {
- position:absolute!important;display:flex!important;left:auto!important;right:8px!important;
- top:0!important;bottom:0!important;height:20px!important;transform:none!important;
- align-items:center!important;
-}
-html body,html {background:transparent!important;}
-</style>
-<style id="layout5-actual-broadcast-visual-fix">
-/* Layout 5 only: replace inherited Layout 4 panel presentation. */
-html body .overlay.layout5 > .top,
-html body.show-final-result .overlay.layout5 > .top {
- display:flex!important;grid-template-columns:none!important;align-items:stretch!important;
- background:#30030b!important;isolation:isolate!important;
- border-top:2px solid #e4bc67!important;border-bottom:1px solid #e4bc67!important;
-}
-html body .overlay.layout5 > .top::before {
- content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
- background:linear-gradient(100deg,#51000d 0%,#bd1129 23%,#21030b 50%,#ad0c22 77%,#51000d 100%)!important;
-}
-html body .overlay.layout5 > .top > .team,
-html body.show-final-result .overlay.layout5 > .top > .team {
- position:relative!important;display:flex!important;grid-template-columns:none!important;
- flex:0 0 50%!important;width:50%!important;height:100%!important;
- min-width:0!important;overflow:hidden!important;background:transparent!important;
-}
-html body .overlay.layout5 > .top > .team.left::before,
-html body .overlay.layout5 > .top > .team.right::before {
- content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
- background:linear-gradient(110deg,#8c061a,#21040d)!important;
-}
-html body .overlay.layout5 > .top > .team.left::before {clip-path:polygon(0 0,100% 0,96% 100%,0 100%)}
-html body .overlay.layout5 > .top > .team.right::before {clip-path:polygon(4% 0,100% 0,100% 100%,0 100%);background:linear-gradient(110deg,#21040d,#a10b20)!important}
-html body .overlay.layout5 > .top .identity {z-index:2!important;}
-html body .overlay.layout5 > .top .details {
- position:relative!important;z-index:2!important;flex:1 1 0!important;min-width:0!important;
- background:#ece9e5!important;clip-path:polygon(7px 0,100% 0,calc(100% - 7px) 100%,0 100%)!important;
- border-radius:0!important;box-shadow:none!important;
-}
-html body .overlay.layout5 > .top .scorebox {z-index:2!important;flex:0 0 105px!important;width:105px!important;}
-html body .overlay.layout5 > .top .scorebox::before,
-html body .overlay.layout5 > .top .scorebox::after {content:none!important;display:none!important;}
-html body .overlay.layout5 > .top .score {color:#fff!important;opacity:1!important;}
-html body .overlay.layout5 > .top .meta {color:#f5d99e!important;opacity:1!important;}
-html body .overlay.layout5 > .bottom,
-html body .overlay.layout5 > .bottom.visible,
-html body.show-final-result .overlay.layout5 > .bottom.visible {
- background:#80091d!important;position:absolute!important;top:65px!important;left:0!important;
- width:100%!important;height:21px!important;display:flex!important;visibility:visible!important;
-}
-@media(max-width:700px){
- html body .overlay.layout5 > .top .identity{flex:0 0 67px!important;width:67px!important;gap:3px!important;}
- html body .overlay.layout5 > .top .identity .logo{width:23px!important;height:23px!important;flex-basis:23px!important;}
- html body .overlay.layout5 > .top .team-name{font-size:9px!important;max-width:42px!important;}
- html body .overlay.layout5 > .top .scorebox{flex:0 0 74px!important;width:74px!important;}
- html body .overlay.layout5 > .top .score{font-size:22px!important;}
- html body .overlay.layout5 > .top .meta{font-size:8px!important;}
-}
-</style>
 <script>
 const params = new URLSearchParams(location.search);
+// Do not hide the overlay based on API `view`. Keep the function as a
+// compatibility hook for existing live-data and toss-preview callers.
+function updateFooterVisibilityFromResponse(data) {
+  // Intentionally no-op: valid scoring updates must not toggle visibility.
+}
 if ((params.get("view") || "").trim() === "8") {
   document.documentElement.classList.add("cc-view8");
 }
 
-const clubId = params.get("clubId") || "22594";
-const matchId = params.get("matchId") || "1374";
+const clubId = (params.get("clubId") || "").trim();
+const matchId = (params.get("matchId") || "").trim();
 
 // refresh is expressed in seconds (e.g. refresh=5).
 // Legacy refreshInterval remains supported in milliseconds for older links.
@@ -3061,11 +3189,12 @@ document.querySelectorAll('.l4-svg-panels linearGradient stop').forEach(stop => 
 
 // Layout and theme are independent query parameters.
 // layout=1 preserves the original design; layout=2 uses the reference broadcast layout.
-const requestedLayout = (params.get("layout") || "4").trim().toLowerCase();
-const overlayLayout = ["2", "3", "4", "5"].includes(requestedLayout) ? requestedLayout : "1";
+const requestedLayout = (params.get("layout") || "7").trim().toLowerCase();
+const overlayLayout = ["2", "3", "4", "5", "7"].includes(requestedLayout) ? requestedLayout : "1";
+document.body.classList.toggle("layout7-active",overlayLayout==="7");
 const requestedTheme = (params.get("theme") || "mh").trim().toLowerCase();
 const overlayTheme = ["blue", "graphite", "red", "mh"].includes(requestedTheme) ? requestedTheme : "mh";
-document.querySelector(".overlay").classList.toggle("layout2", ["2", "3", "4", "5"].includes(overlayLayout));
+document.querySelector(".overlay").classList.toggle("layout2", ["2", "3", "4", "5", "7"].includes(overlayLayout));
 document.querySelector(".overlay").classList.toggle("layout3", overlayLayout === "3" || (overlayLayout === "4" || overlayLayout === "5"));
 document.querySelector(".overlay").classList.toggle("layout4", (overlayLayout === "4" || overlayLayout === "5"));
 document.querySelector(".overlay").classList.toggle("layout5", overlayLayout === "5");
@@ -3392,6 +3521,30 @@ function overBalls(overs){
   return Number.isFinite(o)&&Number.isFinite(b)?o*6+b:null;
 }
 
+// Determine the match outcome from verified match state or the second-innings score.
+// A completed chase or all-out innings must not wait for a CricClubs result string.
+function matchCompletion(data,v,t1,t2,second){
+  const official=textField(data,v,["result","matchResult"]);
+  const status=textField(data,v,["matchStatus","status","statusText","matchState"]);
+  const explicitlyDone=completed(data,v) || /\b(completed|finished|match ended|match over|abandoned|no result|tied)\b/i.test(status);
+  if(!second && !explicitlyDone)return {finished:false,result:""};
+  const first=Number(t1.total), chase=Number(t2.total), wickets=Number(t2.wickets);
+  const played=overBalls(t2.overs);
+  const limit=Number(optional(v.maxOvers,v.maximumOvers,v.totalOvers,v.oversLimit,v.matchOvers,urlParam("overs")));
+  const reached=second && Number.isFinite(first) && Number.isFinite(chase) && chase>first;
+  const allOut=second && Number.isFinite(wickets) && wickets>=10;
+  const oversDone=second && Number.isFinite(limit) && limit>0 && played!==null && played>=limit*6;
+  const finished=explicitlyDone || reached || allOut || oversDone;
+  if(!finished)return {finished:false,result:""};
+  if(official)return {finished:true,result:official};
+  if(/abandoned|no result/i.test(status))return {finished:true,result:"No result"};
+  if(second && Number.isFinite(first) && Number.isFinite(chase)){
+    if(chase>first)return {finished:true,result:`${t2.name || "Chasing team"} won by ${Math.max(0,10-wickets)} wickets`};
+    if(chase===first)return {finished:true,result:"Match tied"};
+    if(allOut || oversDone)return {finished:true,result:`${t1.name || "First batting team"} won by ${first-chase} runs`};
+  }
+  return {finished:true,result:"Match completed"};
+}
 function completed(data,v){
   return [
     data.isMatchEnded,data.matchEnded,data.isCompleted,
@@ -3407,6 +3560,7 @@ let lastEventSignature = null;
 let eventReady = false;
 let animationTimer;
 function showEvent(kind) {
+  if(document.body.classList.contains('cc-eoo-active'))return;
   if(typeof milestoneBusy!=='undefined' && milestoneBusy){
     setTimeout(()=>showEvent(kind),350);
     return;
@@ -3645,8 +3799,8 @@ function showFinalMatchResult(data,v,t1,t2){
     setText("mrScore"+n,`${t.total}/${t.wickets}`);
     setText("mrOvers"+n,`(${formatOvers(t.overs)} ov)`);
     const img=$("mrLogo"+n);
-    // Match the existing CricClubs logo mapping used by layout 1.
-    const path=i===0?v.secondLogo:v.firstLogo;
+    // Resolve logo from toss-winning team identity.
+    const path=ccLogoForTeam(data,t.name);
     if(path){img.src=/^(https?:|data:|\/\/)/i.test(String(path))?path:new URL(path,"https://cricclubs.com").href;img.hidden=false;img.onerror=()=>{img.hidden=true};}
     else {img.hidden=true;img.removeAttribute("src")}
   });
@@ -3660,10 +3814,30 @@ function showFinalMatchResult(data,v,t1,t2){
   const eventEl=document.getElementById("scoreEvent");
   if(eventEl && !params.has("highlight")){eventEl.classList.remove("show","active");eventEl.style.display="none";}
   document.body.classList.add("show-final-result");
-  document.body.classList.remove("show-over-summary","show-full-break");
+  document.body.classList.remove("show-full-break");
   showSecondary(postMatchMessage(data,v));
 }
 function showSecondary(message) {
+  // Layout 7 only: preserve the victory result beneath Overs/RR, but omit POM.
+  // Other layouts keep the original shared secondary message unchanged.
+  if (overlayLayout === "7") {
+    const l7Result = document.getElementById("ccL7_chase");
+    if (l7Result) {
+      // Do not overwrite the live chase with the legacy bottom-message string.
+      // Only match-complete result messages belong in this field.
+      const text = String(message ?? "");
+      if (/\b(won by|match (?:complete|abandoned|tied)|no result)\b/i.test(text)) {
+        l7Result.textContent = text.replace(/\s*[·•|]\s*POM\s*:\s*.*$/i, "").trim();
+      }
+    }
+  }
+  // Layout 7 renders its own chase/projection row. Never leave the legacy toss
+  // announcement visible over the live scoreboard.
+  if (overlayLayout === "7") {
+    $("bottomText").textContent = "";
+    $("bottom").classList.remove("visible", "projection");
+    return;
+  }
   $("bottomText").textContent=message;
   $("bottom").classList.add("visible");
   $("bottom").classList.add("projection");
@@ -3692,151 +3866,141 @@ function breakMessage(t1){
   return `INNINGS BREAK${Number.isFinite(runs)?` · Target ${runs+1}`:""}`;
 }
 
-// Full scorecard data contract: { batting:[{name,howOut,r,b,fours,sixes,sr}],
-// bowling:[{name,overs,maidens,runs,wickets,econ}], extras:{byes,legByes,wides,noBalls,penalty}, fallOfWickets:[...], battingTeam,bowlingTeam,total,wickets,overs }.
-// Provide via ?scorecardUrl=https://your-cors-enabled-service/... (same-origin or CORS required).
-const demoFullCard = {
- battingTeam:'RAGING BULLS',bowlingTeam:'CSK YORKERS',total:156,wickets:8,overs:'20.0',
- batting:[
-  {name:'Rahul Sharma',howOut:'c Patel b Kumar',r:36,b:36,fours:6,sixes:1},
-  {name:'Aditya Reddy',howOut:'b Singh',r:27,b:21,fours:3,sixes:1},
-  {name:'Vikram Rao',howOut:'lbw b Kumar',r:18,b:16,fours:2,sixes:0},
-  {name:'Sandeep Patel',howOut:'c Shah b Reddy',r:32,b:24,fours:4,sixes:2},
-  {name:'Kiran R',howOut:'run out (Singh)',r:12,b:10,fours:1,sixes:0},
-  {name:'Naresh Regunta',howOut:'c & b Patel',r:8,b:9,fours:1,sixes:0},
-  {name:'Vamsi K',howOut:'st Shah b Patel',r:6,b:7,fours:0,sixes:0},
-  {name:'Rohit Verma',howOut:'not out',r:4,b:3,fours:0,sixes:0},
-  {name:'Deepak M',howOut:'c Shah b Kumar',r:1,b:2,fours:0,sixes:0},
-  {name:'Karthik S',howOut:'did not bat',r:null,b:null},
-  {name:'Manoj T',howOut:'did not bat',r:null,b:null}
- ],
- bowling:[{name:'Kumar',overs:'4.0',maidens:0,runs:28,wickets:2},{name:'Singh',overs:'4.0',maidens:0,runs:26,wickets:1},{name:'Patel',overs:'4.0',maidens:0,runs:32,wickets:2},{name:'Reddy',overs:'4.0',maidens:0,runs:30,wickets:1},{name:'Shah',overs:'4.0',maidens:0,runs:35,wickets:1}],
- extras:{byes:2,legByes:3,wides:6,noBalls:1,penalty:0},
- fallOfWickets:[]
-};
-// Demo is intentionally a UI illustration, not a validated CricClubs match scorecard.
-let loadedFullCard=null;
-let fullCardLoading=false;
-let lastFullCardAttempt=0;
-const scorecardUrl=params.get('scorecardUrl');
+// Scoreboard and summaries use only the CricClubs live response.
 function escapeScore(s){return String(s??'—').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function numberOrDash(n){return n===null||n===undefined?'—':escapeScore(n);}
-function showFullScorecard(card,live){
- document.body.classList.add('show-full-break');
- const d=card||{};const a=Array.isArray(d.batting)?d.batting:[];const b=Array.isArray(d.bowling)?d.bowling:[];
- const battingTeam=d.battingTeam||live?.t1?.name||'';const bowlingTeam=d.bowlingTeam||live?.t2?.name||'';
- const total=d.total??live?.t1?.total??'—';const wickets=d.wickets??live?.t1?.wickets??'—';const overs=d.overs??live?.t1?.overs??'—';
- $('ibBatTeam').textContent=battingTeam;$('ibBowlTeam').textContent=bowlingTeam;
- $('ibScore').textContent=total+'/'+wickets;$('ibOvers').textContent=overs+' overs';
- $('ibTarget').textContent=Number.isFinite(Number(total))?'Target: '+(Number(total)+1):'';
- $('ibBatTitle').textContent=battingTeam+' BATTING';$('ibBowlTitle').textContent=bowlingTeam+' BOWLING';
- $('ibBatRows').innerHTML=a.length?a.map(p=>{const sr=p.sr??(Number(p.b)>0?(Number(p.r)*100/Number(p.b)).toFixed(1):'—');return `<tr><td class="ib-name">${escapeScore(p.name)}</td><td class="ib-how" title="${escapeScore(p.howOut||'')}">${escapeScore(p.howOut||'not out')}</td><td class="ib-runs">${numberOrDash(p.r)}</td><td>${numberOrDash(p.b)}</td><td>${numberOrDash(p.fours)}</td><td>${numberOrDash(p.sixes)}</td><td>${numberOrDash(sr)}</td></tr>`}).join(''):'<tr><td colspan="7" class="ib-status">Waiting for full batting scorecard feed</td></tr>';
- $('ibBowlRows').innerHTML=b.length?b.map(p=>{const o=String(p.overs??'0');const parts=o.split('.');const balls=Number(parts[0])*6+Number(parts[1]||0);const econ=p.econ??(balls>0?(Number(p.runs)*6/balls).toFixed(2):'—');return `<tr><td class="ib-name">${escapeScore(p.name)}</td><td>${numberOrDash(p.overs)}</td><td>${numberOrDash(p.maidens)}</td><td>${numberOrDash(p.runs)}</td><td>${numberOrDash(p.wickets)}</td><td>${numberOrDash(econ)}</td></tr>`}).join(''):'<tr><td colspan="6" class="ib-status">Waiting for full bowling scorecard feed</td></tr>';
- const ex=d.extras||{};const fields=[['Byes',ex.byes],['Leg byes',ex.legByes],['Wides',ex.wides],['No balls',ex.noBalls],['Penalty',ex.penalty]];const known=fields.every(x=>Number.isFinite(Number(x[1]))&&x[1]!==undefined&&x[1]!==null);const sum=known?fields.reduce((n,x)=>n+Number(x[1]),0):null;
- $('ibExtras').innerHTML=fields.map(([name,val])=>`<span>${name}</span><span>${numberOrDash(val)}</span>`).join('')+`<span class="ib-total">Total Extras</span><span class="ib-total">${numberOrDash(sum)}</span>`;
- $('ibFoW').innerHTML='<b>Fall of wickets: </b>'+escapeScore(Array.isArray(d.fallOfWickets)&&d.fallOfWickets.length?d.fallOfWickets.join(', '):'Not available');
- $('ibFoot').textContent=Number.isFinite(Number(total))?`${bowlingTeam} need ${Number(total)+1} runs to win · SECOND INNINGS STARTING SOON`:'SECOND INNINGS STARTING SOON';
-}
-async function fetchFullScorecard(force=false){
- if(!scorecardUrl||fullCardLoading||(!force&&Date.now()-lastFullCardAttempt<15000))return;
- lastFullCardAttempt=Date.now();fullCardLoading=true;
- try{const res=await fetch(scorecardUrl,{cache:'no-store'});if(!res.ok)throw Error('Scorecard HTTP '+res.status);const obj=await res.json();if(!Array.isArray(obj.batting)||!Array.isArray(obj.bowling))throw Error('Expected batting and bowling arrays');loadedFullCard=obj;}
- catch(e){console.warn('Full scorecard feed unavailable:',e);}
- finally{fullCardLoading=false;}
-}
-
-
-// Summary data uses the optional full scorecard JSON feed; missing stats are never fabricated.
+// Summaries use the live CricClubs response; missing stats are never fabricated.
 // Independent switches; both disabled by default.
 // summary=1 remains an alias for the end-of-over summary for older links.
 const summaryParams = new URLSearchParams(location.search);
 const enabledFlag = value => /^(1|true|on|yes)$/i.test(String(value ?? '0'));
-const overSummaryEnabled = enabledFlag(summaryParams.get('overSummary') ?? summaryParams.get('summary'));
 // Explicit summary=0 disables the final match-result popup as well.
 const finalMatchSummaryEnabled = summaryParams.get('summary') !== '0';
 // Innings-break summary is disabled by default; opt in with ?inningsBreakSummary=1.
 const inningsBreakSummaryEnabled = enabledFlag(summaryParams.get('inningsBreakSummary') ?? '0');
-// summaryDuration is seconds (default 5) or "nextBall" to wait for the first legal ball.
-const summaryDurationRaw = String(new URLSearchParams(location.search).get('summaryDuration') ?? '5').trim();
-const summaryUntilNextBall = /^(nextball|next-ball|ball)$/i.test(summaryDurationRaw);
-const summarySeconds = Number(summaryDurationRaw);
-const OVER_SUMMARY_MS = !summaryUntilNextBall && Number.isFinite(summarySeconds) && summarySeconds > 0
-  ? Math.min(summarySeconds, 3600) * 1000 : 5000;
-let awaitingNextBall = null;
-let overSummaryTimer=null;
-let previousOverState=null;
-let lastShownOverKey=null;
-function dismissOverSummary(){
-  if(overSummaryTimer){clearTimeout(overSummaryTimer);overSummaryTimer=null;}
-  awaitingNextBall = null;
-  document.body.classList.remove('show-over-summary');
-}
-function renderCompactSummary(card,t,second,overNo,breakMode,balls){
-  const d=card||{};
-  $('osTitle').textContent='MATCH SUMMARY';
-  $('osOvers').textContent=`${t.overs} OVERS`;
-  $('osTeam').textContent=t.name;
-  $('osScore').textContent=`${t.total}/${t.wickets}`;
-  $('osRR').textContent=`${t.overs} OV · RR ${t.rr}`;
-  $('osSecondRow').hidden=true;
-  $('osOvers').textContent=breakMode?'INNINGS BREAK':`OVER ${overNo} COMPLETE`;
-  const bat=Array.isArray(d.batting)?d.batting.slice().filter(x=>Number.isFinite(Number(x.r))).sort((a,b)=>Number(b.r)-Number(a.r)).slice(0,3):[];
-  const bowl=Array.isArray(d.bowling)?d.bowling.slice().filter(x=>x.wickets!=null&&x.runs!=null).sort((a,b)=>Number(b.wickets)-Number(a.wickets)||Number(a.runs)-Number(b.runs)).slice(0,3):[];
-  $('osBatters').innerHTML=bat.length?bat.map(p=>{
-    const notOut=p.notOut===true||/^(not out|retired hurt)$/i.test(String(p.howOut||'').trim());
-    return `<div class="os-row"><span>${escapeScore(p.name)}${notOut?'*':''}</span><span>${escapeScore(p.r)} (${numberOrDash(p.b)})</span></div>`;
-  }).join(''):'<div class="os-row">Player stats unavailable</div>';
-  $('osBowlers').innerHTML=bowl.length?bowl.map(p=>`<div class="os-row"><span>${escapeScore(p.name)}</span><span>${escapeScore(p.wickets)}/${escapeScore(p.runs)} (${numberOrDash(p.overs)})</span></div>`).join(''):'<div class="os-row">Bowling stats unavailable</div>';
-  const ex=d.extras||{};
-  const extras=ex.total??(Object.values(ex).length&&Object.values(ex).every(x=>Number.isFinite(Number(x)))?Object.values(ex).reduce((a,b)=>a+Number(b),0):null);
-  $('osExtras').textContent=extras==null?'':`EXTRAS ${extras}`;
-  $('osFooter').textContent=breakMode?`TARGET ${Number(t.total)+1} · 2ND INNINGS SOON`:(Array.isArray(balls)&&balls.length?`RECENT: ${balls.slice(-6).map(x=>String(x)).join(' · ')}`:'');
-}
-function renderBothTeamsSummary(card,first,second,overNo,balls){
-  renderCompactSummary(card,second,true,overNo,false,balls);
-  $('osSecondRow').hidden=false;
-  $('osTeam').textContent=first.name;
-  $('osScore').textContent=`${first.total}/${first.wickets}`;
-  $('osRR').textContent=`${first.overs} OV`;
-  $('osSecondTeam').textContent=second.name;
-  $('osSecondScore').textContent=`${second.total}/${second.wickets}`;
-  $('osSecondRR').textContent=`${second.overs} OV · RR ${second.rr}`;
-  const need=Math.max(0,Number(first.total)+1-Number(second.total));
-  $('osFooter').textContent=`TARGET ${Number(first.total)+1} · NEED ${need} RUNS`;
-}
-function observeCompletedOver(data,v,t1,t2,second,onBreak){
-  if(!overSummaryEnabled)return;
-  const t=second?t2:t1;
-  const n=overBalls(t.overs);
-  const key=(second?'2':'1')+':'+Math.floor((n||0)/6);
-  const valid=n!==null&&n>0&&n%6===0;
-  // Establish baseline on first load: don't replay a summary from hours ago.
-  if(previousOverState===null){previousOverState={second,n};return;}
-  const prev=previousOverState;
-  previousOverState={second,n};
-  // For nextBall mode, dismiss when the next over's first delivery has been recorded.
-  // Any increase in delivered-ball count after the completed over qualifies.
-  if(awaitingNextBall && (awaitingNextBall.second !== second || (n !== null && n > awaitingNextBall.n))) {
-    dismissOverSummary();
+
+// All display composition is isolated here so the summary can be redesigned without touching live score rendering.
+const overSummaryConfig = Object.freeze({ maxBalls: 12, maxBatters: 2, maxBowlers: 1 });
+function summaryNumber(value){const n=Number(value);return value!==null&&value!==undefined&&value!==''&&Number.isFinite(n)?n:null;}
+function summaryDeliveries(balls){return Array.isArray(balls)?balls.slice(-overSummaryConfig.maxBalls).map(x=>String(x)):[];}
+function summaryBallClass(x){const s=String(x).toUpperCase();return /^(W|W\+|\d+W)/.test(s)?'wicket':/^(WD|Y|N|NB|B|LB|L)(?:\+|\d|$)/.test(s)?'extra':/6/.test(s)?'six':/4/.test(s)?'four':'normal';}
+function summaryOverRuns(balls){if(!Array.isArray(balls)||!balls.length)return null;let runs=0;for(const x of balls){const v=String(x).toUpperCase().trim();if(/^(W|•|\.|0)$/.test(v))continue;const parts=v.match(/\d+/g);if(parts)runs+=parts.reduce((a,b)=>a+Number(b),0);else if(/^(WD|NB|N|WIDE|NO BALL)$/.test(v))runs+=1;else return null;}return runs;}
+function summaryExtraRuns(balls){
+  if(!Array.isArray(balls)||!balls.length)return null;
+  let extras=0;
+  for(const raw of balls){
+    const token=String(raw).trim().toUpperCase().replace(/\s+/g,'');
+    if(/^(?:[0-6]|\.|•|W|[0-6]W)$/.test(token))continue;
+    const parsed=token==='Y'?{wide:true,noBall:false}:parseExtraBall(token);
+    if(!parsed)return null;
+    const nums=[...token.matchAll(/\d+/g)].map(m=>Number(m[0]));
+    if(nums.length>1)return null;
+    // Wides, no-balls, byes and leg-byes are extras; for mixed NB+boundary
+    // tokens the aggregate may include bat runs, so do not guess.
+    if(parsed.noBall && /\+/.test(token))return null;
+    extras+=nums.length?nums[0]:(parsed.wide||parsed.noBall?1:0);
   }
-  if(onBreak||completed(data,v)||!valid||prev.second!==second||prev.n===null||n<=prev.n||lastShownOverKey===key)return;
-  lastShownOverKey=key;
-  if(second)renderBothTeamsSummary(loadedFullCard,t1,t2,Math.floor(n/6),data.balls);
-  else renderCompactSummary(loadedFullCard,t,false,Math.floor(n/6),false,data.balls);
-  document.body.classList.add('show-over-summary');
-  if(overSummaryTimer)clearTimeout(overSummaryTimer);
-  if(summaryUntilNextBall) awaitingNextBall={second,n};
-  else overSummaryTimer=setTimeout(dismissOverSummary,OVER_SUMMARY_MS);
-  // Fetch updated full scorecard when configured. Only refresh the popup if still showing this over.
-  if(scorecardUrl){fetchFullScorecard(true).then(()=>{
-    if(document.body.classList.contains('show-over-summary')&&lastShownOverKey===key)
-      if(second)renderBothTeamsSummary(loadedFullCard,t1,t2,Math.floor(n/6),data.balls);
-  else renderCompactSummary(loadedFullCard,t,false,Math.floor(n/6),false,data.balls);
-  });}
+  return extras;
+}
+function renderOverMetrics(balls){
+  const list=summaryDeliveries(balls);
+  const fours=list.filter(x=>/^4$/.test(String(x).trim())).length;
+  const sixes=list.filter(x=>/^6$/.test(String(x).trim())).length;
+  const wickets=list.filter(x=>summaryBallClass(x)==='wicket').length;
+  const runs=typeof thisOverRuns==='function'?thisOverRuns(list):summaryOverRuns(list);
+  const extras=summaryExtraRuns(list);
+  $('osDeliveries').innerHTML=list.map(x=>`<span class="os-ball os-${summaryBallClass(x)}">${escapeScore(x==='0'?'•':x)}</span>`).join('')||'<span class="os-unavailable">Delivery details unavailable</span>';
+  $('osMetrics').innerHTML=[['RUNS',runs??'—'],['WICKETS',list.length?wickets:'—'],['EXTRAS',extras??'—'],['4s',list.length?fours:'—'],['6s',list.length?sixes:'—']].map(([k,v])=>`<div class="os-metric"><small>${k}</small><strong>${v}</strong></div>`).join('');
+}
+// Layout 7 partnership state: prefer explicit API totals; otherwise track from a
+// witnessed wicket/innings start. Never mislabel an innings total as a partnership.
+const osPartnershipState={inning:null,wickets:null,anchorRuns:null,anchorBalls:null,lastRuns:null,lastBalls:null};
+function osPartnership(data,t,second){
+  const v=data?.values||data||{};
+  const innings=second?2:1;
+  const total=summaryNumber(t?.total),wickets=summaryNumber(t?.wickets);
+  const delivered=overBalls(t?.overs);
+  // CricClubs authoritative current partnership totals take precedence over all fallbacks.
+  const currentMap=v?.currentPartnershipMap;
+  if(currentMap&&typeof currentMap==='object'){
+    const apiRuns=summaryNumber(currentMap.partnershipTotalRuns);
+    const apiBalls=summaryNumber(currentMap.partnershipTotalBalls);
+    if(apiRuns!==null&&apiBalls!==null){
+      const state=osPartnershipState;
+      state.inning=innings;state.wickets=wickets;
+      state.lastRuns=apiRuns;state.lastBalls=apiBalls;
+      return {runs:apiRuns,balls:apiBalls};
+    }
+  }
+  const sources=[v?.partnership,v?.currentPartnership,data?.partnership,data?.currentPartnership,data?.current?.partnership];
+  let runs=null,balls=null;
+  for(const src of [v,data,data?.current,...sources]){
+    if(!src||typeof src!=='object')continue;
+    const nested=sources.includes(src);
+    for(const k of ['partnershipRuns','currentPartnershipRuns','partnershipScore','partnershipTotal',...(nested?['runs','totalRuns']:[])]){
+      const val=summaryNumber(src[k]);if(val!==null){runs=val;break;}
+    }
+    for(const k of ['partnershipBalls','currentPartnershipBalls','ballsFaced',...(nested?['balls','deliveries']:[])]){
+      const val=summaryNumber(src[k]);if(val!==null){balls=val;break;}
+    }
+    if(runs!==null&&balls!==null)break;
+  }
+  // At 0 wickets this IS the opening partnership, even if the page was loaded mid-innings.
+  // Do not trust a stale API zero in this case.
+  if(wickets===0&&total!==null){runs=total;balls=delivered;}
+  else if(runs===0&&balls===0&&total>0&&delivered>0){runs=null;balls=null;}
+  const state=osPartnershipState;
+  const reset=state.inning!==innings||(wickets!==null&&state.wickets!==null&&wickets!==state.wickets);
+  if(reset){state.anchorRuns=null;state.anchorBalls=null;state.lastRuns=null;state.lastBalls=null;}
+  // Anchor only at a witnessed wicket, not on page load mid-partnership.
+  if(state.inning===innings&&state.wickets!==null&&wickets!==null&&wickets>state.wickets){state.anchorRuns=total;state.anchorBalls=delivered;}
+  // At a fresh innings start, zero is a reliable anchor.
+  if(state.inning===null&&total===0&&wickets===0){state.anchorRuns=0;state.anchorBalls=0;}
+  state.inning=innings;state.wickets=wickets;
+  if(runs===null&&state.anchorRuns!==null&&total!==null)runs=Math.max(0,total-state.anchorRuns);
+  if(balls===null&&state.anchorBalls!==null&&delivered!==null)balls=Math.max(0,delivered-state.anchorBalls);
+  if(runs!==null)state.lastRuns=runs;
+  if(balls!==null)state.lastBalls=balls;
+  return {runs:state.lastRuns,balls:state.lastBalls};
+}
+function osPartnershipMarkup(data,t,second){
+  const p=osPartnership(data,t,second);
+  return `PARTNERSHIP ${p.runs===null?'—':escapeScore(p.runs)}${p.balls===null?'':` (${escapeScore(p.balls)})`}`;
+}
+function renderCompactSummary(card,t,second,overNo,breakMode,balls,liveData){
+  const d=card||{};const list=summaryDeliveries(balls);
+  $('osTitle').textContent=breakMode?'INNINGS SUMMARY':`END OF OVER ${overNo} SUMMARY`;$('osOvers').textContent=breakMode?'INNINGS BREAK':`OVER ${overNo}`;
+  $('osTeam').textContent=`Over ${overNo} – ${t.name}`;$('osScore').textContent=`${t.total}/${t.wickets}`;$('osRR').textContent=`${t.overs} OV · RR ${t.rr}`;$('osSecondRow').hidden=true;
+  renderOverMetrics(list);
+  const bat=Array.isArray(d.batting)?d.batting.filter(x=>x.r!==null&&x.r!==undefined).slice(-overSummaryConfig.maxBatters):[];
+  const bowl=Array.isArray(d.bowling)?d.bowling.slice(-overSummaryConfig.maxBowlers):[];
+  $('osBatters').innerHTML=bat.length?bat.map(p=>{const no=p.notOut===true||/^(not out|retired hurt)$/i.test(String(p.howOut||'').trim());return `<div class="os-row"><span>${escapeScore(p.name)}${no?'*':''}</span><span>${numberOrDash(p.r)} (${numberOrDash(p.b)})</span></div>`;}).join(''):'<div class="os-unavailable">Batter contributions unavailable</div>';
+  const live=liveData||latestLayout7Data||{};
+  const lv=live.values||live;
+  const bowlerName=lv.bowlerName;
+  const bowlerAvailable=bowlerName && String(bowlerName).trim() && String(bowlerName)!=='—';
+  // The footer and summary MUST use identical CricClubs live fields.
+  $('osBowlers').innerHTML=bowlerAvailable
+    ? `<div class="os-row"><span>${escapeScore(bowlerName)}</span><span>${escapeScore(lv.bowlerWickets??'0')}/${escapeScore(lv.bowlerRuns??'0')} (${escapeScore(lv.bowlerOvers??'0.0')})</span></div>`
+    : bowl.length?bowl.map(p=>`<div class="os-row"><span>${escapeScore(p.name)}</span><span>${numberOrDash(p.wickets)}/${numberOrDash(p.runs)} (${numberOrDash(p.overs)})</span></div>`).join(''):'<div class="os-unavailable">Bowler figures unavailable</div>';
+  const liveBatters=[1,2].map(i=>({name:lv['batsman'+i+'Name'],runs:lv['batsman'+i+'Runs'],balls:lv['batsman'+i+'Balls']})).filter(p=>p.name&&String(p.name).trim()&&String(p.name)!=='—');
+  if(liveBatters.length) $('osBatters').innerHTML=liveBatters.map(p=>`<div class="os-row"><span>${escapeScore(p.name)}</span><span>${escapeScore(p.runs??'0')} (${escapeScore(p.balls??'0')})</span></div>`).join('');
+  $('osSituation').innerHTML=`<div class="os-situation-primary">${breakMode?'INNINGS COMPLETE':'PROJECTED SCORE '+(summaryNumber(t.rr)!==null&&summaryNumber(t.overs)!==null?Math.round(Number(t.rr)*20):'—')}</div><div class="os-situation-meta"><span>${osPartnershipMarkup(liveData||latestLayout7Data,t,false)}</span><span>RR ${escapeScore(t.rr??'—')}</span></div>`;
+  $('osExtras').textContent='';$('osFooter').textContent='';
+}
+function renderBothTeamsSummary(card,first,second,overNo,balls,liveData){
+  renderCompactSummary(card,second,true,overNo,false,balls,liveData);
+  $('osTeam').textContent=second.name;$('osScore').textContent=`${second.total}/${second.wickets}`;$('osRR').textContent=`${second.overs} OV · RR ${second.rr}`;
+  const firstRuns=summaryNumber(first.total),secondRuns=summaryNumber(second.total),bowled=overBalls(second.overs);
+  const need=firstRuns!==null&&secondRuns!==null?Math.max(0,firstRuns+1-secondRuns):null;
+  const remaining=bowled!==null?Math.max(0,120-bowled):null;
+  const rrr=need!==null&&remaining!==null&&remaining>0?(need*6/remaining).toFixed(2):'—';
+  $('osSituation').innerHTML=`<div class="os-situation-primary">${need===null?'CHASE DETAILS UNAVAILABLE':`NEED ${need} RUN${need===1?'':'S'} TO WIN IN ${remaining??'—'} BALLS`}</div><div class="os-situation-meta"><span>${osPartnershipMarkup(liveData||latestLayout7Data,second,true)}</span><span>RR ${escapeScore(second.rr??'—')}</span><span>RRR ${rrr}</span>${firstRuns!==null?`<span class="os-target-inline">TARGET ${firstRuns+1}</span>`:''}</div>`;
+  $('osFooter').textContent='';
 }
 
 
-// Milestone celebrations (Layout 4 only). No fabricated stats or historical replay.
+// Milestone celebrations (Layouts 4 and 7). No fabricated stats or historical replay.
 const milestoneEnabled = !/^(0|false|off)$/i.test(params.get('milestones')||'1');
 const milestoneDemo = /^(1|true|yes|on)$/i.test(params.get('milestoneDemo')||'false');
 const milestoneDefs = {
@@ -3898,7 +4062,7 @@ function milestonePlayNext(){
 // Optional visual QA: play every defined milestone, sequentially, 10 seconds
 // after page load. Does not change scores, live milestone tracking, or API data.
 function startMilestoneDemo(){
-  if(!milestoneDemo || overlayLayout!=='4' || (params.get('view')||'').trim()==='8')return;
+  if(!milestoneDemo || !['4','7'].includes(overlayLayout) || (params.get('view')||'').trim()==='8')return;
   const samples=[
     ['team50','','TEAM TOTAL'],['team100','','TEAM TOTAL'],
     ['team150','','TEAM TOTAL'],['team200','','TEAM TOTAL'],
@@ -3928,12 +4092,7 @@ function milestoneRead(data,v,second,t1,t2){
   }
   const bowler=validDisplayName(get(v,'bowlerName',''));
   const wickets=milestoneNumeric(get(v,'bowlerWickets',''));
-  // Prefer explicit current bowler maiden count; otherwise use the optional full scorecard.
-  let maidens=milestoneNumeric(get(v,'bowlerMaidens',''));
-  if(maidens===null && loadedFullCard && Array.isArray(loadedFullCard.bowling)){
-    const row=loadedFullCard.bowling.find(p=>p.name===bowler);
-    if(row)maidens=milestoneNumeric(row.maidens);
-  }
+  const maidens=milestoneNumeric(get(v,'bowlerMaidens',''));
   if(bowler)snap.bowl[bowler]={wickets,maidens};
   // Read the partnership total from common live-score payload locations.
   // A zero is valid; never substitute the innings total for partnership runs.
@@ -4055,12 +4214,12 @@ function hatProcess(payload,inning,allowCelebration=true){
   return detected;
 }
 function observeHatTrick(data,inning,preMatch,onBreak,isFinished){
-  if(milestoneDemo||!milestoneEnabled||overlayLayout!=='4'||preMatch)return;
+  if(milestoneDemo||!milestoneEnabled||!['4','7'].includes(overlayLayout)||preMatch)return;
   const payload=hatTrickFeed||data;
   hatProcess(payload,inning,!onBreak&&!isFinished);
 }
 async function fetchHatTrickFeed(){
-  if(!hatTrickFeedUrl || !milestoneEnabled || overlayLayout!=='4')return;
+  if(!hatTrickFeedUrl || !milestoneEnabled || !['4','7'].includes(overlayLayout))return;
   try{
     const response=await fetch(hatTrickFeedUrl,{cache:'no-store'});
     if(!response.ok)throw Error('Hat-trick feed HTTP '+response.status);
@@ -4069,7 +4228,7 @@ async function fetchHatTrickFeed(){
 }
 
 function observeMilestones(data,v,second,t1,t2,preMatch,onBreak,isFinished){
-  if(milestoneDemo||!milestoneEnabled||overlayLayout!=='4'||preMatch)return;
+  if(milestoneDemo||!milestoneEnabled||!['4','7'].includes(overlayLayout)||preMatch)return;
   const now=milestoneRead(data,v,second,t1,t2);
   const prev=milestoneBaseline;
   const changedInning=!prev||prev.inning!==now.inning;
@@ -4138,33 +4297,46 @@ function observeMilestones(data,v,second,t1,t2,preMatch,onBreak,isFinished){
 
 }
 
+
+// CricClubs logos describe the current innings: firstLogo is the batting
+// team's logo, secondLogo is the bowling team's logo. t1/t2 identify the
+// first-/second-innings batting teams and do not change between innings.
+function ccLogoForTeam(data, teamIdentity) {
+  const v = data?.values || {};
+  const norm = x => String(x ?? '').trim().replace(/\s+/g, ' ').toLowerCase();
+  const requested = norm(teamIdentity);
+  const t1 = [v.t1Name, v.t1Code, v.t1ShortName, v.t1Abbr].map(norm).filter(Boolean);
+  const t2 = [v.t2Name, v.t2Code, v.t2ShortName, v.t2Abbr].map(norm).filter(Boolean);
+  if (!requested) return '';
+  const side = t1.includes(requested) ? 1 : t2.includes(requested) ? 2 : 0;
+  if (!side) return '';
+  const second = truthy(data?.isSecondInningsStarted) || truthy(v.isSecondInningsStarted);
+  const battingSide = second ? 2 : 1;
+  return side === battingSide ? (v.firstLogo || '') : (v.secondLogo || '');
+}
+let latestLayout7Data=null; function publishLayout7(data){latestLayout7Data=data;if(typeof window.ccLayout7Render==='function')window.ccLayout7Render(data);}
+
 function render(data){
+  updateFooterVisibilityFromResponse(data);
   const v=data.values||{};
   const second=truthy(data.isSecondInningsStarted)||truthy(v.isSecondInningsStarted);
   const t1=teamScore(v,"t1");
   const t2=teamScore(v,"t2");
   const isLayout2 = document.querySelector(".overlay").classList.contains("layout2");
+  if(overlayLayout==="7"){publishLayout7(data);}
   const bottom=$("bottom");
   const bottomText=$("bottomText");
   const powered=$("powered");
   const onBreak=inningsBreak(data,v,t1,t2,second);
-  const isFinished=completed(data,v) && Boolean(textField(data,v,["result","matchResult"]));
-  if(isFinished && finalMatchSummaryEnabled) showFinalMatchResult(data,v,t1,t2);
+  const matchOutcome=matchCompletion(data,v,t1,t2,second);
+  const isFinished=matchOutcome.finished;
+  // Keep the derived result local; never mutate the original CricClubs payload.
+  const resultData=isFinished ? {...data, result:matchOutcome.result, values:{...v,matchResult:matchOutcome.result}} : data;
+  if(isFinished && finalMatchSummaryEnabled) showFinalMatchResult(resultData,resultData.values,t1,t2);
   else {$("finalMatchResult").hidden=true;document.body.classList.remove("show-final-result");}
-  if(isFinished||onBreak) dismissOverSummary();
-  observeCompletedOver(data,v,t1,t2,second,onBreak);
-  const showDemoFull=params.get('demo')==='inningsBreak';
-  if(onBreak && !inningsBreakSummaryEnabled) document.body.classList.remove('show-over-summary');
-  if(onBreak && inningsBreakSummaryEnabled){
-    document.body.classList.remove('show-full-break');
-    renderCompactSummary(showDemoFull?demoFullCard:loadedFullCard,t1,false,0,true,data.balls);
-    document.body.classList.add('show-over-summary');
-    if(scorecardUrl)fetchFullScorecard(true).then(()=>{
-      if(document.body.classList.contains('show-over-summary'))renderCompactSummary(loadedFullCard,t1,false,0,true,data.balls);
-    });
-  } else if((!overSummaryTimer && !awaitingNextBall) || !(overSummaryEnabled || inningsBreakSummaryEnabled)) document.body.classList.remove('show-over-summary');
+
   const preMatch=!onBreak && !isFinished && matchNotStarted(data,v,t1,t2,second);
-  observeNativeMatchState(data,v,second,t1,t2,preMatch,onBreak,isFinished);
+  observeNativeMatchState(resultData,resultData.values,second,t1,t2,preMatch,onBreak,isFinished);
   // Milestones are optional: they must never interrupt core live-score rendering.
   try {
     observeMilestones(data,v,second,t1,t2,preMatch,onBreak,isFinished);
@@ -4182,10 +4354,10 @@ function render(data){
     $("name2").textContent=t2.name;
     $("preTeam1").textContent=t1.name;
     $("preTeam2").textContent=t2.name;
-    prematchLogo("preLogo1","preInitials1",t1.name,v.firstLogo);
-    prematchLogo("preLogo2","preInitials2",t2.name,v.secondLogo);
-    logo("logo1",v.firstLogo);
-    logo("logo2",v.secondLogo);
+    prematchLogo("preLogo1","preInitials1",t1.name,ccLogoForTeam(data,t1.name));
+    prematchLogo("preLogo2","preInitials2",t2.name,ccLogoForTeam(data,t2.name));
+    logo("logo1",ccLogoForTeam(data,t1.name));
+    logo("logo2",ccLogoForTeam(data,t2.name));
     $("details1").innerHTML=showBatters(v);
     $("details2").innerHTML=showBowler(v,data.balls,second?t2.overs:t1.overs);
     if (isLayout2) $("score1").closest(".scorebox").style.display="flex";
@@ -4210,9 +4382,9 @@ function render(data){
     setPlayerDetails($("details1"), showBatters(v));
     setPlayerDetails($("details2"), showBowler(v, data.balls, second?t2.overs:t1.overs));
 
-    // Layout 2: first-innings logos corrected; preserve the working second-innings mapping.
-    logo("logo1", v.firstLogo);
-    logo("logo2", v.secondLogo);
+    // Layout 2: resolve both logos by the displayed team names.
+    logo("logo1",ccLogoForTeam(data,battingTeam.name));
+    logo("logo2",ccLogoForTeam(data,bowlingTeam.name));
 
     if (isFinished) {
       showSecondary(postMatchMessage(data,v));
@@ -4241,7 +4413,7 @@ function render(data){
         if (needed <= 0) {
           message = "Target achieved";
         } else {
-          message = `Need ${needed} runs to win`;
+          message = `Need ${needed} runs`;
           if (Number.isFinite(limit) && limit > 0 && ballsBowled !== null) {
             const left = Math.max(0, limit * 6 - ballsBowled);
             if (left > 0) message += ` · ${left} balls left · RRR ${(needed * 6 / left).toFixed(2)}`;
@@ -4263,8 +4435,8 @@ function render(data){
   $("score2").closest(".scorebox").style.display = "";
   $("score1").closest(".scorebox").style.visibility = "visible";
   $("score2").closest(".scorebox").style.visibility = "visible";
-  logo("logo1", v.secondLogo);
-  logo("logo2", v.firstLogo);
+  logo("logo1",ccLogoForTeam(data,t1.name));
+  logo("logo2",ccLogoForTeam(data,t2.name));
 
   if(!second){
     $("details1").innerHTML=showBatters(v);
@@ -4302,10 +4474,10 @@ function render(data){
       if(needed<=0){
         message="Target achieved";
       }else{
-        message=`Need ${needed} runs to win`;
+        message=`Need ${needed}`;
         if(Number.isFinite(limit)&&limit>0&&ballsBowled!==null){
           const left=Math.max(0,limit*6-ballsBowled);
-          if(left>0) message+=` · ${left} balls left · Required RR ${(needed*6/left).toFixed(2)}`;
+          if(left>0) message+=overlayLayout==="7"?` of ${left} · RRR ${(needed*6/left).toFixed(2)}`:` · ${left} balls left · Required RR ${(needed*6/left).toFixed(2)}`;
         }
       }
     }else{
@@ -4317,15 +4489,154 @@ function render(data){
     showSecondary(projectedScore(v,t1) || "First innings");
   }
 }
+
+// Fresh end-of-over component. No observers, extra fetches or scoreboard mutations.
+const freshEOOState={seen:new Set(),previous:new Map(),lastBalls:new Map(),timer:null};
+// Seconds shown after the entrance completes; default 10 seconds.
+const freshEOODurationSeconds=(()=>{const raw=new URLSearchParams(location.search).get('endOfOverDuration');const n=raw===null?10:Number(raw);return Number.isFinite(n)&&n>=1?Math.min(n,120):10;})();
+const freshEOOMotionMs=520;
+function freshEOOBoundary(value){const s=String(value??'').trim();return /^(?:[1-9]\d*)(?:\.0)?$/.test(s)?Number(s):null;}
+function freshEOOBalls(data){return Array.isArray(data?.balls)?data.balls.map(String):[];}
+function freshEOOHtml(x){return String(x??'—').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function freshEOORender(data,team,over,second,balls){
+  const v=data.values||{};const el=document.getElementById('freshEOO');if(!el)return;
+  const text=(id,value)=>{document.getElementById(id).textContent=String(value??'—');};
+  text('feHead',`END OF OVER ${over}`);text('feTeam',team.name);text('feScore',`${team.total}/${team.wickets}`);
+  text('feInfo',`${over}.0 OVERS · RR ${team.rr}`);
+  const tokens=balls.slice(-14);
+  document.getElementById('feBalls').innerHTML=tokens.length?tokens.map(raw=>{
+    const formatted=window.ccFormatL7Delivery(raw);
+    return `<span class="fe-ball ${formatted.kind}">${freshEOOHtml(formatted.kind==='dot'?'•':formatted.text)}</span>`;
+  }).join(''):'<span>Delivery details unavailable</span>';
+  // Never fabricate per-over statistics from incomplete or ambiguous deliveries.
+  const runs=tokens.length&&typeof thisOverRuns==='function'?thisOverRuns(tokens):null;
+  const wickets=tokens.length?tokens.filter(x=>/^W(?:$|\+)|\dW$/i.test(String(x))).length:null;
+  const fours=tokens.length?tokens.filter(x=>String(x).trim()==='4').length:null;
+  const sixes=tokens.length?tokens.filter(x=>String(x).trim()==='6').length:null;
+  document.getElementById('feStats').innerHTML=[['RUNS',runs],['WICKETS',wickets],['4s',fours],['6s',sixes]].map(([k,n])=>`<div>${k} <span>${n??'—'}</span></div>`).join('');
+  document.getElementById('feBatters').innerHTML=[1,2].map(i=>{
+    const name=v[`batsman${i}Name`];if(!name)return '';
+    return `<div class="fe-row"><span>${freshEOOHtml(name)}</span><span>${freshEOOHtml(v[`batsman${i}Runs`]??'—')} (${freshEOOHtml(v[`batsman${i}Balls`]??'—')})</span></div>`;
+  }).join('')||'Unavailable';
+  document.getElementById('feBowler').innerHTML=`<div class="fe-row"><span>${freshEOOHtml(v.bowlerName)}</span><span>${freshEOOHtml(v.bowlerWickets??'—')}/${freshEOOHtml(v.bowlerRuns??'—')} (${freshEOOHtml(v.bowlerOvers??'—')})</span></div>`;
+  const part=v.currentPartnershipMap||{};
+  text('fePartnership',part.partnershipTotalRuns==null?'—':`${part.partnershipTotalRuns} (${part.partnershipTotalBalls??'—'})`);
+  if(second){const target=Number(v.t1Total)+1,needed=target-Number(team.total),limit=Number(v.totalOvers??v.oversLimit??v.matchOvers),left=Number.isFinite(limit)&&limit>0?Math.max(0,(limit-over)*6):null;
+    text('feSituation',Number.isFinite(needed)&&left!==null&&left>0?`TARGET ${target} · NEED ${Math.max(0,needed)} OF ${left} · RRR ${(Math.max(0,needed)*6/left).toFixed(2)}`:`TARGET ${Number.isFinite(target)?target:'—'}`);
+  }else{const limit=Number(v.totalOvers??v.oversLimit??v.matchOvers),projection=Number.isFinite(limit)&&limit>0&&over>0?Math.round(Number(team.total)*limit/over):null;
+    text('feSituation',projection===null?'FIRST INNINGS':`PROJECTED SCORE ${projection}`);
+  }
+  if(freshEOOState.timer)clearTimeout(freshEOOState.timer);
+  if(freshEOOState.exitTimer)clearTimeout(freshEOOState.exitTimer);
+  // Directly controlled transitions; no observer and no extra fetch.
+  const body=document.body;
+  body.classList.remove('cc-eoo-leaving');
+  // Stop transient delivery celebrations and detached zoom clones while summary is visible.
+  const event=document.getElementById('scoreEvent');
+  if(event){event.classList.remove('active');event.style.display='none';}
+  document.querySelectorAll('.delivery-zoom-in').forEach(node=>node.classList.remove('delivery-zoom-in'));
+  document.querySelectorAll('[data-cc-eoo-zoom-clone]').forEach(node=>node.remove());
+  body.classList.add('cc-eoo-active');
+  el.classList.add('visible');
+  freshEOOState.timer=setTimeout(()=>{
+    freshEOOState.timer=null;
+    body.classList.remove('cc-eoo-active');
+    body.classList.add('cc-eoo-leaving');
+    freshEOOState.exitTimer=setTimeout(()=>{
+      body.classList.remove('cc-eoo-leaving');
+      el.classList.remove('visible');
+      freshEOOState.exitTimer=null;
+    },freshEOOMotionMs+80);
+  },Math.round(freshEOODurationSeconds*1000+freshEOOMotionMs));
+}
+// Layout 7 presentation-only sequencing. Never awaited by refresh() or scoring.
+// End-of-over detection remains in freshEOOObserve unchanged.
+const ccL7Sequence={pending:null,timer:null,started:0,serial:0};
+function ccL7SequenceEOO(data,team,over,second,balls){
+  if(overlayLayout!=='7'){freshEOORender(data,team,over,second,balls);return;}
+  const serial=++ccL7Sequence.serial;
+  ccL7Sequence.pending={data,team,over,second,balls,serial};
+  ccL7Sequence.started=Date.now();
+  clearTimeout(ccL7Sequence.timer);
+  // One short defer allows milestones detected in the same score update to enqueue.
+  ccL7Sequence.timer=setTimeout(ccL7SequenceTick,100);
+}
+function ccL7SequenceTick(){
+  ccL7Sequence.timer=null;
+  const job=ccL7Sequence.pending;
+  if(!job)return;
+  const elapsed=Date.now()-ccL7Sequence.started;
+  const eventActive=!!document.getElementById('scoreEvent')?.classList.contains('active');
+  const milestoneActive=milestoneBusy||milestoneQueue.length>0;
+  // Bounded presentation wait only; the live refresh loop is never paused.
+  if((eventActive||milestoneActive)&&elapsed<15000){
+    if(!eventActive&&!milestoneBusy&&milestoneQueue.length)milestonePlayNext();
+    ccL7Sequence.timer=setTimeout(ccL7SequenceTick,150);
+    return;
+  }
+  ccL7Sequence.pending=null;
+  try{freshEOORender(job.data,job.team,job.over,job.second,job.balls);}
+  catch(error){console.warn('Layout 7 end-of-over presentation skipped:',error);}
+}
+function freshEOOObserve(data){
+  const v=data?.values||{},second=truthy(data.isSecondInningsStarted)||truthy(v.isSecondInningsStarted);
+  const team=teamScore(v,second?'t2':'t1');const inning=second?2:1;
+  const identity=String(second?v.t2Name:v.t1Name||'').trim()||`innings-${inning}`;
+  const scope=`${inning}|${identity}`;const raw=String(team.overs??'').trim();
+  const prev=freshEOOState.previous.get(scope);freshEOOState.previous.set(scope,raw);
+  const balls=freshEOOBalls(data);
+  // An API poll may skip the exact N.0 response and arrive at N.1 or later.
+  // Overs notation is legal balls, not decimal fractions; the integer part is
+  // the number of fully completed overs.
+  const valid=/^\d+(?:\.[0-5])?$/.test(raw);
+  const completed=valid?Math.floor(Number(raw)):null;
+  if(completed===null){if(balls.length)freshEOOState.lastBalls.set(scope,balls);return;}
+  if(prev===undefined){if(balls.length)freshEOOState.lastBalls.set(scope,balls);return;}
+  const previousValid=/^\d+(?:\.[0-5])?$/.test(prev);
+  const previousNumber=previousValid?Number(prev):NaN;
+  if(!Number.isFinite(previousNumber)||Math.floor(previousNumber)>=completed){
+    if(balls.length)freshEOOState.lastBalls.set(scope,balls);
+    return;
+  }
+  const key=`${scope}|${completed}`;
+  if(freshEOOState.seen.has(key))return;
+  const previousBalls=freshEOOState.lastBalls.get(scope)||[];
+  const currentBalls=balls.length?balls:previousBalls;
+  // Only mark as shown after a successful render, so a rendering exception
+  // cannot permanently suppress this over.
+  ccL7SequenceEOO(data,team,completed,second,currentBalls);
+  freshEOOState.seen.add(key);
+  if(balls.length)freshEOOState.lastBalls.set(scope,balls);
+}
 async function refresh(){
   if(stopped)return;
   try{
-    const response=await fetch(API,{cache:"no-store"});
-    if(!response.ok)throw new Error(`HTTP ${response.status}`);
-    const liveData=await response.json();
-    await fetchHatTrickFeed();
-    render(liveData);
-    $("error").style.display="none";
+    // Bound both the HTTP request and body read so Android WebView cannot
+    // permanently stall the single-flight refresh loop on a pending fetch.
+    const controller=new AbortController();
+    let requestTimeout;
+    let liveData;
+    try {
+      requestTimeout=setTimeout(()=>controller.abort(),8000);
+      const response=await fetch(API,{cache:"no-store",signal:controller.signal});
+      if(!response.ok)throw new Error(`HTTP ${response.status}`);
+      liveData=await response.json();
+    } finally {
+      clearTimeout(requestTimeout);
+    }
+    // Ignore non-scoreboard API frames without disturbing the last valid render,
+    // delivery tracker, over-summary state, or animation lifecycle.
+    if (String(liveData?.view) !== "1") {
+      // Pre-match/toss frames can use a non-scoreboard view. Keep live polling active.
+      if(overlayLayout==="7" && typeof window.ccLiveTossUpdate==="function")window.ccLiveTossUpdate(liveData);
+      console.debug("CricClubs: ignoring non-scoreboard view", liveData?.view);
+    } else {
+      await fetchHatTrickFeed();
+      render(liveData);
+      try { freshEOOObserve(liveData); } catch(summaryError) { console.warn("End-of-over summary skipped:",summaryError); }
+      if(overlayLayout==="7" && typeof window.ccLiveTossUpdate==="function")window.ccLiveTossUpdate(liveData);
+      $("error").style.display="none";
+    }
   }catch(e){
     console.error("CricClubs refresh/render failed:", e);
     $("error").textContent="Live score temporarily unavailable. Retrying…";
@@ -4376,33 +4687,20 @@ function syncHeaderHeight() {
   if(height>0)overlay.style.setProperty('--live-header-height',height+'px');
 }
 window.addEventListener('resize',syncHeaderHeight);
-if (urlParam("demo") === "matchResult") {
+if (urlParam("demo") === "toss" && overlayLayout === "7") {
+  // Toss preview loads the selected match from the live API in its own script.
+  stopped = true;
+} else if (urlParam("demo") === "matchResult") {
   // Preview card is already rendered above; do not fetch or overwrite it.
-} else if (overSummaryEnabled && urlParam("demo") === "secondInningsSummary") {
-  const a={name:'DEMO XI',total:156,wickets:8,overs:'20.0',rr:'7.80'};
-  const b={name:'PRACTICE XI',total:74,wickets:2,overs:'10.0',rr:'7.40'};
-  renderBothTeamsSummary(demoFullCard,a,b,10,['1','4','0','2','1','0']);
-  document.body.classList.add('show-over-summary');
-} else if (overSummaryEnabled && urlParam("demo") === "overSummary") {
-  const t={name:'RAGING BULLS',total:63,wickets:2,overs:'8.0',rr:'7.88'};
-  renderCompactSummary(demoFullCard,t,false,8,false,['1','4','0','2','1','0']);
-  document.body.classList.add('show-over-summary');
-} else if (inningsBreakSummaryEnabled && urlParam("demo") === "inningsBreak") {
-  render({
-    matchStatus: "Innings Break",
-    isSecondInningsStarted: false,
-    values: {
-      t1Name: "DEMO XI", t1Total: "156", t1Wickets: "8", t1Overs: "20.0", t1RR: "7.80",
-      t2Name: "PRACTICE XI", t2Total: "0", t2Wickets: "0", t2Overs: "0.0",
-      totalOvers: "20"
-    }, balls: []
-  });
-} else {
+} else if (clubId && matchId) {
   refresh();
+} else {
+  console.error("CricClubs: clubId and matchId are required; live polling not started.");
+  const errorNode=document.getElementById("error");
+  if(errorNode){errorNode.textContent="Missing clubId or matchId in overlay URL";errorNode.style.display="block";}
 }
 </script>
-<div id="milestoneEvent" aria-live="polite"><div class="ms-particles"></div><div class="ms-content"><div class="ms-head"></div><div class="ms-name"></div><div class="ms-detail"></div></div></div>
-
+<div aria-live="polite" id="milestoneEvent"><div class="ms-particles"></div><div class="ms-content"><div class="ms-head"></div><div class="ms-name"></div><div class="ms-detail"></div></div></div>
 <script id="layout4-delivery-zoom-v66">
 (function(){
  let previous=null, initialized=false, scheduled=false;
@@ -4454,5 +4752,563 @@ if (urlParam("demo") === "matchResult") {
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});else start();
 })();
 </script>
+<style id="layout7-score-position-chase-color-v1">
+/* Layout 7 only: align the score capsule and match the striker-row red. */
+#ccL7 .board > .scorebox { left:10% !important; width:26% !important; }
+#ccL7 .board > .scorebox > .meta > .chase {
+  background:linear-gradient(90deg,#d91b31,#f12a42) !important;
+  color:#fff !important;
+}
+
+/* Final Layout 7 panel coordinates, after legacy overrides. */
+#ccL7 .board>.scorebox{left:9%!important;width:25%!important}
+#ccL7 .board>.batters{left:33.5%!important;width:27%!important}
+#ccL7 .board>.bowling{left:62%!important;width:30%!important}
+#ccL7 .balls{justify-content:flex-start!important}
+</style>
+
+<style id="cc-l7-glossy-delivery-v1">
+/* Layout 7 only: batsmen panel moved left, with the existing 27% width. */
+#ccL7 .board>.batters{left:32.5%!important;width:29.5%!important}
+/* Force circular delivery chips regardless of inherited styling. */
+#ccL7 .balls .ball{box-sizing:border-box!important;aspect-ratio:1 / 1!important;border-radius:50%!important;min-width:0!important;min-height:0!important;padding:0!important;flex-shrink:0!important}
+/* Layout 7 only: glossy, dimensional delivery chips. No additional animation workload. */
+#ccL7 .balls .ball{
+  position:relative!important;isolation:isolate;
+  border:1px solid rgba(255,255,255,.48)!important;
+  box-shadow:inset 0 1px 1px rgba(255,255,255,.46),inset 0 -3px 5px rgba(0,0,0,.28),0 1px 3px rgba(0,0,0,.38)!important;
+  text-shadow:0 1px 1px rgba(0,0,0,.55);
+  overflow:hidden;
+}
+#ccL7 .balls .ball::before{
+  content:"";position:absolute;left:12%;top:7%;width:76%;height:39%;
+  border-radius:50% 50% 43% 43%;pointer-events:none;
+  background:linear-gradient(180deg,rgba(255,255,255,.63),rgba(255,255,255,.16) 68%,transparent);
+  opacity:.8;z-index:-1;
+}
+#ccL7 .balls .ball.wicket{
+  background:linear-gradient(155deg,#c31c39 0%,#800020 46%,#3f0612 100%)!important;
+  border:1.5px solid #ffd2d9!important;
+  box-shadow:0 0 0 1px rgba(255,130,153,.55),0 0 7px rgba(225,38,75,.75),inset 0 1px 2px rgba(255,255,255,.65),inset 0 -3px 4px rgba(0,0,0,.36)!important;
+}
+/* Layout 7 only: high-contrast wicket chip, distinct from normal red runs. */
+#ccL7 .balls .ball.wicket{
+  background:linear-gradient(145deg,#ff6b70 0%,#ed182b 32%,#b5001b 70%,#720012 100%)!important;
+  color:#fff!important;
+  border:2px solid #fff1f1!important;
+  outline:1px solid #ff4657!important;
+  box-shadow:0 0 0 2px rgba(255,48,73,.55),0 0 9px rgba(255,38,65,.9),inset 0 2px 2px rgba(255,255,255,.7),inset 0 -3px 4px rgba(74,0,0,.5)!important;
+  text-shadow:0 1px 2px #56000a!important;
+}
+#ccL7 .balls .ball.four{background:linear-gradient(155deg,#f8d76b 0%,#d4a017 49%,#8c5d05 100%)!important}
+#ccL7 .balls .ball.six{background:linear-gradient(155deg,#52d991 0%,#16834a 50%,#07522c 100%)!important}
+#ccL7 .balls .ball.extra{background:linear-gradient(155deg,#5bb3f3 0%,#1769aa 50%,#073967 100%)!important}
+#ccL7 .balls .ball.dot,#ccL7 .balls .ball:not(.wicket):not(.four):not(.six):not(.extra){background:linear-gradient(155deg,#c22b43 0%,#870918 55%,#4b0610 100%)!important}
+/* Layout 7 delivery containment regression fix: do not let chips escape into batters. */
+#ccL7 .bowling .over-ribbon{width:100%!important;min-width:0!important;max-width:100%!important;overflow:hidden!important;isolation:isolate!important;position:relative!important}
+#ccL7 .bowling .over-caption{flex:0 0 auto!important;position:relative!important;z-index:1!important}
+#ccL7 .bowling .balls{position:relative!important;display:flex!important;flex:1 1 0!important;flex-wrap:nowrap!important;justify-content:flex-start!important;align-items:center!important;min-width:0!important;max-width:100%!important;overflow:hidden!important;scroll-behavior:auto!important;isolation:isolate!important}
+#ccL7 .bowling .balls .ball[hidden]{display:none!important}
+#ccL7 .bowling .balls .ball{position:relative!important;flex:0 0 auto!important;transform-origin:center center!important}
+</style>
+<style id="cc-l7-brand-and-zero-runs-final">
+/* Layout 7 only: align the credit to the extreme right of the 60px board. */
+#ccL7 .board > .brand {
+  left:auto!important;right:12px!important;
+  top:auto!important;bottom:2px!important;
+  width:auto!important;max-width:20%!important;height:auto!important;
+  display:block!important;position:absolute!important;
+  padding:0 3px 0 0!important;margin:0!important;
+  text-align:right!important;white-space:nowrap!important;
+  line-height:10px!important;z-index:7!important;
+  pointer-events:none!important;
+}
+</style>
+<style id="cc-l7-no-placeholder-data">
+/* Do not show an uninitialized live scoreboard. Demo modes are exempt. */
+html.cc-l7-awaiting-live #ccL7 .board{visibility:hidden!important}
+</style>
+<script>
+if(!new URLSearchParams(location.search).has('demo'))document.documentElement.classList.add('cc-l7-awaiting-live');
+</script>
+<div id="ccL7"><div class="stage"><div class="message" id="ccL7_message"></div><div aria-label="CricClubs live cricket score" class="board"><div class="team"><div class="logo" id="ccL7_logoBat"></div><div class="abbr" id="ccL7_teamBat"></div></div><div class="scorebox"><div class="score" id="ccL7_score"></div><div class="meta"><div class="overs" id="ccL7_overs"></div><div class="chase" id="ccL7_chase"></div></div></div><div class="batters"><div class="batter striker"><span class="name" id="ccL7_batter1"></span><span class="stats" id="ccL7_batter1Stats"></span></div><div class="batter"><span class="name" id="ccL7_batter2"></span><span class="stats" id="ccL7_batter2Stats"></span></div></div><div class="bowling"><div class="bowlerline"><span class="bowlername" id="ccL7_bowler"></span><span class="bowlerstats" id="ccL7_bowlerStats"></span></div><div class="over-ribbon"><div class="over-caption"><span>THIS OVER</span><span class="over-runs" id="ccL7_overRuns"></span></div><div class="balls" id="ccL7_balls"></div></div></div><div class="brand">Powered by CricClubs</div><div class="team"><div class="logo" id="ccL7_logoBowl"></div><div class="abbr" id="ccL7_teamBowl"></div></div></div></div></div><style id="layout7-chase-fit-v1">
+/* Layout 7 only: keep full chase and RRR text within existing score capsule. */
+#ccL7 .board>.scorebox>.meta>.chase{max-width:100%!important;min-width:0!important;font-size:11px;letter-spacing:-.2px;white-space:nowrap!important;text-overflow:clip!important;overflow:visible!important;}
+#ccL7 .board>.scorebox>.meta{overflow:hidden!important;}
+</style>
+<style id="cc-l7-zoom-unclipped-v3">
+/* The animated copy lives under BODY, outside the clipped score ribbon. */
+html body #ccL7 .bowling .balls > .ball.delivery-zoom-in {animation:none!important;transform:none!important;}
+.cc-l7-zoom-float.dot::after{content:"";display:block;width:7px;height:7px;flex:0 0 7px;border-radius:50%;background:#fff;align-self:center;}
+.cc-l7-zoom-float {clip-path:circle(50% at 50%)!important;contain:paint!important;position:fixed!important;display:flex!important;align-items:center!important;justify-content:center!important;box-sizing:border-box!important;border-radius:50%!important;overflow:hidden!important;aspect-ratio:1 / 1!important;white-space:nowrap!important;line-height:1!important;pointer-events:none!important;z-index:2147483640!important;transform-origin:center center!important;animation:ccL7FloatCircleZoom 1000ms ease-in-out both!important;isolation:isolate;}
+@keyframes ccL7FloatCircleZoom {
+  0%{transform:scale(1);filter:brightness(1)}
+  30%{transform:scale(1.5);filter:brightness(1.17)}
+  65%{transform:scale(.88);filter:brightness(1)}
+  82%{transform:scale(1.45);filter:brightness(1.12)}
+  100%{transform:scale(1);filter:brightness(1)}
+}
+@media(prefers-reduced-motion:reduce){.cc-l7-zoom-float{animation:none!important}}
+</style>
+<script id="layout7-direct-runtime-v2">(function(){
+function fitL7Chase(){
+  const el=document.getElementById('ccL7_chase');if(!el)return;
+  el.style.fontSize='11px';el.style.letterSpacing='-.2px';el.style.transform='none';
+  const parent=el.parentElement;if(!parent)return;
+  const available=Math.max(0,parent.clientWidth-2);
+  if(!available)return;
+  for(let size=11;size>=8 && el.scrollWidth>available;size-=.5)el.style.fontSize=size+'px';
+  if(el.scrollWidth>available){
+    const ratio=Math.max(.72,available/el.scrollWidth);
+    el.style.transform='scaleX('+ratio.toFixed(3)+')';
+    el.style.transformOrigin='center center';
+  }
+}
+window.addEventListener('resize',()=>{if(document.body.classList.contains('layout7-active'))fitL7Chase()});
+
+
+'use strict';const p=new URLSearchParams(location.search),demo=false;const opacity=Number(p.get('opacity')??'.8');document.getElementById('ccL7').style.setProperty('--opacity',String(Number.isFinite(opacity)?Math.max(0,Math.min(1,opacity)):.8));const $=id=>document.getElementById('ccL7_'+id);const str=(x,f='')=>x==null||x===''?f:String(x);const get=(o,k,f='')=>str(o?.[k],f);const num=x=>Number(x);const abbr=s=>str(s,'TEAM').trim().split(/\s+/).map(w=>w[0]).join('').slice(0,3).toUpperCase();function message(s){$('message').textContent=s;$('message').classList.toggle('visible',!!s)}function logo(id,initialId,src,name){const e=$(id);if(!e)return;const path=String(src??'').trim();let img=e.querySelector('img');if(!path){if(img)img.remove();return;}let href;try{href=path.startsWith('http')?path:new URL(path,'https://cricclubs.com').href;}catch{return;}if(!img){img=document.createElement('img');img.alt='';e.append(img);}if(img.getAttribute('src')!==href)img.src=href;img.onerror=()=>{img.style.display='none';};img.style.display='';}
+let lastBallSignature='';
+let lastBallOvers='';
+function formatL7Delivery(raw){
+  const source=raw&&typeof raw==='object'?(raw.ballResult??raw.result??raw.runs??raw.delivery??''):raw;
+  const value=String(source??'').trim();
+  const token=value.replace(/\s+/g,'').toUpperCase();
+  if(token==='0'||token==='.'||token==='•')return {text:'.',kind:'dot'};
+  // Wicket plus completed runs, in either W+1 or 1W form.
+  let m=token.match(/^(?:W|WICKET|OUT)(?:\+(\d+))?$/);
+  if(m)return {text:m[1]&&+m[1]>0?String(+m[1])+'W':'W',kind:'wicket'};
+  m=token.match(/^(\d+)(?:W|WICKET|OUT)$/);
+  if(m)return {text:+m[1]>0?String(+m[1])+'W':'W',kind:'wicket'};
+  // Wide and no-ball prefix counts include the mandatory one-run penalty.
+  // An explicit +N represents additional runs (e.g. Wd+4 or Nb+6).
+  m=token.match(/^(\d+)?(WD|WIDE|NB|NOBALL|NO-BALL)(?:\+(\d+))?$/);
+  if(m){const prefix=m[1]==null?null:+m[1],extra=m[3]==null?(prefix==null?0:Math.max(0,prefix-1)):+m[3];const letter=/^(WD|WIDE)$/.test(m[2])?'Y':'N';return {text:(extra?String(extra):'')+letter,kind:'extra'};}
+  // Also accept aliases in display-oriented sources (Y+4, N+6).
+  m=token.match(/^([YN])(?:\+(\d+))?$/);
+  if(m)return {text:(m[2]&&+m[2]?String(+m[2]):'')+m[1],kind:'extra'};
+  // Byes/leg-byes: 4B, B+4, 2LB, LB+2 and spelled-out variants.
+  m=token.match(/^(\d+)?(LB|LEGBYE|LEG-BYE|B|BYE|BYES)(?:\+(\d+))?$/);
+  if(m){const letter=/^(LB|LEGBYE|LEG-BYE)$/.test(m[2])?'L':'B';const runs=m[3]==null?(m[1]==null?0:+m[1]):+m[3];return {text:(runs?String(runs):'')+letter,kind:'extra'};}
+  m=token.match(/^([BL])\+(\d+)$/);
+  if(m)return {text:String(+m[2])+m[1],kind:'extra'};
+  m=token.match(/^(\d+)$/);
+  if(m)return {text:String(+m[1]),kind:+m[1]===4?'four':+m[1]===6?'six':'run'};
+  // Unknown tokens remain visible rather than being silently mis-scored.
+  return {text:value||'•',kind:'run'};
+}
+// Shared with the end-of-over summary; keep one delivery formatter.
+window.ccFormatL7Delivery=formatL7Delivery;
+/* Animate a body-level circular copy: the ribbon can remain clipped for layout
+   while the growing ball is never cropped into a rectangle. */
+function animateL7UnclippedBall(chip){
+  if(!chip || !document.body.classList.contains('layout7-active'))return;
+  if(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  const rect=chip.getBoundingClientRect();
+  if(!rect.width || !rect.height)return;
+  document.querySelectorAll('.cc-l7-zoom-float').forEach(el=>el.remove());
+  // Fresh element rather than a clone: avoids inheriting ribbon pseudo-elements,
+  // width rules and clipping/rectangular styles from the scoreboard.
+  const copy=document.createElement('span');
+  copy.className='cc-l7-zoom-float'+(chip.classList.contains('dot')?' dot':'');
+  copy.textContent=chip.classList.contains('dot')?'':chip.textContent;
+  const side=Math.min(rect.width,rect.height);
+  const computed=getComputedStyle(chip);
+  Object.assign(copy.style,{
+    left:(rect.left+(rect.width-side)/2)+'px',
+    top:(rect.top+(rect.height-side)/2)+'px',
+    width:side+'px',height:side+'px',
+    minWidth:side+'px',maxWidth:side+'px',minHeight:side+'px',maxHeight:side+'px',
+    padding:'0',margin:'0',flex:'none',
+    borderRadius:'50%',clipPath:'circle(50% at 50% 50%)',
+    background:computed.background,backgroundColor:computed.backgroundColor,
+    color:computed.color,fontFamily:computed.fontFamily,fontSize:computed.fontSize,
+    fontWeight:computed.fontWeight,border:computed.border,
+    boxShadow:computed.boxShadow,opacity:'1'
+  });
+  copy.dataset.ccEooZoomClone='1';
+  if(document.body.classList.contains('cc-eoo-active'))return;
+  document.body.appendChild(copy);
+  copy.addEventListener('animationend',()=>copy.remove(),{once:true});
+  setTimeout(()=>copy.remove(),1250);
+}
+function setBalls(arr,overs){
+  if(!Array.isArray(arr))return;
+  const root=$('balls');
+  let recent=arr;
+  try{if(typeof currentOverBalls==='function')recent=currentOverBalls(arr,overs)||arr.slice(-7)}
+  catch(e){recent=arr.slice(-7)}
+  const total=typeof thisOverRuns==='function'?thisOverRuns(recent):null;
+  $('overRuns').textContent='('+(total==null?0:total)+' runs)';
+  const signature=JSON.stringify(recent);
+  if(signature===lastBallSignature){lastBallOvers=String(overs??'');return;}
+  // Detect a newly appended ball even when the API exposes a rolling window.
+  // Do not animate initial load, corrections, unchanged polls or over resets.
+  let animateIndex=-1;
+  if(lastBallSignature){
+    try{
+      const previous=JSON.parse(lastBallSignature);
+      const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+      if(Array.isArray(previous) && previous.length && recent.length){
+        // Normal append, including multiple appended balls between polls.
+        const prefix=recent.length>previous.length &&
+          previous.every((ball,i)=>same(ball,recent[i]));
+        // Sliding window: old first delivery dropped and new one appended.
+        const slide=recent.length===previous.length && recent.length>1 &&
+          previous.slice(1).every((ball,i)=>same(ball,recent[i]));
+        // Some feeds replace the last placeholder in place instead of appending.
+        // Only animate that replacement when the legal-ball count advanced.
+        const lastReplaced=recent.length===previous.length &&
+          previous.slice(0,-1).every((ball,i)=>same(ball,recent[i])) &&
+          !same(previous[previous.length-1],recent[recent.length-1]) &&
+          lastBallOvers!=='' && String(overs??'')!==lastBallOvers;
+        if(prefix || slide || lastReplaced)animateIndex=recent.length-1;
+      }
+    }catch(e){}
+  }
+  lastBallSignature=signature;
+  lastBallOvers=String(overs??'');
+  const fragment=document.createDocumentFragment();
+  recent.forEach((raw,i)=>{
+    const formatted=formatL7Delivery(raw);
+    const chip=document.createElement('span');
+    chip.className='ball '+formatted.kind+(i===animateIndex&&!document.body.classList.contains('cc-eoo-active')?' delivery-zoom-in':'');
+    chip.textContent=formatted.text;
+    fragment.appendChild(chip);
+  });
+  root.replaceChildren(fragment);
+  if(animateIndex>=0) requestAnimationFrame(()=>animateL7UnclippedBall(root.children[animateIndex]));
+}
+
+function render(data){const v=data?.values||data||{};const second=String(data?.isSecondInningsStarted??v.isSecondInningsStarted??'').toLowerCase()==='true'||v.isSecondInningsStarted===1;const bat=second?'t2':'t1',bowl=second?'t1':'t2';const batting=get(v,bat+'Name','BATTING'),bowling=get(v,bowl+'Name','BOWLING');
+// Prefer the exact team shortcode supplied by CricClubs; derive initials only as fallback.
+const teamCode=(side,name)=>{const keys=[side+'Code',side+'code',side+'CODE',side+'shortcode',side+'ShortCode',side+'Shortcode',side+'shortCode',side+'ShortName',side+'shortName',side+'Abbreviation',side+'Abbr'];for(const obj of [v,data]){if(!obj||typeof obj!=='object')continue;for(const key of keys){const value=obj[key];if(value!=null&&String(value).trim())return String(value).trim();}}return abbr(name)};
+$('teamBat').textContent=teamCode(bat,batting);$('teamBowl').textContent=teamCode(bowl,bowling);$('score').textContent=get(v,bat+'Total','0')+'/'+get(v,bat+'Wickets','0');const overs=get(v,bat+'Overs','0.0');const currentRR=get(v,bat+'RR','—');$('overs').textContent='Overs '+overs+' · RR '+currentRR;let info='RR '+currentRR;
+if(!second){
+  const parts=String(overs).split('.');
+  const used=Number(parts[0])*6+Number(parts[1]||0);
+  const limit=Number(v.maxOvers??v.maximumOvers??v.totalOvers??p.get('overs')??15);
+  const runs=Number(get(v,bat+'Total','0'));
+  info=(Number.isFinite(used)&&used>0&&Number.isFinite(limit)&&limit>0&&Number.isFinite(runs))
+    ? 'Projected Score '+Math.round(runs*limit*6/used)
+    : 'Projected Score —';
+}
+if(second){const first=num(v.t1Total),current=num(v.t2Total),target=first+1;const maxOvers=num(v.maxOvers??v.maximumOvers??v.totalOvers??p.get('overs')??15);const parts=String(overs).split('.');const used=(num(parts[0])||0)*6+(num(parts[1])||0);const remaining=Math.max(0,Math.round(maxOvers*6)-used);if(Number.isFinite(first)&&Number.isFinite(current)&&Number.isFinite(maxOvers)&&maxOvers>0){const need=Math.max(0,target-current);const rrr=remaining>0?(need*6/remaining).toFixed(2):'—';info=need===0?'TARGET REACHED':`Need ${need} of ${remaining} · RRR ${rrr}`;}else{const need=get(v,'runsRequired',get(v,'runsNeeded',''));const rrr=get(v,'requiredRunRate',get(v,'rrr','—'));info=need?`Need ${need} of ${remaining} · RRR ${rrr}`:`RR ${currentRR}`}}const outcome=matchCompletion(data,v,teamScore(v,'t1'),teamScore(v,'t2'),second);if(outcome.finished)info=outcome.result;$('chase').textContent=info;fitL7Chase();$('batter1').textContent=get(v,'batsman1Name','—');$('batter2').textContent=get(v,'batsman2Name','—');$('batter1Stats').textContent=get(v,'batsman1Runs','0')+' ('+get(v,'batsman1Balls','0')+')';$('batter2Stats').textContent=get(v,'batsman2Runs','0')+' ('+get(v,'batsman2Balls','0')+')';$('bowler').textContent=get(v,'bowlerName','—');$('bowlerStats').textContent=get(v,'bowlerWickets','0')+'/'+get(v,'bowlerRuns','0')+' ('+get(v,'bowlerOvers','0.0')+')';logo('logoBat','initialBat',ccLogoForTeam(data,batting),batting);logo('logoBowl','initialBowl',ccLogoForTeam(data,bowling),bowling);setBalls(data?.balls??v.balls,overs);const result=get(v,'matchResult',get(data,'result',''));const done=/complete|finished/i.test(get(v,'matchStatus',get(data,'status','')));message('')}
+function limitL7Name(value,max){const name=String(value??'—').trim();const chars=Array.from(name);return chars.length>max?chars.slice(0,max).join('').trimEnd()+'...':name;}
+window.ccLayout7Render=function(data){try{render(data);if(!document.body.classList.contains('layout7-toss-demo')){const oldBottom=document.getElementById('bottom');if(oldBottom)oldBottom.classList.remove('visible','projection');const oldText=document.getElementById('bottomText');if(oldText)oldText.textContent='';}message('');document.documentElement.classList.remove('cc-l7-awaiting-live')}catch(err){console.warn('Layout7 render failed',err);message('Score data unavailable')}};
+})();
+if(typeof latestLayout7Data!=="undefined" && latestLayout7Data && window.ccLayout7Render)window.ccLayout7Render(latestLayout7Data);</script><style id="layout7-toss-preview-style">
+/* The toss uses the existing rounded Layout 7 board, not a separate footer. */
+/* Toss content must never appear over the live scoreboard. */
+#ccL7 .board>.toss-preview{display:none!important}
+body.layout7-toss-demo #ccL7 .board>.toss-preview{display:flex!important}
+body.layout7-toss-demo #ccL7 .board>.scorebox,
+body.layout7-toss-demo #ccL7 .board>.batters,
+body.layout7-toss-demo #ccL7 .board>.bowling,
+body.layout7-toss-demo #ccL7 .board>.brand{display:none!important}
+body.layout7-toss-demo #ccL7 .board>.toss-preview{position:absolute;left:9%;width:83%;top:0;height:60px;display:flex;align-items:stretch;min-width:0;color:#fff;font-family:Arial,Helvetica,sans-serif}
+body.layout7-toss-demo #ccL7 .toss-match{flex:0 0 65%;min-width:0;display:flex;align-items:center;justify-content:center;padding:0 10px;box-sizing:border-box;font-size:clamp(13px,1.75vw,27px);font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center}
+body.layout7-toss-demo #ccL7 .toss-info{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center;gap:5px;padding:0 10px 0 16px;box-sizing:border-box;border-left:1px solid rgba(255,255,255,.3)}
+body.layout7-toss-demo #ccL7 .toss-info strong{font-size:clamp(11px,1.2vw,19px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body.layout7-toss-demo #ccL7 .toss-info small{font-size:clamp(10px,.98vw,15px);font-weight:800;color:#ffe0e1}
+body.layout7-toss-demo #ccL7 .board>.team .logo:not(:has(img))::after{content:"🏏";font-size:22px}
+body.layout7-toss-demo #ccL7 .board>.team .logo{background:linear-gradient(#ad1428,#410713);border:2px solid #f6bdc6}
+</style>
+<script id="layout7-offline-toss-preview">
+(async function(){
+  const query=new URLSearchParams(location.search);
+  if(query.get('layout')!=='7')return;
+  const demoToss=query.get('demo')==='toss';
+  const root=document.getElementById('ccL7');if(!root)return;
+  if(demoToss)document.body.classList.add('layout7-toss-demo');
+  const board=root.querySelector('.board');
+  const content=document.createElement('div');content.className='toss-preview';
+  const match=document.createElement('div');match.className='toss-match';
+  const info=document.createElement('div');info.className='toss-info';
+  const title=document.createElement('strong'),subtitle=document.createElement('small');
+  info.append(title,subtitle);content.append(match,info);
+  board.insertBefore(content,board.querySelector('.brand'));
+  const val=x=>String(x??'').trim();
+  const pick=(o,keys)=>{for(const k of keys){if(val(o?.[k]))return val(o[k]);}return '';};
+  const short=(name)=>name.split(/\s+/).filter(Boolean).map(x=>x[0]).join('').slice(0,3).toUpperCase();
+  function update(data){
+    const v=data?.values||data||{};
+    const a=pick(v,['t1Name','team1Name','firstTeamName']),b=pick(v,['t2Name','team2Name','secondTeamName']);
+    if(!a||!b){match.textContent='Waiting for match teams';title.textContent='Toss information unavailable';subtitle.textContent='';return;}
+    match.textContent=a+' vs '+b;
+    const left=document.getElementById('ccL7_teamBat'),right=document.getElementById('ccL7_teamBowl');
+    if(left)left.textContent=pick(v,['t1Code','t1ShortName','t1Abbr'])||short(a);
+    if(right)right.textContent=pick(v,['t2Code','t2ShortName','t2Abbr'])||short(b);
+    // Toss displays t1 on the left and t2 on the right; logos follow team identity.
+    const logos=[['ccL7_logoBat',ccLogoForTeam(data,a)],['ccL7_logoBowl',ccLogoForTeam(data,b)]];
+    for(const [id,src] of logos){const imgId=id==='ccL7_logoBat'?'logoBat':'logoBowl';const el=document.getElementById(id);if(!el)continue;const path=String(src??'').trim();let img=el.querySelector('img');if(!path){if(img)img.remove();continue;}let href;try{href=path.startsWith('http')?path:new URL(path,'https://cricclubs.com').href;}catch{continue;}if(!img){img=document.createElement('img');img.alt='';el.append(img);}if(img.getAttribute('src')!==href)img.src=href;img.onerror=()=>{img.style.display='none';};img.style.display='';}
+    const toss=pick(v,['toss','tossDetails','tossResult'])||pick(data,['toss']);
+    let winner=pick(v,['tossWinner','tossWonBy','tossWonByTeam','tossWinnerName','tossWon']);
+    if(winner){const norm=winner.toLowerCase();const codesA=[a,pick(v,['t1Code','t1ShortName','t1Abbr'])].filter(Boolean).map(x=>x.toLowerCase());const codesB=[b,pick(v,['t2Code','t2ShortName','t2Abbr'])].filter(Boolean).map(x=>x.toLowerCase());if(codesA.includes(norm))winner=a;else if(codesB.includes(norm))winner=b;}
+    if(!winner&&toss){const matchWinner=toss.match(/^(.*?)\s+won\s+the\s+toss/i);if(matchWinner)winner=matchWinner[1].trim();}
+    let decision=pick(v,['tossDecision','electedTo','tossChoice']);
+    if(!decision&&toss){const found=toss.match(/(?:elected|chose|opted)\s+to\s+(bat|bowl|field)/i);if(found)decision=found[1];}
+    title.textContent=winner?winner+' won the toss':(toss||'Toss not announced');
+    subtitle.textContent=decision?'Elected to '+(decision.toLowerCase()==='field'?'BOWL':decision.toUpperCase())+' first':'';
+    // Keep live polling and the rest of the scoreboard untouched.
+    if(demoToss){updateFooterVisibilityFromResponse(data);document.documentElement.classList.add('cc-hide-footer');}
+  }
+  window.ccLiveTossUpdate=function(data){
+    if(demoToss)return;
+    const v=data?.values||{};
+    const first=teamScore(v,'t1'),secondTeam=teamScore(v,'t2');
+    const pre=matchNotStarted(data,v,first,secondTeam,truthy(data?.isSecondInningsStarted)||truthy(v.isSecondInningsStarted));
+    const announcement=tossMessage(data,v);
+    const show=pre && Boolean(announcement);
+    document.body.classList.toggle('layout7-toss-demo',show);
+    if(show)update(data);
+  };
+  if(!demoToss)return;
+  const overrides=['team1','team2'];
+  if(overrides.every(k=>query.has(k))){update({view:1,values:{t1Name:query.get('team1'),t2Name:query.get('team2'),tossWon:query.get('winner')||'',tossDecision:query.get('decision')||''}});return;}
+  match.textContent='Loading match teams…';title.textContent='Loading toss…';
+  try{const response=await fetch(API,{cache:'no-store'});if(!response.ok)throw new Error('HTTP '+response.status);update(await response.json());}
+  catch(e){match.textContent='Unable to load match';title.textContent='Live API unavailable';subtitle.textContent='Use team1, team2, winner, decision query parameters for an offline test';console.warn('Toss preview fetch failed',e);}
+})();
+</script>
+
+<style id="layout7-name-chase-regression-fix">
+#ccL7 .board>.batters .batter{min-width:0;gap:3px!important;padding-right:5px!important}
+#ccL7 .board>.batters .batter .name{flex:1 1 auto!important;width:auto!important;min-width:0!important;max-width:none!important;overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important;display:block!important}
+#ccL7 .board>.batters .batter .stats{flex:0 0 auto!important;margin-left:2px!important}
+#ccL7 .board>.batters .batter.striker .name:after{font-size:14px!important;margin-left:3px!important}
+#ccL7 .chase{letter-spacing:-.25px!important}
+</style>
+
+
+
+<style id="fresh-eoo-styles">
+/* Honor the same URL-driven overlay opacity used by the live scorebar. */
+#freshEOO{opacity:var(--overlay-opacity,.80)}
+
+#freshEOO{position:fixed;z-index:10000;left:50%;top:45%;transform:translate(-50%,-50%);width:min(1100px,92vw);box-sizing:border-box;color:white;font-family:Arial,sans-serif;pointer-events:none;display:none;filter:drop-shadow(0 12px 26px #0009)}
+#freshEOO.visible{display:block}#freshEOO *{box-sizing:border-box}
+#freshEOO .fe-card{border:2px solid #df1428;border-radius:22px;background:linear-gradient(130deg,#08090e,#27080f 64%,#08090e);padding:23px 26px 18px;box-shadow:inset 0 0 24px #a00a2038}
+#freshEOO .fe-head{font-size:clamp(20px,3vw,36px);font-weight:900;letter-spacing:1.4px;text-align:center;background:linear-gradient(100deg,#750410,#d01427,#72040d);border:1px solid #e52a3b;border-radius:12px;padding:9px;margin:-9px auto 14px;max-width:65%}
+#freshEOO .fe-main{display:flex;align-items:center;justify-content:space-between;gap:15px;margin-bottom:13px}
+#freshEOO .fe-team{font-size:clamp(15px,2vw,26px);font-weight:900;max-width:34%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#freshEOO .fe-score{font-size:clamp(25px,4.2vw,54px);font-weight:900;white-space:nowrap}
+#freshEOO .fe-info{font-size:clamp(12px,1.5vw,19px);font-weight:bold;color:#f6c6cc;text-align:right}
+#freshEOO .fe-balls{display:flex;align-items:center;gap:7px;flex-wrap:wrap;border-block:1px solid #a7192c;padding:11px 0}
+#freshEOO .fe-label{color:#fff;font-weight:900;background:#aa0c20;padding:8px 11px;border-radius:7px;margin-right:10px}
+#freshEOO .fe-ball{display:inline-flex;align-items:center;justify-content:center;min-width:32px;height:32px;padding:0 6px;border-radius:50%;background:#333744;border:1px solid #888;font-weight:900}
+#freshEOO .fe-ball.four{background:#c79205;color:#111;border-color:#ffd447}#freshEOO .fe-ball.six{background:#178047}#freshEOO .fe-ball.wicket{background:#b01829}#freshEOO .fe-ball.extra{background:#6d4a9c}
+#freshEOO .fe-stats{display:flex;justify-content:space-around;gap:10px;padding:12px 0;border-bottom:1px solid #822032;font-weight:800}#freshEOO .fe-stats span{color:#ffd35a}
+#freshEOO .fe-bottom{display:grid;grid-template-columns:1fr 1fr 0.75fr;gap:13px;margin-top:13px}#freshEOO .fe-box{min-width:0;background:#1c1119;border:1px solid #8f2130;border-radius:12px;padding:10px}#freshEOO .fe-box b{display:block;color:#ffb5be;margin-bottom:8px}#freshEOO .fe-row{display:flex;justify-content:space-between;gap:8px;font-size:14px;margin:5px 0}#freshEOO .fe-row span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#freshEOO .fe-situation{text-align:center;margin-top:12px;font-size:clamp(14px,1.8vw,22px);font-weight:900;color:#ffd35a}
+@media(max-height:550px){#freshEOO .fe-card{padding:12px 20px 10px}#freshEOO .fe-head{padding:5px;margin-bottom:6px}#freshEOO .fe-main{margin-bottom:6px}#freshEOO .fe-balls{padding:5px 0}#freshEOO .fe-stats{padding:6px 0}#freshEOO .fe-bottom{margin-top:7px}#freshEOO .fe-situation{margin-top:6px}}
+</style>
+<div id="freshEOO" aria-live="off"><div class="fe-card"><div class="fe-head" id="feHead"></div><div class="fe-main"><div class="fe-team" id="feTeam"></div><div class="fe-score" id="feScore"></div><div class="fe-info" id="feInfo"></div></div><div class="fe-balls"><div class="fe-label">THIS OVER</div><div id="feBalls" style="display:flex;flex-wrap:wrap;gap:7px"></div></div><div class="fe-stats" id="feStats"></div><div class="fe-bottom"><div class="fe-box"><b>BATTERS</b><div id="feBatters"></div></div><div class="fe-box"><b>BOWLER</b><div id="feBowler"></div></div><div class="fe-box"><b>PARTNERSHIP</b><div id="fePartnership"></div></div></div><div class="fe-situation" id="feSituation"></div></div></div>
+
+<style id="fresh-eoo-money-heist-broadcast-v2">
+/* Isolated visual redesign: all selectors scoped to #freshEOO. */
+#freshEOO{top:44%;width:min(1440px,94vw);font-family:Arial,'Arial Narrow',sans-serif;filter:drop-shadow(0 15px 22px #0009)}
+#freshEOO .fe-card{position:relative;isolation:isolate;overflow:visible;padding:30px 26px 18px;border:1px solid #ec263c;border-radius:10px;background:linear-gradient(125deg,#0b0b0f 0%,#13090d 45%,#270810 74%,#0a090c 100%);box-shadow:inset 0 0 0 1px #ff9b2b30,0 12px 38px #000b}
+#freshEOO .fe-head{position:relative;width:56%;max-width:none;min-height:48px;display:flex;align-items:center;justify-content:center;transform:skewX(-15deg);margin:-53px auto 15px;padding:7px 16px;border:1px solid #f7bd4b;border-radius:5px;background:linear-gradient(105deg,#6e060b,#dd1021 50%,#69050c);box-shadow:0 5px 14px #0008;color:#fff;font-size:clamp(19px,2.6vw,36px);font-weight:900;letter-spacing:1px;text-shadow:0 2px 2px #0008}
+#freshEOO .fe-main{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr) minmax(0,1.1fr);gap:0;align-items:stretch;min-height:78px;margin:0 0 10px;border:1px solid #cf1830;border-radius:8px;overflow:hidden;background:linear-gradient(100deg,#090c12,#30070f)}
+#freshEOO .fe-team,#freshEOO .fe-score,#freshEOO .fe-info{max-width:none;display:flex;align-items:center;padding:8px 16px;min-width:0}
+#freshEOO .fe-team{font-size:clamp(16px,2.3vw,31px);line-height:1.05;white-space:normal;overflow-wrap:anywhere;background:linear-gradient(110deg,#750710,#d00e20 83%,#52060b);border-right:2px solid #ff3345;text-transform:uppercase;font-style:italic;text-shadow:1px 2px 2px #0009}
+#freshEOO .fe-score{justify-content:center;font-size:clamp(32px,5vw,69px);line-height:1;font-weight:900;background:linear-gradient(115deg,#19080d,#440813 65%,#19090d);text-shadow:2px 3px 3px #000a}
+#freshEOO .fe-info{justify-content:center;text-align:center;font-size:clamp(12px,1.65vw,22px);font-weight:900;color:#fff;background:linear-gradient(100deg,#24070e,#6b0c1d);border-left:1px solid #d71a36;letter-spacing:.1px}
+#freshEOO .fe-balls{display:flex;align-items:center;flex-wrap:nowrap;gap:9px;min-height:55px;padding:5px 12px;border:1px solid #be1428;border-radius:8px;background:linear-gradient(90deg,#080b11,#1e0a12 90%);margin-bottom:9px}
+#freshEOO .fe-label{align-self:stretch;display:flex;align-items:center;flex:none;min-width:138px;margin:-5px 6px -5px -12px;padding:7px 15px;background:linear-gradient(120deg,#79050b,#d61024);border-right:2px solid #ef4d52;border-radius:7px 2px 2px 7px;font-size:clamp(13px,1.65vw,21px);font-style:italic;white-space:nowrap}
+#freshEOO #feBalls{min-width:0;gap:7px!important;align-items:center}
+#freshEOO .fe-ball{width:clamp(27px,3.2vw,43px);min-width:clamp(27px,3.2vw,43px);height:clamp(27px,3.2vw,43px);padding:0;border:2px solid #a9aab2;border-radius:50%;background:linear-gradient(150deg,#41434a,#161a24);font-size:clamp(13px,1.65vw,22px);box-shadow:inset 0 1px 4px #ffffff25}
+#freshEOO .fe-ball.four{background:linear-gradient(#ffdc45,#d38b00);border-color:#ffe56a;color:#141017}#freshEOO .fe-ball.six{background:linear-gradient(#26a466,#095d39);border-color:#53de99}#freshEOO .fe-ball.wicket{background:linear-gradient(#e02542,#780614);border-color:#ff7181}
+#freshEOO .fe-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;margin:0;padding:0 4px 8px;border-bottom:1px solid #9c1828;font-size:clamp(11px,1.5vw,19px)}
+#freshEOO .fe-stats>div{display:flex;align-items:center;justify-content:center;gap:12px;min-height:37px;border-right:1px solid #9e642b;text-transform:uppercase;white-space:nowrap}#freshEOO .fe-stats>div:last-child{border-right:0}#freshEOO .fe-stats span{font-size:1.45em;font-weight:900;color:#fbd04a}
+#freshEOO .fe-bottom{display:grid;grid-template-columns:1.3fr 1.1fr .72fr;gap:12px;margin-top:10px}
+#freshEOO .fe-box{position:relative;min-height:98px;padding:39px 13px 10px;border:1px solid #87212e;border-radius:12px;background:linear-gradient(155deg,#2a1119,#090b0f 75%);box-shadow:inset 0 1px 0 #ffffff16;overflow:hidden}
+#freshEOO .fe-box b{position:absolute;top:0;left:0;display:block;margin:0;padding:7px 20px 8px 13px;min-width:45%;border-radius:0 0 10px 0;background:linear-gradient(100deg,#970611,#d01125 65%,#63050e);border-right:1px solid #e84753;border-bottom:1px solid #e84753;color:white;font-size:clamp(12px,1.55vw,20px);font-style:italic}
+#freshEOO .fe-row{font-size:clamp(12px,1.5vw,19px);font-weight:700;margin:4px 0;gap:8px}
+#freshEOO .fe-row span:last-child{white-space:nowrap}
+#freshEOO #fePartnership{display:flex;justify-content:center;align-items:center;min-height:40px;font-size:clamp(20px,2.5vw,34px);font-weight:900}
+#freshEOO .fe-situation{margin:10px auto 0;padding:7px 18px;width:max-content;max-width:95%;min-height:35px;display:flex;align-items:center;justify-content:center;border:1px solid #e6a52d;border-radius:5px;background:linear-gradient(110deg,#610910,#b30c1a,#600910);color:#ffe16b;font-size:clamp(13px,1.85vw,24px);line-height:1.15;font-weight:900;text-align:center;letter-spacing:.3px;text-shadow:0 2px 2px #0008}
+@media(max-height:560px){#freshEOO{top:44%;width:min(1180px,93vw)}#freshEOO .fe-card{padding:20px 18px 10px}#freshEOO .fe-head{margin:-39px auto 9px;min-height:35px;padding:4px 12px}#freshEOO .fe-main{min-height:55px;margin-bottom:6px}#freshEOO .fe-team,#freshEOO .fe-score,#freshEOO .fe-info{padding:4px 10px}#freshEOO .fe-balls{min-height:42px;margin-bottom:5px;padding:4px 9px}#freshEOO .fe-label{min-width:105px;margin:-4px 4px -4px -9px;padding:4px 9px}#freshEOO .fe-stats{padding-bottom:4px}#freshEOO .fe-stats>div{min-height:27px}#freshEOO .fe-bottom{margin-top:7px;gap:8px}#freshEOO .fe-box{min-height:74px;padding:28px 9px 6px}#freshEOO .fe-box b{padding:4px 10px}#freshEOO .fe-row{margin:2px 0}#freshEOO .fe-situation{margin-top:6px;padding:4px 12px;min-height:27px}}
+@media(max-width:680px){#freshEOO{width:96vw}#freshEOO .fe-card{padding-inline:9px}#freshEOO .fe-main{grid-template-columns:1fr .75fr 1fr}#freshEOO .fe-label{min-width:auto}#freshEOO .fe-balls{gap:4px}#freshEOO #feBalls{gap:3px!important}#freshEOO .fe-bottom{gap:5px}#freshEOO .fe-box{padding-inline:6px}#freshEOO .fe-stats>div{gap:3px}}
+</style>
+
+
+<style id="fresh-eoo-centered-broadcast-polish">
+/* Visual-only refinement: centered within the viewport, including landscape mobile. */
+#freshEOO{left:50%!important;top:50%!important;width:min(1190px,90vw)!important;max-height:calc(100dvh - 28px);transform:translate(-50%,-50%)!important;filter:drop-shadow(0 18px 26px #000a)!important}
+#freshEOO .fe-card{padding:27px 23px 17px;border:1.5px solid #e31b35;border-radius:13px;background:linear-gradient(125deg,#08090e 0%,#17080d 48%,#2b0811 80%,#09090d 100%);box-shadow:inset 0 0 0 1px #f4a53d35,0 14px 35px #000b}
+#freshEOO .fe-head{width:55%;min-height:47px;margin:-49px auto 13px;border:1.5px solid #eab348;border-radius:5px;background:linear-gradient(105deg,#69070e,#d10c20 48%,#65040c);font-style:italic;box-shadow:0 5px 13px #0009}
+#freshEOO .fe-main{min-height:74px;margin-bottom:10px;grid-template-columns:1.15fr .83fr 1.05fr}
+#freshEOO .fe-team{font-size:clamp(17px,2.25vw,30px);background:linear-gradient(110deg,#740611,#cf0c22 75%,#5b0711)}
+#freshEOO .fe-score{font-size:clamp(36px,5vw,68px)}
+#freshEOO .fe-info{font-size:clamp(13px,1.55vw,21px)}
+#freshEOO .fe-balls{min-height:54px;margin-bottom:8px;background:linear-gradient(90deg,#080a0f,#1d0a11)}
+#freshEOO .fe-stats{margin-bottom:1px}
+#freshEOO .fe-bottom{grid-template-columns:1.25fr 1.08fr .72fr;gap:12px;margin-top:11px}
+#freshEOO .fe-box{min-height:99px;border-color:#9c2735;background:linear-gradient(145deg,#291017,#090b0f 85%)}
+#freshEOO .fe-box b{background:linear-gradient(105deg,#9b0615,#d20d23 68%,#660610)}
+#freshEOO .fe-situation{margin-top:10px;border-color:#eab34a;color:#ffe06a}
+@media(max-height:560px){
+  #freshEOO{top:50%!important;width:min(1190px,89vw)!important}
+  #freshEOO .fe-card{padding:20px 18px 11px}
+  #freshEOO .fe-head{min-height:35px;margin:-38px auto 9px}
+  #freshEOO .fe-main{min-height:56px;margin-bottom:6px}
+  #freshEOO .fe-balls{min-height:42px;margin-bottom:5px}
+  #freshEOO .fe-bottom{gap:8px;margin-top:7px}
+  #freshEOO .fe-box{min-height:75px}
+  #freshEOO .fe-situation{margin-top:6px}
+}
+@media(max-width:680px){#freshEOO{width:95vw!important}#freshEOO .fe-bottom{gap:5px}}
+</style>
+
+<style id="cc-eoo-cricbay-left-motion">
+/* Motion only. All scoreboard layout/score calculations remain unchanged.
+   CricBay reference: 300ms cubic-bezier(.2,.7,.2,1) slide. */
+:root{--cc-eoo-motion:520ms;--cc-eoo-ease:cubic-bezier(.2,.7,.2,1)}
+/* Normal layouts use the existing .overlay; layout 7 renders separately in #ccL7. */
+body:not(.layout7-active) .overlay{
+  transition:transform var(--cc-eoo-motion) var(--cc-eoo-ease),opacity var(--cc-eoo-motion) ease!important;
+}
+body.cc-eoo-active:not(.layout7-active) .overlay{
+  transform:translate3d(0,calc(100% + 160px),0)!important;
+  opacity:0!important;pointer-events:none!important;
+}
+/* Layout 7 board is in a separate fixed container, not the hidden .overlay. */
+body.layout7-active #ccL7,
+body.layout7-active #layout7Frame{
+  transition:transform var(--cc-eoo-motion) var(--cc-eoo-ease),opacity var(--cc-eoo-motion) ease!important;
+}
+body.layout7-active.cc-eoo-active #ccL7,
+body.layout7-active.cc-eoo-active #layout7Frame{
+  transform:translate3d(0,180px,0)!important;
+  opacity:0!important;pointer-events:none!important;
+}
+/* The summary remains mounted during its leftward exit. */
+#freshEOO.visible{display:block!important}
+body.cc-eoo-active #freshEOO.visible{
+  animation:cc-eoo-enter-left var(--cc-eoo-motion) var(--cc-eoo-ease) 520ms both!important;
+}
+body.cc-eoo-leaving #freshEOO.visible{
+  animation:cc-eoo-exit-left 520ms var(--cc-eoo-ease) both!important;
+}
+@keyframes cc-eoo-enter-left{
+  from{opacity:0;translate:calc(-100vw - 50%) 0}
+  to{opacity:1;translate:0 0}
+}
+@keyframes cc-eoo-exit-left{
+  from{opacity:1;translate:0 0}
+  to{opacity:0;translate:calc(-100vw - 50%) 0}
+}
+@media(prefers-reduced-motion:reduce){
+  body:not(.layout7-active) .overlay,body.layout7-active #ccL7,body.layout7-active #layout7Frame{transition:none!important}
+  body.cc-eoo-active #freshEOO.visible,body.cc-eoo-leaving #freshEOO.visible{animation:none!important}
+}
+</style>
+
+<style id="fresh-eoo-reference-match-v3">
+/* Money Heist reference alignment: visual-only, no scoring or polling changes. */
+#freshEOO{width:min(1440px,94vw)!important;top:50%!important;left:50%!important;max-height:94dvh;filter:drop-shadow(0 18px 30px #000b)!important}
+#freshEOO .fe-card{padding:34px 23px 17px!important;border-radius:14px!important;border:2px solid #e11b33!important;background:linear-gradient(115deg,#09090d 0%,#15080d 46%,#280711 78%,#09090d 100%)!important;box-shadow:inset 0 0 0 1px #ff6a3b25,0 18px 38px #000b!important}
+#freshEOO .fe-head{width:61%!important;max-width:850px!important;min-height:57px!important;margin:-64px auto 15px!important;font-size:clamp(23px,3vw,43px)!important;letter-spacing:1.2px!important;background:linear-gradient(100deg,#70040b,#d70a1b 50%,#78040a)!important;border:2px solid #efba53!important;box-shadow:0 7px 16px #0009!important}
+#freshEOO .fe-main{grid-template-columns:1.12fr .87fr 1.03fr!important;min-height:85px!important;margin-bottom:11px!important;border-radius:9px!important}
+#freshEOO .fe-team{font-size:clamp(17px,2.65vw,36px)!important;font-style:italic!important;background:linear-gradient(110deg,#78050e,#da1023 76%,#610610)!important}
+#freshEOO .fe-score{font-size:clamp(42px,5.8vw,83px)!important;background:linear-gradient(110deg,#0d0a10,#3e0712 60%,#13080d)!important}
+#freshEOO .fe-info{font-size:clamp(12px,1.85vw,25px)!important;background:linear-gradient(110deg,#27070e,#690b1b)!important}
+#freshEOO .fe-balls{min-height:67px!important;margin-bottom:9px!important;border-radius:9px!important;background:linear-gradient(95deg,#08090d,#210912)!important}
+#freshEOO .fe-label{min-width:155px!important;font-size:clamp(14px,1.85vw,25px)!important;background:linear-gradient(115deg,#78050d,#d20c20)!important}
+#freshEOO .fe-ball{width:clamp(31px,3.6vw,49px)!important;min-width:clamp(31px,3.6vw,49px)!important;height:clamp(31px,3.6vw,49px)!important;font-size:clamp(15px,1.85vw,25px)!important;box-shadow:inset 0 2px 4px #ffffff38,0 2px 5px #0009!important}
+#freshEOO .fe-stats{font-size:clamp(12px,1.75vw,23px)!important;padding:1px 4px 9px!important}
+#freshEOO .fe-stats>div{min-height:46px!important;gap:13px!important}
+#freshEOO .fe-stats span{font-size:1.65em!important;color:#ffcb3e!important}
+#freshEOO .fe-bottom{grid-template-columns:1.3fr 1.06fr .7fr!important;gap:15px!important;margin-top:13px!important}
+#freshEOO .fe-box{min-height:119px!important;padding:49px 15px 12px!important;border:1px solid #a62b3a!important;border-radius:14px!important;background:linear-gradient(145deg,#2b111a,#0b0c10 78%)!important;box-shadow:inset 0 1px 0 #ffffff20!important}
+#freshEOO .fe-box b{font-size:clamp(13px,1.8vw,24px)!important;padding:9px 20px 10px 14px!important;min-width:49%!important;background:linear-gradient(100deg,#9a0612,#d80c23 70%,#67060c)!important}
+#freshEOO .fe-row{font-size:clamp(13px,1.7vw,22px)!important;line-height:1.2!important}
+#freshEOO #fePartnership{font-size:clamp(22px,2.8vw,38px)!important}
+#freshEOO .fe-situation{margin-top:14px!important;min-height:43px!important;font-size:clamp(15px,2.15vw,29px)!important;padding:7px 25px!important;color:#ffda4d!important;background:linear-gradient(100deg,#640710,#b70c1d,#640710)!important}
+@media(max-height:560px){
+ #freshEOO{width:min(1260px,92vw)!important}
+ #freshEOO .fe-card{padding:20px 16px 9px!important}
+ #freshEOO .fe-head{min-height:36px!important;margin:-40px auto 8px!important;font-size:clamp(17px,2.7vw,30px)!important;padding:4px 10px!important}
+ #freshEOO .fe-main{min-height:57px!important;margin-bottom:6px!important}
+ #freshEOO .fe-score{font-size:clamp(33px,5vw,54px)!important}
+ #freshEOO .fe-balls{min-height:43px!important;margin-bottom:5px!important;padding:3px 8px!important}
+ #freshEOO .fe-label{min-width:110px!important;margin:-3px 5px -3px -8px!important;font-size:clamp(12px,1.5vw,17px)!important}
+ #freshEOO .fe-ball{width:clamp(25px,2.8vw,34px)!important;min-width:clamp(25px,2.8vw,34px)!important;height:clamp(25px,2.8vw,34px)!important;font-size:clamp(12px,1.5vw,17px)!important}
+ #freshEOO .fe-stats{padding:0 4px 4px!important;font-size:clamp(11px,1.4vw,16px)!important}
+ #freshEOO .fe-stats>div{min-height:29px!important;gap:8px!important}
+ #freshEOO .fe-bottom{gap:9px!important;margin-top:7px!important}
+ #freshEOO .fe-box{min-height:76px!important;padding:28px 10px 6px!important}
+ #freshEOO .fe-box b{padding:4px 12px!important;font-size:clamp(12px,1.45vw,17px)!important}
+ #freshEOO .fe-row{font-size:clamp(11px,1.4vw,16px)!important;margin:2px 0!important}
+ #freshEOO #fePartnership{font-size:clamp(18px,2.4vw,28px)!important;min-height:30px!important}
+ #freshEOO .fe-situation{min-height:28px!important;margin-top:6px!important;padding:3px 15px!important;font-size:clamp(12px,1.7vw,20px)!important}
+}
+</style>
+
+<style id="cc-eoo-delivery-parity-and-suppression">
+/* Summary chips share the exact Layout 7 footer glossy finish and category colors.
+   Scoped to #freshEOO; scoreboard CSS and JavaScript remain unchanged. */
+#freshEOO .fe-ball{
+  box-sizing:border-box!important;aspect-ratio:1/1!important;border-radius:50%!important;
+  position:relative!important;isolation:isolate!important;overflow:hidden!important;
+  padding:0!important;flex-shrink:0!important;
+  border:1px solid rgba(255,255,255,.48)!important;
+  box-shadow:inset 0 1px 1px rgba(255,255,255,.46),inset 0 -3px 5px rgba(0,0,0,.28),0 1px 3px rgba(0,0,0,.38)!important;
+  text-shadow:0 1px 1px rgba(0,0,0,.55)!important;
+}
+#freshEOO .fe-ball::before{
+  content:"";position:absolute;left:12%;top:7%;width:76%;height:39%;
+  border-radius:50% 50% 43% 43%;pointer-events:none;
+  background:linear-gradient(180deg,rgba(255,255,255,.63),rgba(255,255,255,.16) 68%,transparent);
+  opacity:.8;z-index:-1;
+}
+#freshEOO .fe-ball.run,#freshEOO .fe-ball.dot{background:linear-gradient(155deg,#c22b43 0%,#870918 55%,#4b0610 100%)!important;color:#fff!important}
+#freshEOO .fe-ball.four{background:linear-gradient(155deg,#f8d76b 0%,#d4a017 49%,#8c5d05 100%)!important;color:#fff!important}
+#freshEOO .fe-ball.six{background:linear-gradient(155deg,#52d991 0%,#16834a 50%,#07522c 100%)!important;color:#fff!important}
+#freshEOO .fe-ball.extra{background:linear-gradient(155deg,#5bb3f3 0%,#1769aa 50%,#073967 100%)!important;color:#fff!important}
+#freshEOO .fe-ball.wicket{
+  background:linear-gradient(145deg,#ff6b70 0%,#ed182b 32%,#b5001b 70%,#720012 100%)!important;
+  color:#fff!important;border:2px solid #fff1f1!important;outline:1px solid #ff4657!important;
+  box-shadow:0 0 0 2px rgba(255,48,73,.55),0 0 9px rgba(255,38,65,.9),inset 0 2px 2px rgba(255,255,255,.7),inset 0 -3px 4px rgba(74,0,0,.5)!important;
+  text-shadow:0 1px 2px #56000a!important;
+}
+body.cc-eoo-active #scoreEvent,body.cc-eoo-leaving #scoreEvent,body.cc-eoo-active .delivery-zoom-in,body.cc-eoo-leaving .delivery-zoom-in,body.cc-eoo-active [data-cc-eoo-zoom-clone],body.cc-eoo-leaving [data-cc-eoo-zoom-clone]{display:none!important;animation:none!important}
+</style>
+
+<style id="fresh-eoo-clean-corners">
+/* Remove decorative corner stripes; retain the single rounded frame and banner. */
+#freshEOO .fe-card::before,
+#freshEOO .fe-card::after { content:none !important; display:none !important; }
+</style>
+
+<style id="fresh-eoo-subtle-gloss">
+/* Scoped visual polish only. No pseudo-elements on .fe-card: corners stay clean.
+   The parent #freshEOO continues to control opacity. */
+#freshEOO .fe-card{
+  background:linear-gradient(172deg,rgba(255,255,255,.105) 0%,rgba(255,255,255,.035) 15%,transparent 33%),linear-gradient(115deg,#09090d 0%,#190b12 46%,#300a17 78%,#09090d 100%)!important;
+  box-shadow:inset 0 1px 0 rgba(255,214,178,.36),inset 0 0 0 1px rgba(255,115,80,.15),inset 0 -12px 28px rgba(0,0,0,.24),0 18px 38px rgba(0,0,0,.65)!important;
+}
+#freshEOO .fe-head{
+  background:linear-gradient(180deg,rgba(255,255,255,.30) 0%,rgba(255,255,255,.075) 35%,transparent 52%),linear-gradient(105deg,#720912,#d8152b 48%,#65040c)!important;
+  box-shadow:inset 0 1px 0 rgba(255,238,197,.60),inset 0 -4px 8px rgba(55,0,7,.35),0 5px 13px rgba(0,0,0,.55)!important;
+}
+#freshEOO .fe-team,#freshEOO .fe-info,#freshEOO .fe-label,#freshEOO .fe-box b{
+  background-image:linear-gradient(180deg,rgba(255,255,255,.20),rgba(255,255,255,.025) 47%,rgba(0,0,0,.12) 51%),linear-gradient(110deg,#750710,#c80c23 75%,#560710)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.22),inset 0 -3px 8px rgba(0,0,0,.16);
+}
+#freshEOO .fe-score{
+  background:linear-gradient(180deg,rgba(255,255,255,.13),transparent 46%),linear-gradient(115deg,#19080d,#4b0a17 62%,#19090d)!important;
+}
+#freshEOO .fe-box{
+  background:linear-gradient(165deg,rgba(255,255,255,.12),transparent 32%),linear-gradient(145deg,#291017,#090b0f 85%)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.27),inset 0 -8px 18px rgba(0,0,0,.15)!important;
+}
+#freshEOO .fe-situation{
+  background:linear-gradient(180deg,rgba(255,255,255,.20),transparent 49%),linear-gradient(110deg,#610910,#b30c1a,#600910)!important;
+  box-shadow:inset 0 1px 0 rgba(255,230,163,.35),inset 0 -3px 7px rgba(0,0,0,.25)!important;
+}
+</style>
 </body>
 </html>
