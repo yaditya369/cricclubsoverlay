@@ -4810,6 +4810,7 @@ if(!new URLSearchParams(location.search).has('demo'))document.documentElement.cl
 <style id="cc-l7-zoom-unclipped-v3">
 /* The animated copy lives under BODY, outside the clipped score ribbon. */
 html body #ccL7 .bowling .balls > .ball.delivery-zoom-in {animation:none!important;transform:none!important;}
+.cc-l7-zoom-float.dot::after{content:"";display:block;width:7px;height:7px;flex:0 0 7px;border-radius:50%;background:#fff;align-self:center;}
 .cc-l7-zoom-float {clip-path:circle(50% at 50%)!important;contain:paint!important;position:fixed!important;display:flex!important;align-items:center!important;justify-content:center!important;box-sizing:border-box!important;border-radius:50%!important;overflow:hidden!important;aspect-ratio:1 / 1!important;white-space:nowrap!important;line-height:1!important;pointer-events:none!important;z-index:2147483640!important;transform-origin:center center!important;animation:ccL7FloatCircleZoom 1000ms ease-in-out both!important;isolation:isolate;}
 @keyframes ccL7FloatCircleZoom {
   0%{transform:scale(1);filter:brightness(1)}
@@ -4847,21 +4848,21 @@ function formatL7Delivery(raw){
   if(token==='0'||token==='.'||token==='•')return {text:'.',kind:'dot'};
   // Wicket plus completed runs, in either W+1 or 1W form.
   let m=token.match(/^(?:W|WICKET|OUT)(?:\+(\d+))?$/);
-  if(m)return {text:m[1]&&+m[1]>0?'W+'+(+m[1]):'W',kind:'wicket'};
+  if(m)return {text:m[1]&&+m[1]>0?String(+m[1])+'W':'W',kind:'wicket'};
   m=token.match(/^(\d+)(?:W|WICKET|OUT)$/);
-  if(m)return {text:+m[1]>0?'W+'+(+m[1]):'W',kind:'wicket'};
+  if(m)return {text:+m[1]>0?String(+m[1])+'W':'W',kind:'wicket'};
   // Wide and no-ball prefix counts include the mandatory one-run penalty.
   // An explicit +N represents additional runs (e.g. Wd+4 or Nb+6).
   m=token.match(/^(\d+)?(WD|WIDE|NB|NOBALL|NO-BALL)(?:\+(\d+))?$/);
-  if(m){const prefix=m[1]==null?null:+m[1],extra=m[3]==null?(prefix==null?0:Math.max(0,prefix-1)):+m[3];const letter=/^(WD|WIDE)$/.test(m[2])?'Y':'N';return {text:letter+(extra?'+'+extra:''),kind:'extra'};}
+  if(m){const prefix=m[1]==null?null:+m[1],extra=m[3]==null?(prefix==null?0:Math.max(0,prefix-1)):+m[3];const letter=/^(WD|WIDE)$/.test(m[2])?'Y':'N';return {text:(extra?String(extra):'')+letter,kind:'extra'};}
   // Also accept aliases in display-oriented sources (Y+4, N+6).
   m=token.match(/^([YN])(?:\+(\d+))?$/);
-  if(m)return {text:m[1]+(m[2]&&+m[2]?'+'+(+m[2]):''),kind:'extra'};
+  if(m)return {text:(m[2]&&+m[2]?String(+m[2]):'')+m[1],kind:'extra'};
   // Byes/leg-byes: 4B, B+4, 2LB, LB+2 and spelled-out variants.
   m=token.match(/^(\d+)?(LB|LEGBYE|LEG-BYE|B|BYE|BYES)(?:\+(\d+))?$/);
-  if(m){const letter=/^(LB|LEGBYE|LEG-BYE)$/.test(m[2])?'L':'B';const runs=m[3]==null?(m[1]==null?0:+m[1]):+m[3];return {text:letter+(runs?'+'+runs:''),kind:'extra'};}
+  if(m){const letter=/^(LB|LEGBYE|LEG-BYE)$/.test(m[2])?'L':'B';const runs=m[3]==null?(m[1]==null?0:+m[1]):+m[3];return {text:(runs?String(runs):'')+letter,kind:'extra'};}
   m=token.match(/^([BL])\+(\d+)$/);
-  if(m)return {text:m[1]+'+'+(+m[2]),kind:'extra'};
+  if(m)return {text:String(+m[2])+m[1],kind:'extra'};
   m=token.match(/^(\d+)$/);
   if(m)return {text:String(+m[1]),kind:+m[1]===4?'four':+m[1]===6?'six':'run'};
   // Unknown tokens remain visible rather than being silently mis-scored.
@@ -4880,8 +4881,8 @@ function animateL7UnclippedBall(chip){
   // Fresh element rather than a clone: avoids inheriting ribbon pseudo-elements,
   // width rules and clipping/rectangular styles from the scoreboard.
   const copy=document.createElement('span');
-  copy.className='cc-l7-zoom-float';
-  copy.textContent=chip.textContent;
+  copy.className='cc-l7-zoom-float'+(chip.classList.contains('dot')?' dot':'');
+  copy.textContent=chip.classList.contains('dot')?'':chip.textContent;
   const side=Math.min(rect.width,rect.height);
   const computed=getComputedStyle(chip);
   Object.assign(copy.style,{
