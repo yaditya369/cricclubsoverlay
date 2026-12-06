@@ -4023,11 +4023,14 @@ const milestoneScope = String(clubId)+'|'+String(matchId);
 
 const milestoneShown = new Set(), milestoneQueue = [];
 let milestoneBusy = false;
+// During a Layout 7 score update, collect milestones until the delivery event
+// has been scheduled. This is presentation-only and never blocks score rendering.
+let ccL7CollectingMilestones = false;
 function milestoneNumeric(x){if(x===null||x===undefined||String(x).trim()==='')return null;const n=Number(x);return Number.isFinite(n)?n:null;}
 function milestoneAdd(type,key,name='',detail=''){
   if(!milestoneDefs[type]||milestoneShown.has(key))return;
   milestoneShown.add(key);milestoneQueue.push({type,key,name,detail});
-  milestonePlayNext();
+  if(!ccL7CollectingMilestones)milestonePlayNext();
 }
 function milestonePlayNext(){
   if(milestoneBusy||!milestoneQueue.length)return;
@@ -4323,7 +4326,7 @@ function render(data){
   const t1=teamScore(v,"t1");
   const t2=teamScore(v,"t2");
   const isLayout2 = document.querySelector(".overlay").classList.contains("layout2");
-  if(overlayLayout==="7"){publishLayout7(data);}
+  if(overlayLayout==="7"){if(typeof window.ccLiveTossUpdate==="function")window.ccLiveTossUpdate(data);publishLayout7(data);}
   const bottom=$("bottom");
   const bottomText=$("bottomText");
   const powered=$("powered");
@@ -4337,6 +4340,8 @@ function render(data){
 
   const preMatch=!onBreak && !isFinished && matchNotStarted(data,v,t1,t2,second);
   observeNativeMatchState(resultData,resultData.values,second,t1,t2,preMatch,onBreak,isFinished);
+  // Layout 7: defer milestone playback until this update's delivery event is scheduled.
+  if(overlayLayout==='7')ccL7CollectingMilestones=true;
   // Milestones are optional: they must never interrupt core live-score rendering.
   try {
     observeMilestones(data,v,second,t1,t2,preMatch,onBreak,isFinished);
@@ -4348,7 +4353,14 @@ function render(data){
   $("prematchTemplate").hidden=!preMatch;
   $("bottom").classList.remove("projection");
   document.querySelector(".top").classList.toggle("pre-match",preMatch && isLayout2);
-  if (!preMatch && !onBreak && !isFinished) watchLastBall(data,v,second);
+  try {
+    if (!preMatch && !onBreak && !isFinished) watchLastBall(data,v,second);
+  } finally {
+    if(overlayLayout==='7'){
+      ccL7CollectingMilestones=false;
+      milestonePlayNext();
+    }
+  }
   if (preMatch) {
     $("name1").textContent=t1.name;
     $("name2").textContent=t2.name;
@@ -5057,9 +5069,18 @@ body.layout7-toss-demo #ccL7 .board>.team .logo{background:linear-gradient(#ad14
     if(demoToss)return;
     const v=data?.values||{};
     const first=teamScore(v,'t1'),secondTeam=teamScore(v,'t2');
-    const pre=matchNotStarted(data,v,first,secondTeam,truthy(data?.isSecondInningsStarted)||truthy(v.isSecondInningsStarted));
-    const announcement=tossMessage(data,v);
-    const show=pre && Boolean(announcement);
+    // Layout 7 startup gate: do not expose the empty scoreboard merely because
+    // CricClubs marks the match LIVE before selecting the opening players.
+    // Once players are ready or actual play is recorded, latch the scoreboard on.
+    const playerReady=name=>{
+      const value=String(name??'').trim();
+      return Boolean(value) && !/^(?:—|-|--|null|undefined|none|n\/?a|not selected|select(?: a)? (?:player|batsman|batter|bowler))$/i.test(value);
+    };
+    const selected=playerReady(v.batsman1Name)&&playerReady(v.batsman2Name)&&playerReady(v.bowlerName);
+    const played=Boolean(truthy(data?.isSecondInningsStarted)||truthy(v.isSecondInningsStarted)) ||
+      [first,secondTeam].some(team=>Number(team.total)>0||Number(team.wickets)>0||overBalls(team.overs)>0);
+    if(selected||played)window.ccL7ScoreboardActivated=true;
+    const show=!window.ccL7ScoreboardActivated;
     document.body.classList.toggle('layout7-toss-demo',show);
     if(show)update(data);
   };
