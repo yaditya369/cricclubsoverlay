@@ -3684,6 +3684,10 @@ function observeNativeMatchState(data,v,second,t1,t2,preMatch,onBreak,isFinished
     emitNativeEvent("MATCH_STARTED",base,"MATCH_STARTED");
   // Emit at the first detected end-of-first-innings boundary. Some CricClubs
   // updates jump directly from innings one to innings two between polls.
+  if((!old.onBreak && onBreak) || (!old.second && second)) {
+    try { window.ccShowOptionalMatchSummary?.('INNINGS_END',data,1); }
+    catch(err) { console.warn('Optional innings summary skipped:',err); }
+  }
   if((!old.onBreak && onBreak) || (!old.second && second))
     emitNativeEvent("INNINGS_BREAK",{
       innings:1,over:String(t1.overs),score:String(t1.total),
@@ -3692,6 +3696,10 @@ function observeNativeMatchState(data,v,second,t1,t2,preMatch,onBreak,isFinished
     },"INNINGS_BREAK");
   if(!old.second && second)
     emitNativeEvent("INNINGS_STARTED",{...base,innings:2,target:Number(t1.total)+1},"INNINGS_STARTED_2");
+  if(!old.isFinished && isFinished) {
+    try { window.ccShowOptionalMatchSummary?.('MATCH_END',data,innings); }
+    catch(err) { console.warn('Optional match summary skipped:',err); }
+  }
   if(!old.isFinished && isFinished)
     emitNativeEvent("MATCH_ENDED",{...base,result:snap.result},"MATCH_ENDED");
   // Match CricBay: emit only when POM first appears after the initial baseline.
@@ -4023,11 +4031,14 @@ const milestoneScope = String(clubId)+'|'+String(matchId);
 
 const milestoneShown = new Set(), milestoneQueue = [];
 let milestoneBusy = false;
+// During a Layout 7 score update, collect milestones until the delivery event
+// has been scheduled. This is presentation-only and never blocks score rendering.
+let ccL7CollectingMilestones = false;
 function milestoneNumeric(x){if(x===null||x===undefined||String(x).trim()==='')return null;const n=Number(x);return Number.isFinite(n)?n:null;}
 function milestoneAdd(type,key,name='',detail=''){
   if(!milestoneDefs[type]||milestoneShown.has(key))return;
   milestoneShown.add(key);milestoneQueue.push({type,key,name,detail});
-  milestonePlayNext();
+  if(!ccL7CollectingMilestones)milestonePlayNext();
 }
 function milestonePlayNext(){
   if(milestoneBusy||!milestoneQueue.length)return;
@@ -4323,7 +4334,7 @@ function render(data){
   const t1=teamScore(v,"t1");
   const t2=teamScore(v,"t2");
   const isLayout2 = document.querySelector(".overlay").classList.contains("layout2");
-  if(overlayLayout==="7"){publishLayout7(data);}
+  if(overlayLayout==="7"){if(typeof window.ccLiveTossUpdate==="function")window.ccLiveTossUpdate(data);publishLayout7(data);}
   const bottom=$("bottom");
   const bottomText=$("bottomText");
   const powered=$("powered");
@@ -4337,6 +4348,8 @@ function render(data){
 
   const preMatch=!onBreak && !isFinished && matchNotStarted(data,v,t1,t2,second);
   observeNativeMatchState(resultData,resultData.values,second,t1,t2,preMatch,onBreak,isFinished);
+  // Layout 7: defer milestone playback until this update's delivery event is scheduled.
+  if(overlayLayout==='7')ccL7CollectingMilestones=true;
   // Milestones are optional: they must never interrupt core live-score rendering.
   try {
     observeMilestones(data,v,second,t1,t2,preMatch,onBreak,isFinished);
@@ -4348,7 +4361,14 @@ function render(data){
   $("prematchTemplate").hidden=!preMatch;
   $("bottom").classList.remove("projection");
   document.querySelector(".top").classList.toggle("pre-match",preMatch && isLayout2);
-  if (!preMatch && !onBreak && !isFinished) watchLastBall(data,v,second);
+  try {
+    if (!preMatch && !onBreak && !isFinished) watchLastBall(data,v,second);
+  } finally {
+    if(overlayLayout==='7'){
+      ccL7CollectingMilestones=false;
+      milestonePlayNext();
+    }
+  }
   if (preMatch) {
     $("name1").textContent=t1.name;
     $("name2").textContent=t2.name;
@@ -4493,7 +4513,7 @@ function render(data){
 // Fresh end-of-over component. No observers, extra fetches or scoreboard mutations.
 const freshEOOState={seen:new Set(),previous:new Map(),lastBalls:new Map(),timer:null};
 // Seconds shown after the entrance completes; default 10 seconds.
-const freshEOODurationSeconds=(()=>{const raw=new URLSearchParams(location.search).get('endOfOverDuration');const n=raw===null?10:Number(raw);return Number.isFinite(n)&&n>=1?Math.min(n,120):10;})();
+const freshEOODurationSeconds=(()=>{const params=new URLSearchParams(location.search);const raw=params.get('summaryDuration')??params.get('endOfOverDuration');const n=raw===null?10:Number(raw);return Number.isFinite(n)&&n>=1?Math.min(n,120):10;})();
 const freshEOOMotionMs=520;
 function freshEOOBoundary(value){const s=String(value??'').trim();return /^(?:[1-9]\d*)(?:\.0)?$/.test(s)?Number(s):null;}
 function freshEOOBalls(data){return Array.isArray(data?.balls)?data.balls.map(String):[];}
@@ -4526,6 +4546,7 @@ function freshEOORender(data,team,over,second,balls){
   }else{const limit=Number(v.totalOvers??v.oversLimit??v.matchOvers),projection=Number.isFinite(limit)&&limit>0&&over>0?Math.round(Number(team.total)*limit/over):null;
     text('feSituation',projection===null?'FIRST INNINGS':`PROJECTED SCORE ${projection}`);
   }
+  ccNewSummaryRender(data,team,over,second);
   if(freshEOOState.timer)clearTimeout(freshEOOState.timer);
   if(freshEOOState.exitTimer)clearTimeout(freshEOOState.exitTimer);
   // Directly controlled transitions; no observer and no extra fetch.
@@ -4548,6 +4569,38 @@ function freshEOORender(data,team,over,second,balls){
       freshEOOState.exitTimer=null;
     },freshEOOMotionMs+80);
   },Math.round(freshEOODurationSeconds*1000+freshEOOMotionMs));
+}
+// Layout 7 presentation-only sequencing. Never awaited by refresh() or scoring.
+// End-of-over detection remains in freshEOOObserve unchanged.
+const ccL7Sequence={pending:null,timer:null,started:0,serial:0};
+function ccL7SequenceEOO(data,team,over,second,balls){
+  if(overlayLayout!=='7'){freshEOORender(data,team,over,second,balls);return;}
+  const serial=++ccL7Sequence.serial;
+  ccL7Sequence.pending={data,team,over,second,balls,serial};
+  ccL7Sequence.started=Date.now();
+  clearTimeout(ccL7Sequence.timer);
+  // One short defer allows milestones detected in the same score update to enqueue.
+  ccL7Sequence.timer=setTimeout(ccL7SequenceTick,100);
+}
+function ccL7SequenceTick(){
+  ccL7Sequence.timer=null;
+  const job=ccL7Sequence.pending;
+  if(!job)return;
+  const elapsed=Date.now()-ccL7Sequence.started;
+  if(window.ccNewEOOEnabled?.() && window.ccNewEOOStatus?.(job.over,job.second)==='waiting' && elapsed < window.ccNewEOOTimeoutMs()) {
+    ccL7Sequence.timer=setTimeout(ccL7SequenceTick,100);return;
+  }
+  const eventActive=!!document.getElementById('scoreEvent')?.classList.contains('active');
+  const milestoneActive=milestoneBusy||milestoneQueue.length>0;
+  // Bounded presentation wait only; the live refresh loop is never paused.
+  if((eventActive||milestoneActive)&&elapsed<15000){
+    if(!eventActive&&!milestoneBusy&&milestoneQueue.length)milestonePlayNext();
+    ccL7Sequence.timer=setTimeout(ccL7SequenceTick,150);
+    return;
+  }
+  ccL7Sequence.pending=null;
+  try{freshEOORender(job.data,job.team,job.over,job.second,job.balls);}
+  catch(error){console.warn('Layout 7 end-of-over presentation skipped:',error);}
 }
 function freshEOOObserve(data){
   const v=data?.values||{},second=truthy(data.isSecondInningsStarted)||truthy(v.isSecondInningsStarted);
@@ -4575,7 +4628,8 @@ function freshEOOObserve(data){
   const currentBalls=balls.length?balls:previousBalls;
   // Only mark as shown after a successful render, so a rendering exception
   // cannot permanently suppress this over.
-  freshEOORender(data,team,completed,second,currentBalls);
+  if(overlayLayout==='7')try{window.ccNewEOORequest?.(data,team,completed,second);}catch(e){console.warn('End-of-over callback failed:',e);}
+  ccL7SequenceEOO(data,team,completed,second,currentBalls);
   freshEOOState.seen.add(key);
   if(balls.length)freshEOOState.lastBalls.set(scope,balls);
 }
@@ -5028,9 +5082,18 @@ body.layout7-toss-demo #ccL7 .board>.team .logo{background:linear-gradient(#ad14
     if(demoToss)return;
     const v=data?.values||{};
     const first=teamScore(v,'t1'),secondTeam=teamScore(v,'t2');
-    const pre=matchNotStarted(data,v,first,secondTeam,truthy(data?.isSecondInningsStarted)||truthy(v.isSecondInningsStarted));
-    const announcement=tossMessage(data,v);
-    const show=pre && Boolean(announcement);
+    // Layout 7 startup gate: do not expose the empty scoreboard merely because
+    // CricClubs marks the match LIVE before selecting the opening players.
+    // Once players are ready or actual play is recorded, latch the scoreboard on.
+    const playerReady=name=>{
+      const value=String(name??'').trim();
+      return Boolean(value) && !/^(?:—|-|--|null|undefined|none|n\/?a|not selected|select(?: a)? (?:player|batsman|batter|bowler))$/i.test(value);
+    };
+    const selected=playerReady(v.batsman1Name)&&playerReady(v.batsman2Name)&&playerReady(v.bowlerName);
+    const played=Boolean(truthy(data?.isSecondInningsStarted)||truthy(v.isSecondInningsStarted)) ||
+      [first,secondTeam].some(team=>Number(team.total)>0||Number(team.wickets)>0||overBalls(team.overs)>0);
+    if(selected||played)window.ccL7ScoreboardActivated=true;
+    const show=!window.ccL7ScoreboardActivated;
     document.body.classList.toggle('layout7-toss-demo',show);
     if(show)update(data);
   };
@@ -5281,5 +5344,185 @@ body.cc-eoo-active #scoreEvent,body.cc-eoo-leaving #scoreEvent,body.cc-eoo-activ
   box-shadow:inset 0 1px 0 rgba(255,230,163,.35),inset 0 -3px 7px rgba(0,0,0,.25)!important;
 }
 </style>
+
+<style id="cc-new-summary-style">
+/* Opt-in only. Existing end-of-over markup and styling are untouched otherwise. */
+#freshEOO.cc-new-summary .fe-card > :not(.cc-new-scorecard){display:none!important}
+#freshEOO .cc-new-scorecard{display:none}
+#freshEOO.cc-new-summary .cc-new-scorecard{display:block;color:#fff;font-family:Arial,sans-serif}
+#freshEOO.cc-new-summary .fe-card{max-height:78vh;overflow:hidden;padding:13px 20px!important}
+.cc-new-scorecard .ns-top{display:flex;align-items:center;justify-content:space-between;gap:18px;padding-bottom:9px;border-bottom:2px solid #f0b84d}
+.cc-new-scorecard .ns-eyebrow{font-size:12px;letter-spacing:2px;color:#ffc966;font-weight:900}
+.cc-new-scorecard .ns-name{font-size:clamp(18px,2.5vw,32px);font-weight:900;margin-top:3px}
+.cc-new-scorecard .ns-total{font-size:clamp(24px,3.5vw,46px);font-weight:900;color:#ffe19b;white-space:nowrap}
+.cc-new-scorecard .ns-total small{display:block;font-size:13px;color:#eee;text-align:right}
+.cc-new-scorecard .ns-grid{display:grid;grid-template-columns:1.4fr 1fr;gap:12px;margin-top:10px}
+.cc-new-scorecard .ns-panel{background:#1a111a;border:1px solid #9b3545;border-radius:9px;padding:9px 12px;min-width:0}
+.cc-new-scorecard .ns-label{color:#ffcc74;font-weight:900;letter-spacing:1px;font-size:13px;margin-bottom:5px}
+.cc-new-scorecard table{width:100%;border-collapse:collapse;font-size:clamp(10px,1.05vw,15px);table-layout:fixed}
+.cc-new-scorecard th{text-align:right;color:#f6b9c0;font-size:11px;border-bottom:1px solid #87404c;padding:4px 3px}
+.cc-new-scorecard td{text-align:right;padding:5px 3px;border-bottom:1px solid #ffffff17;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cc-new-scorecard th:first-child,.cc-new-scorecard td:first-child{text-align:left;width:40%}
+.cc-new-scorecard .ns-dismissal{font-size:10px;color:#bbb;display:block;overflow:hidden;text-overflow:ellipsis}
+.cc-new-scorecard .ns-foot{display:flex;gap:15px;justify-content:space-between;font-size:clamp(11px,1.2vw,15px);margin-top:10px;flex-wrap:wrap}
+.cc-new-scorecard .ns-foot strong{color:#ffd477}
+.cc-new-scorecard .ns-fow{margin-top:9px;font-size:clamp(10px,1vw,13px);color:#ddd}
+.cc-new-scorecard .ns-fow b{color:#ffd477}
+@media(max-width:700px){.cc-new-scorecard .ns-grid{grid-template-columns:1fr}.cc-new-scorecard .ns-grid .ns-panel{max-height:22vh;overflow:hidden}}
+</style>
+<script id="cc-new-summary-logic">
+(function(){
+  'use strict';
+  const params=new URLSearchParams(location.search);
+  const enabled=params.get('overSummary')==='1';
+  const seconds=Number(params.get('summaryTimeout')??5);
+  const timeoutMs=(Number.isFinite(seconds)&&seconds>=1&&seconds<=60?seconds:5)*1000;
+  let snapshot=null;
+  let pending=null;
+  window.ccNewEOOEnabled=()=>enabled;
+  window.ccNewEOOTimeoutMs=()=>timeoutMs;
+  window.ccGetFullScorecardSnapshot=()=>snapshot;
+  const str=x=>String(x??'');
+  const esc=x=>str(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  window.ccNewEOOStatus=function(over,second){
+    if(!enabled||!pending||pending.over!==over||pending.innings!==(second?2:1))return 'none';
+    if(pending.accepted)return 'ready';
+    return Date.now()-pending.started<timeoutMs?'waiting':'expired';
+  };
+  window.ccNewEOORequest=function(live,team,over,second){
+    if(!enabled||!document.body.classList.contains('layout7-active'))return;
+    const q=new URLSearchParams(location.search);
+    const matchId=q.get('matchId'),clubId=q.get('clubId');
+    if(!matchId||!clubId)return;
+    const innings=second?2:1;
+    const eventId=`${clubId}:${matchId}:${innings}:${over}`;
+    pending={eventId,matchId,clubId,innings,over,started:Date.now(),accepted:null};
+    const detail={messageType:'END_OF_OVER',event:'END_OF_OVER',eventId,matchId,clubId,inningsNumber:innings,completedOverNumber:over,completedOver:`${over}.0`,score:{runs:team.total,wickets:team.wickets,overs:team.overs}};
+    // Android may listen to the DOM event or expose the optional JS interface.
+    window.dispatchEvent(new CustomEvent('cricclubs:end-of-over',{detail}));
+    try{if(typeof window.CricClubsAndroid?.onEndOfOver==='function')window.CricClubsAndroid.onEndOfOver(JSON.stringify(detail));}
+    catch(error){console.warn('Android END_OF_OVER bridge failed:',error);}
+  };
+  // Android calls this after extracting the full scorecard in a background WebView.
+  // An eventId (or explicit innings + completed over) is required to accept a pending EOO response.
+  window.ccSetFullScorecardSnapshot=function(payload){
+    try{
+      const obj=typeof payload==='string'?JSON.parse(payload):payload;
+      if(!obj||!Array.isArray(obj.innings)||!obj.matchId||!obj.clubId)return false;
+      const query=new URLSearchParams(location.search);
+      if(query.has('matchId')&&str(obj.matchId)!==query.get('matchId'))return false;
+      if(query.has('clubId')&&str(obj.clubId)!==query.get('clubId'))return false;
+      snapshot=obj; // Keep validated snapshot for separately opted-in innings/match panels.
+      if(enabled&&pending&&str(obj.matchId)===pending.matchId&&str(obj.clubId)===pending.clubId&&Date.now()-pending.started<timeoutMs){
+        const t=obj.trigger||{};
+        const eventMatch=str(t.eventId||'')===pending.eventId ||
+          (str(t.type||t.event)==='END_OF_OVER' && Number(t.inningsNumber??t.innings)===pending.innings && Number(t.completedOverNumber??t.completedOver)===pending.over);
+        const inn=obj.innings.find(i=>Number(i.inningsNumber)===pending.innings);
+        const legal=Number(inn?.legalBalls);
+        if(eventMatch&&inn&&Array.isArray(inn.batting)&&Array.isArray(inn.bowling)&&Number.isFinite(legal)&&legal>=pending.over*6){
+          pending.accepted=obj;
+        }
+      }
+      return true;
+    }catch(_){return false;}
+  };
+  // For integrations using postMessage, accept only explicitly typed scorecard messages.
+  window.addEventListener('message',e=>{
+    const d=e.data;
+    if(d&&typeof d==='object'&&d.messageType==='CRICCLUBS_FULL_SCORECARD')window.ccSetFullScorecardSnapshot(d);
+  });
+  window.ccNewSummaryRender=function(live,team,over,second){
+    const root=document.getElementById('freshEOO');if(!root)return;
+    root.classList.remove('cc-new-summary');
+    if(!enabled||!pending||pending.over!==over||pending.innings!==(second?2:1)||!pending.accepted||!document.body.classList.contains('layout7-active'))return;
+    const currentSnapshot=pending.accepted;
+    const innings=currentSnapshot.innings.find(i=>Number(i.inningsNumber)===(second?2:1));
+    if(!innings||!Array.isArray(innings.batting)||!Array.isArray(innings.bowling))return;
+    const currentMatch=str(new URLSearchParams(location.search).get('matchId')||'');
+    if(currentMatch&&str(currentSnapshot.matchId)!==currentMatch)return;
+    const teams=currentSnapshot.match?.teams||[];
+    const battingIds=new Set(innings.batting.map(b=>str(b.playerId)));
+    const battingTeam=teams.find(t=>(t.playingXI||[]).some(p=>battingIds.has(str(p.playerId))))||{};
+    const rows=(entries,cols)=>entries.map(item=>'<tr>'+cols.map(c=>'<td>'+esc(c(item))+'</td>').join('')+'</tr>').join('');
+    const bat=innings.batting.slice(0,11);
+    const bowl=innings.bowling.slice(0,11);
+    const fow=(innings.fallOfWickets||[]).map(w=>`${esc(w.wicketNumber)}-${esc(w.teamRuns)} (${esc(w.over)})`).join(' · ');
+    const extras=innings.extras||{};
+    const html=`<section class="cc-new-scorecard"><header class="ns-top"><div><div class="ns-eyebrow">END OF OVER ${esc(over)} · SCORECARD</div><div class="ns-name">${esc(battingTeam.name||team.name)}</div></div><div class="ns-total">${esc(team.total)}/${esc(team.wickets)}<small>${esc(team.overs)} overs · RR ${esc(team.rr)}</small></div></header><div class="ns-grid"><div class="ns-panel"><div class="ns-label">BATTING</div><table><thead><tr><th>BATTER</th><th>R</th><th>B</th><th>4s</th><th>6s</th><th>SR</th></tr></thead><tbody>${rows(bat,[x=>x.name,x=>x.runs,x=>x.balls,x=>x.fours,x=>x.sixes,x=>x.strikeRate])}</tbody></table></div><div class="ns-panel"><div class="ns-label">BOWLING</div><table><thead><tr><th>BOWLER</th><th>O</th><th>M</th><th>R</th><th>W</th><th>ECO</th></tr></thead><tbody>${rows(bowl,[x=>x.name,x=>x.overs,x=>x.maidens,x=>x.runsConceded,x=>x.wickets,x=>x.economy])}</tbody></table></div></div><div class="ns-foot"><span><strong>EXTRAS</strong> ${esc(extras.total)} (WD ${esc(extras.wides)} · NB ${esc(extras.noBalls)} · B ${esc(extras.byes)} · LB ${esc(extras.legByes)})</span><span><strong>INNINGS</strong> ${esc(innings.runs)}/${esc(innings.wickets)} (${esc(innings.overs)})</span></div>${fow?`<div class="ns-fow"><b>FALL OF WICKETS</b> ${fow}</div>`:''}</section>`;
+    let panel=root.querySelector('.cc-new-scorecard');
+    if(!panel){panel=document.createElement('div');panel.className='cc-new-scorecard';root.querySelector('.fe-card')?.appendChild(panel);}
+    panel.outerHTML=html;
+    root.classList.add('cc-new-summary');
+    pending=null;
+  };
+})();
+</script>
+
+
+<style id="cc-optional-match-summary-style">
+#ccOptionalMatchSummary{position:fixed;inset:0;z-index:99998;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.72);font-family:Arial,sans-serif;color:white;pointer-events:none}
+#ccOptionalMatchSummary.cc-visible{display:flex}
+#ccOptionalMatchSummary .cms-card{width:min(1120px,94vw);max-height:82vh;overflow:auto;background:linear-gradient(140deg,#1a0910,#410c1b 65%,#210811);border:2px solid #c99441;border-radius:15px;box-shadow:0 14px 50px #000a;padding:20px 24px}
+#ccOptionalMatchSummary .cms-heading{color:#ffce70;letter-spacing:2px;font-weight:900;font-size:17px}
+#ccOptionalMatchSummary .cms-title{font-size:clamp(22px,3vw,38px);font-weight:900;margin:7px 0 12px}
+#ccOptionalMatchSummary .cms-scores{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:13px}
+#ccOptionalMatchSummary .cms-score{background:#ffffff14;border:1px solid #ffffff30;border-radius:9px;padding:10px 16px;font-size:19px;font-weight:800}
+#ccOptionalMatchSummary .cms-grid{display:grid;grid-template-columns:1.35fr 1fr;gap:13px}
+#ccOptionalMatchSummary .cms-panel{min-width:0;background:#0005;border-radius:9px;padding:10px}
+#ccOptionalMatchSummary .cms-label{color:#ffcc74;font-size:13px;letter-spacing:1px;font-weight:900;margin-bottom:7px}
+#ccOptionalMatchSummary table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:clamp(10px,1.05vw,14px)}
+#ccOptionalMatchSummary td,#ccOptionalMatchSummary th{padding:5px 4px;text-align:right;border-bottom:1px solid #ffffff20;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#ccOptionalMatchSummary td:first-child,#ccOptionalMatchSummary th:first-child{text-align:left;width:40%}
+#ccOptionalMatchSummary th{color:#f7b7c5}
+#ccOptionalMatchSummary .cms-footer{margin-top:12px;font-size:13px;color:#eee}
+@media(max-width:650px){#ccOptionalMatchSummary .cms-grid{grid-template-columns:1fr}}
+</style>
+<script id="cc-optional-match-summary-logic">
+(function(){
+  'use strict';
+  const enabled=new URLSearchParams(location.search).get('matchSummary')==='1';
+  let timer=null;
+  const esc=x=>String(x??'—').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const num=x=>Number.isFinite(Number(x))?Number(x):null;
+  function table(items,head,fields){
+    return '<table><thead><tr>'+head.map(h=>'<th>'+esc(h)+'</th>').join('')+'</tr></thead><tbody>'+
+      items.map(item=>'<tr>'+fields.map(f=>'<td>'+esc(item[f])+'</td>').join('')+'</tr>').join('')+'</tbody></table>';
+  }
+  window.ccShowOptionalMatchSummary=function(type,live,inningNumber){
+    if(!enabled||!document.body.classList.contains('layout7-active'))return false;
+    const data=window.ccGetFullScorecardSnapshot?.();
+    const query=new URLSearchParams(location.search);
+    if(!data||String(data.matchId)!==query.get('matchId')||String(data.clubId)!==query.get('clubId'))return false;
+    const innings=Array.isArray(data.innings)?data.innings:[];
+    const selected=innings.find(i=>Number(i.inningsNumber)===Number(inningNumber));
+    if(!selected||!Array.isArray(selected.batting)||!Array.isArray(selected.bowling))return false;
+    const v=live?.values||{};
+    // Avoid presenting a stale WebView snapshot as the final innings total.
+    const liveRuns=type==='INNINGS_END'?num(v.t1Total):num(inningNumber===2?v.t2Total:v.t1Total);
+    if(liveRuns!==null&&num(selected.runs)!==liveRuns)return false;
+    const battingIds=new Set(selected.batting.map(b=>String(b.playerId)));
+    const team=(data.match?.teams||[]).find(t=>(t.playingXI||[]).some(p=>battingIds.has(String(p.playerId))));
+    const name=team?.name||(inningNumber===1?v.t1Name:v.t2Name)||'Innings '+inningNumber;
+    const heading=type==='MATCH_END'?'MATCH SUMMARY':'INNINGS SUMMARY';
+    const result=type==='MATCH_END'?String(data.result?.resultText||live?.result||v.result||'').trim():'';
+    const scores=type==='MATCH_END'?innings.filter(i=>i.inningsType==='REGULAR').map(i=>{
+      const ids=new Set((i.batting||[]).map(b=>String(b.playerId)));
+      const t=(data.match?.teams||[]).find(x=>(x.playingXI||[]).some(p=>ids.has(String(p.playerId))));
+      return `<div class="cms-score">${esc(t?.name||'Innings '+i.inningsNumber)} · ${esc(i.runs)}/${esc(i.wickets)} (${esc(i.overs)})</div>`;
+    }).join(''):`<div class="cms-score">${esc(name)} · ${esc(selected.runs)}/${esc(selected.wickets)} (${esc(selected.overs)})</div>`;
+    const extras=selected.extras||{};
+    const fow=(selected.fallOfWickets||[]).map(w=>`${esc(w.wicketNumber)}-${esc(w.teamRuns)} (${esc(w.over)})`).join(' · ');
+    const html=`<div class="cms-card"><div class="cms-heading">${heading}</div><div class="cms-title">${esc(result||name)}</div><div class="cms-scores">${scores}</div><div class="cms-grid"><div class="cms-panel"><div class="cms-label">BATTING</div>${table(selected.batting,['BATTER','R','B','4s','6s','SR'],['name','runs','balls','fours','sixes','strikeRate'])}</div><div class="cms-panel"><div class="cms-label">BOWLING</div>${table(selected.bowling,['BOWLER','O','M','R','W','ECO'],['name','overs','maidens','runsConceded','wickets','economy'])}</div></div><div class="cms-footer">EXTRAS ${esc(extras.total)} (WD ${esc(extras.wides)} · NB ${esc(extras.noBalls)} · B ${esc(extras.byes)} · LB ${esc(extras.legByes)})${fow?`<div>FALL OF WICKETS · ${fow}</div>`:''}</div></div>`;
+    let panel=document.getElementById('ccOptionalMatchSummary');
+    if(!panel){panel=document.createElement('div');panel.id='ccOptionalMatchSummary';document.body.appendChild(panel);}
+    panel.innerHTML=html;
+    panel.classList.add('cc-visible');
+    clearTimeout(timer);
+    timer=setTimeout(()=>panel.classList.remove('cc-visible'),10000);
+    return true;
+  };
+})();
+</script>
+
 </body>
 </html>
