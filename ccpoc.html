@@ -5346,29 +5346,36 @@ body.cc-eoo-active #scoreEvent,body.cc-eoo-leaving #scoreEvent,body.cc-eoo-activ
 </style>
 
 <style id="cc-new-summary-style">
-/* Opt-in only. Existing end-of-over markup and styling are untouched otherwise. */
-#freshEOO.cc-new-summary .fe-card > :not(.cc-new-scorecard){display:none!important}
+/* CricBay-inspired broadcast scorecard. Strictly opt-in: no impact on legacy summary. */
 #freshEOO .cc-new-scorecard{display:none}
-#freshEOO.cc-new-summary .cc-new-scorecard{display:block;color:#fff;font-family:Arial,sans-serif}
-#freshEOO.cc-new-summary .fe-card{max-height:78vh;overflow:hidden;padding:13px 20px!important}
-.cc-new-scorecard .ns-top{display:flex;align-items:center;justify-content:space-between;gap:18px;padding-bottom:9px;border-bottom:2px solid #f0b84d}
-.cc-new-scorecard .ns-eyebrow{font-size:12px;letter-spacing:2px;color:#ffc966;font-weight:900}
-.cc-new-scorecard .ns-name{font-size:clamp(18px,2.5vw,32px);font-weight:900;margin-top:3px}
-.cc-new-scorecard .ns-total{font-size:clamp(24px,3.5vw,46px);font-weight:900;color:#ffe19b;white-space:nowrap}
-.cc-new-scorecard .ns-total small{display:block;font-size:13px;color:#eee;text-align:right}
-.cc-new-scorecard .ns-grid{display:grid;grid-template-columns:1.4fr 1fr;gap:12px;margin-top:10px}
-.cc-new-scorecard .ns-panel{background:#1a111a;border:1px solid #9b3545;border-radius:9px;padding:9px 12px;min-width:0}
-.cc-new-scorecard .ns-label{color:#ffcc74;font-weight:900;letter-spacing:1px;font-size:13px;margin-bottom:5px}
-.cc-new-scorecard table{width:100%;border-collapse:collapse;font-size:clamp(10px,1.05vw,15px);table-layout:fixed}
-.cc-new-scorecard th{text-align:right;color:#f6b9c0;font-size:11px;border-bottom:1px solid #87404c;padding:4px 3px}
-.cc-new-scorecard td{text-align:right;padding:5px 3px;border-bottom:1px solid #ffffff17;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.cc-new-scorecard th:first-child,.cc-new-scorecard td:first-child{text-align:left;width:40%}
-.cc-new-scorecard .ns-dismissal{font-size:10px;color:#bbb;display:block;overflow:hidden;text-overflow:ellipsis}
-.cc-new-scorecard .ns-foot{display:flex;gap:15px;justify-content:space-between;font-size:clamp(11px,1.2vw,15px);margin-top:10px;flex-wrap:wrap}
-.cc-new-scorecard .ns-foot strong{color:#ffd477}
-.cc-new-scorecard .ns-fow{margin-top:9px;font-size:clamp(10px,1vw,13px);color:#ddd}
-.cc-new-scorecard .ns-fow b{color:#ffd477}
-@media(max-width:700px){.cc-new-scorecard .ns-grid{grid-template-columns:1fr}.cc-new-scorecard .ns-grid .ns-panel{max-height:22vh;overflow:hidden}}
+#freshEOO.cc-new-summary{top:50%;width:min(1350px,94vw);filter:none}
+#freshEOO.cc-new-summary .fe-card{opacity:1!important;background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important;overflow:visible!important;max-height:88vh!important}
+#freshEOO.cc-new-summary .fe-card > :not(.cc-new-scorecard){display:none!important}
+#freshEOO.cc-new-summary .cc-new-scorecard{display:block;color:#f8f9ff;font-family:Arial,sans-serif;--ns-red:#ff304a;--ns-blue:#04baff;font-size:clamp(10px,1.03vw,15px)}
+.cc-new-scorecard .ns-banner{margin:0 auto 13px;width:61%;min-height:52px;display:flex;align-items:center;justify-content:center;text-align:center;transform:skewX(-12deg);background:linear-gradient(180deg,#49040d,#1c0308 70%);border:2px solid var(--ns-red);border-radius:12px;box-shadow:0 0 9px var(--ns-red),inset 0 0 17px #ff304a44,0 7px 15px #000b}
+.cc-new-scorecard .ns-banner span{transform:skewX(12deg);font-size:clamp(20px,2.55vw,36px);font-weight:900;font-style:italic;text-shadow:1px 2px 3px #000;line-height:1.1}
+.cc-new-scorecard .ns-grid{display:grid;grid-template-columns:minmax(0,1.43fr) minmax(0,1fr);gap:12px;align-items:start}
+.cc-new-scorecard .ns-panel{min-width:0;overflow:hidden;background:rgba(5,10,23,.93);border:2px solid var(--ns-red);border-radius:10px;box-shadow:0 0 8px #ff304a88,inset 0 0 16px #ff304a18}
+.cc-new-scorecard .ns-panel.ns-bowling{border-color:var(--ns-blue);box-shadow:0 0 9px #00baff99,inset 0 0 16px #04baff20}
+.cc-new-scorecard .ns-panel-head{background:linear-gradient(90deg,#690717,#33050c);padding:9px 11px;font-size:clamp(13px,1.35vw,19px);font-weight:900;font-style:italic;text-transform:uppercase;border-bottom:1px solid #ff5c70}
+.cc-new-scorecard .ns-bowling .ns-panel-head{background:linear-gradient(90deg,#033d74,#061b3e);border-bottom-color:#3bcaff}
+.cc-new-scorecard .ns-chase{background:#2c131b;color:#ffdb85;display:flex;justify-content:center;gap:15px;padding:6px;font-weight:800;flex-wrap:wrap}
+.cc-new-scorecard table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:clamp(10px,1.02vw,14px)}
+.cc-new-scorecard th{background:#222631;color:#e8e8ee;font-style:italic;font-weight:800;font-size:.9em}
+.cc-new-scorecard td,.cc-new-scorecard th{padding:5px 5px;border-bottom:1px solid #ffffff23;text-align:right;vertical-align:top;white-space:nowrap}
+.cc-new-scorecard td:first-child,.cc-new-scorecard th:first-child{text-align:left;width:46%;white-space:normal}
+.cc-new-scorecard .ns-bowling td:first-child,.cc-new-scorecard .ns-bowling th:first-child{width:45%}
+.cc-new-scorecard .ns-batter-name{font-weight:800;line-height:1.2;overflow-wrap:anywhere}
+.cc-new-scorecard .ns-dismissal{display:block;font-size:.79em;color:#c7cbd6;font-weight:400;line-height:1.18;margin-top:2px;overflow-wrap:anywhere}
+.cc-new-scorecard .ns-section{padding:8px 10px 9px;border-top:1px solid #2b536b}
+.cc-new-scorecard .ns-section-title{color:#ffda83;font-weight:900;font-size:clamp(11px,1.1vw,15px);margin-bottom:5px}
+.cc-new-scorecard .ns-fow-grid{display:grid;grid-template-columns:1fr 1fr;gap:4px 12px;font-size:.88em}
+.cc-new-scorecard .ns-fow-item{overflow-wrap:anywhere;color:#f3f3f7}
+.cc-new-scorecard .ns-footer{display:flex;justify-content:space-between;gap:12px;padding:8px 11px;color:#fff;font-weight:900;background:#150c14;border-top:1px solid #b52d43}
+.cc-new-scorecard .ns-footer strong,.cc-new-scorecard .ns-next strong{color:#ffda83}
+.cc-new-scorecard .ns-next{padding:7px 11px;border-top:1px solid #303847;color:#f0f0f0;font-weight:700;font-size:.88em;overflow-wrap:anywhere}
+.cc-new-scorecard .ns-no-data{padding:12px;color:#cdd3df}
+@media(max-height:650px){#freshEOO.cc-new-summary .cc-new-scorecard{font-size:clamp(9px,.83vw,12px)}.cc-new-scorecard .ns-banner{min-height:37px;margin-bottom:8px}.cc-new-scorecard .ns-banner span{font-size:clamp(17px,2vw,27px)}.cc-new-scorecard td,.cc-new-scorecard th{padding:3px 4px}.cc-new-scorecard .ns-panel-head{padding:6px 9px}.cc-new-scorecard .ns-section{padding:5px 9px}.cc-new-scorecard .ns-footer{padding:5px 9px}}
 </style>
 <script id="cc-new-summary-logic">
 (function(){
@@ -5443,12 +5450,19 @@ body.cc-eoo-active #scoreEvent,body.cc-eoo-leaving #scoreEvent,body.cc-eoo-activ
     const teams=currentSnapshot.match?.teams||[];
     const battingIds=new Set(innings.batting.map(b=>str(b.playerId)));
     const battingTeam=teams.find(t=>(t.playingXI||[]).some(p=>battingIds.has(str(p.playerId))))||{};
-    const rows=(entries,cols)=>entries.map(item=>'<tr>'+cols.map(c=>'<td>'+esc(c(item))+'</td>').join('')+'</tr>').join('');
     const bat=innings.batting.slice(0,11);
     const bowl=innings.bowling.slice(0,11);
-    const fow=(innings.fallOfWickets||[]).map(w=>`${esc(w.wicketNumber)}-${esc(w.teamRuns)} (${esc(w.over)})`).join(' · ');
     const extras=innings.extras||{};
-    const html=`<section class="cc-new-scorecard"><header class="ns-top"><div><div class="ns-eyebrow">END OF OVER ${esc(over)} · SCORECARD</div><div class="ns-name">${esc(battingTeam.name||team.name)}</div></div><div class="ns-total">${esc(team.total)}/${esc(team.wickets)}<small>${esc(team.overs)} overs · RR ${esc(team.rr)}</small></div></header><div class="ns-grid"><div class="ns-panel"><div class="ns-label">BATTING</div><table><thead><tr><th>BATTER</th><th>R</th><th>B</th><th>4s</th><th>6s</th><th>SR</th></tr></thead><tbody>${rows(bat,[x=>x.name,x=>x.runs,x=>x.balls,x=>x.fours,x=>x.sixes,x=>x.strikeRate])}</tbody></table></div><div class="ns-panel"><div class="ns-label">BOWLING</div><table><thead><tr><th>BOWLER</th><th>O</th><th>M</th><th>R</th><th>W</th><th>ECO</th></tr></thead><tbody>${rows(bowl,[x=>x.name,x=>x.overs,x=>x.maidens,x=>x.runsConceded,x=>x.wickets,x=>x.economy])}</tbody></table></div></div><div class="ns-foot"><span><strong>EXTRAS</strong> ${esc(extras.total)} (WD ${esc(extras.wides)} · NB ${esc(extras.noBalls)} · B ${esc(extras.byes)} · LB ${esc(extras.legByes)})</span><span><strong>INNINGS</strong> ${esc(innings.runs)}/${esc(innings.wickets)} (${esc(innings.overs)})</span></div>${fow?`<div class="ns-fow"><b>FALL OF WICKETS</b> ${fow}</div>`:''}</section>`;
+    const battingName=battingTeam.name||team.name||'BATTING TEAM';
+    const bowlingTeam=(teams.find(t=>t!==battingTeam)||{}).name||'OPPOSITION';
+    const fmt=x=>x===null||x===undefined?'—':esc(x);
+    const batRows=bat.map(x=>`<tr><td><span class="ns-batter-name">${esc(x.name)}${x.status==='NOT_OUT'?' *':''}</span><span class="ns-dismissal">${esc(x.dismissal?.text|| (x.status==='NOT_OUT'?'Not out':''))}</span></td><td>${fmt(x.runs)}</td><td>${fmt(x.balls)}</td><td>${fmt(x.fours)}</td><td>${fmt(x.sixes)}</td><td>${fmt(x.strikeRate)}</td></tr>`).join('');
+    const bowlRows=bowl.map(x=>`<tr><td><span class="ns-batter-name">${esc(x.name)}</span></td><td>${fmt(x.overs)}</td><td>${fmt(x.maidens)}</td><td>${fmt(x.runsConceded)}</td><td>${fmt(x.wickets)}</td><td>${fmt(x.economy)}</td></tr>`).join('');
+    const fow=(innings.fallOfWickets||[]).map(w=>`<div class="ns-fow-item">${fmt(w.wicketNumber)}-${fmt(w.teamRuns)} (${esc(w.batterName||'')}, ${fmt(w.over)} ov)</div>`).join('');
+    const didNotBat=(innings.didNotBat||[]).map(x=>typeof x==='string'?(teams.flatMap(t=>t.playingXI||[]).find(p=>str(p.playerId)===x)?.name||x):(x.name||'')).filter(Boolean);
+    const target=Number(live?.values?.t1Total)+1;
+    const chase=second&&Number.isFinite(target)&&target>1?`<div class="ns-chase"><span>TARGET ${fmt(target)}</span><span>NEED ${fmt(Math.max(0,target-Number(team.total)))}</span></div>`:'';
+    const html=`<section class="cc-new-scorecard"><div class="ns-banner"><span>${esc(battingName)} INNINGS</span></div><div class="ns-grid"><div class="ns-panel ns-batting"><div class="ns-panel-head">${esc(battingName)} INNINGS – ${fmt(innings.runs)}/${fmt(innings.wickets)} (${fmt(innings.overs)})</div>${chase}<table><thead><tr><th>BATTER / DISMISSAL</th><th>R</th><th>B</th><th>4</th><th>6</th><th>SR</th></tr></thead><tbody>${batRows}</tbody></table><div class="ns-footer"><span><strong>EXTRAS</strong> ${fmt(extras.total)} <span style="font-weight:400;font-size:.82em">(WD ${fmt(extras.wides)}, NB ${fmt(extras.noBalls)}, B ${fmt(extras.byes)}, LB ${fmt(extras.legByes)})</span></span><span><strong>TOTAL</strong> ${fmt(innings.runs)}/${fmt(innings.wickets)} (${fmt(innings.overs)})</span></div>${didNotBat.length?`<div class="ns-next"><strong>NEXT BATTERS:</strong> ${esc(didNotBat.join(', '))}</div>`:''}</div><div class="ns-panel ns-bowling"><div class="ns-panel-head">${esc(bowlingTeam)} · BOWLING</div><table><thead><tr><th>BOWLER</th><th>O</th><th>M</th><th>R</th><th>W</th><th>ECO</th></tr></thead><tbody>${bowlRows}</tbody></table>${fow?`<div class="ns-section"><div class="ns-section-title">FALL OF WICKETS</div><div class="ns-fow-grid">${fow}</div></div>`:''}</div></div></section>`;
     let panel=root.querySelector('.cc-new-scorecard');
     if(!panel){panel=document.createElement('div');panel.className='cc-new-scorecard';root.querySelector('.fe-card')?.appendChild(panel);}
     panel.outerHTML=html;
