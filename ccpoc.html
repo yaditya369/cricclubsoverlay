@@ -5377,6 +5377,44 @@ body.cc-eoo-active #scoreEvent,body.cc-eoo-leaving #scoreEvent,body.cc-eoo-activ
 .cc-new-scorecard .ns-no-data{padding:12px;color:#cdd3df}
 @media(max-height:650px){#freshEOO.cc-new-summary .cc-new-scorecard{font-size:clamp(9px,.83vw,12px)}.cc-new-scorecard .ns-banner{min-height:37px;margin-bottom:8px}.cc-new-scorecard .ns-banner span{font-size:clamp(17px,2vw,27px)}.cc-new-scorecard td,.cc-new-scorecard th{padding:3px 4px}.cc-new-scorecard .ns-panel-head{padding:6px 9px}.cc-new-scorecard .ns-section{padding:5px 9px}.cc-new-scorecard .ns-footer{padding:5px 9px}}
 </style>
+
+<style id="cc-new-summary-theme-parity-v2">
+/* Scorecard inherits the active CricClubs theme. No blue in default MH/red. */
+#freshEOO.cc-new-summary{width:min(1210px,90vw)!important;top:50%!important}
+#freshEOO.cc-new-summary .cc-new-scorecard{
+ --ns-main:#f52240;--ns-main-dark:#650713;--ns-side:#f08343;--ns-side-dark:#55200f;
+ --ns-panel-bg:rgba(9,8,14,.79);--ns-header-bg:rgba(12,10,17,.87);
+ font-family:Arial,sans-serif;color:#f8f8fa;
+}
+body.theme-red-active #freshEOO.cc-new-summary .cc-new-scorecard{--ns-main:#ec3047;--ns-main-dark:#5b0715;--ns-side:#e78c54;--ns-side-dark:#522113}
+body.theme-graphite-active #freshEOO.cc-new-summary .cc-new-scorecard{--ns-main:#b5bcc8;--ns-main-dark:#343943;--ns-side:#828c9b;--ns-side-dark:#252c36}
+body.theme-blue-active #freshEOO.cc-new-summary .cc-new-scorecard{--ns-main:#20b5fa;--ns-main-dark:#073e69;--ns-side:#e44757;--ns-side-dark:#621321}
+#freshEOO.cc-new-summary .ns-banner{
+ width:60%;min-height:46px;margin:0 auto 10px;transform:none;
+ border:2px solid var(--ns-main);border-radius:13px;
+ background:linear-gradient(180deg,var(--ns-main-dark),rgba(10,7,12,.91));
+ box-shadow:0 0 10px var(--ns-main),inset 0 0 16px color-mix(in srgb,var(--ns-main) 23%,transparent);
+}
+#freshEOO.cc-new-summary .ns-banner span{transform:none;font-size:clamp(19px,2.25vw,32px)}
+#freshEOO.cc-new-summary .ns-grid{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:12px;align-items:stretch}
+#freshEOO.cc-new-summary .ns-panel{height:100%;box-sizing:border-box;background:var(--ns-panel-bg);border:2px solid var(--ns-main);border-radius:10px;box-shadow:0 0 9px color-mix(in srgb,var(--ns-main) 66%,transparent),inset 0 0 12px color-mix(in srgb,var(--ns-main) 9%,transparent)}
+#freshEOO.cc-new-summary .ns-bowling{border-color:var(--ns-side);box-shadow:0 0 9px color-mix(in srgb,var(--ns-side) 65%,transparent),inset 0 0 12px color-mix(in srgb,var(--ns-side) 9%,transparent)}
+#freshEOO.cc-new-summary .ns-panel-head{background:linear-gradient(90deg,var(--ns-main-dark),var(--ns-header-bg));border-bottom:1px solid var(--ns-main);padding:8px 10px}
+#freshEOO.cc-new-summary .ns-bowling .ns-panel-head{background:linear-gradient(90deg,var(--ns-side-dark),var(--ns-header-bg));border-bottom-color:var(--ns-side)}
+#freshEOO.cc-new-summary .ns-chase{background:rgba(34,16,18,.83);color:#ffe0a2;display:flex;justify-content:center;align-items:center;gap:clamp(12px,2vw,30px);font-size:1.04em;padding:7px 8px;border-bottom:1px solid #ffffff35}
+#freshEOO.cc-new-summary th{background:rgba(34,37,46,.89)}
+#freshEOO.cc-new-summary td,#freshEOO.cc-new-summary th{padding:5px 6px}
+#freshEOO.cc-new-summary .ns-section{border-top:1px solid color-mix(in srgb,var(--ns-side) 35%,transparent)}
+#freshEOO.cc-new-summary .ns-footer{background:rgba(23,11,15,.76);border-top:1px solid color-mix(in srgb,var(--ns-main) 55%,transparent)}
+#freshEOO.cc-new-summary .ns-next{background:rgba(9,8,14,.38)}
+@media(max-height:650px){
+ #freshEOO.cc-new-summary{width:min(1160px,86vw)!important}
+ #freshEOO.cc-new-summary .ns-banner{min-height:40px;margin-bottom:8px}
+ #freshEOO.cc-new-summary td,#freshEOO.cc-new-summary th{padding:3px 5px}
+ #freshEOO.cc-new-summary .ns-chase{padding:5px 7px}
+}
+</style>
+
 <script id="cc-new-summary-logic">
 (function(){
   'use strict';
@@ -5456,7 +5494,7 @@ body.cc-eoo-active #scoreEvent,body.cc-eoo-leaving #scoreEvent,body.cc-eoo-activ
     const battingName=battingTeam.name||team.name||'BATTING TEAM';
     const bowlingTeam=(teams.find(t=>t!==battingTeam)||{}).name||'OPPOSITION';
     const fmt=x=>x===null||x===undefined?'—':esc(x);
-    const batRows=bat.map(x=>`<tr><td><span class="ns-batter-name">${esc(x.name)}${x.status==='NOT_OUT'?' *':''}</span><span class="ns-dismissal">${esc(x.dismissal?.text|| (x.status==='NOT_OUT'?'Not out':''))}</span></td><td>${fmt(x.runs)}</td><td>${fmt(x.balls)}</td><td>${fmt(x.fours)}</td><td>${fmt(x.sixes)}</td><td>${fmt(x.strikeRate)}</td></tr>`).join('');
+    const batRows=bat.map(x=>`<tr><td><span class="ns-batter-name">${esc(x.name)}${x.status==='NOT_OUT'&&!/[\*]\s*$/.test(str(x.name))?' *':''}</span><span class="ns-dismissal">${esc(x.dismissal?.text|| (x.status==='NOT_OUT'?'Not out':''))}</span></td><td>${fmt(x.runs)}</td><td>${fmt(x.balls)}</td><td>${fmt(x.fours)}</td><td>${fmt(x.sixes)}</td><td>${fmt(x.strikeRate)}</td></tr>`).join('');
     const bowlRows=bowl.map(x=>`<tr><td><span class="ns-batter-name">${esc(x.name)}</span></td><td>${fmt(x.overs)}</td><td>${fmt(x.maidens)}</td><td>${fmt(x.runsConceded)}</td><td>${fmt(x.wickets)}</td><td>${fmt(x.economy)}</td></tr>`).join('');
     const fow=(innings.fallOfWickets||[]).map(w=>`<div class="ns-fow-item">${fmt(w.wicketNumber)}-${fmt(w.teamRuns)} (${esc(w.batterName||'')}, ${fmt(w.over)} ov)</div>`).join('');
     const didNotBat=(innings.didNotBat||[]).map(x=>typeof x==='string'?(teams.flatMap(t=>t.playingXI||[]).find(p=>str(p.playerId)===x)?.name||x):(x.name||'')).filter(Boolean);
