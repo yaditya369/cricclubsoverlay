@@ -5415,6 +5415,26 @@ body.theme-blue-active #freshEOO.cc-new-summary .cc-new-scorecard{--ns-main:#20b
 }
 </style>
 
+
+<style id="cc-new-summary-team-color-parity-v3">
+/* Team identity drives colors: MH always red; otherwise innings-one team red.
+   Graphite replaces the unwanted orange/blue. Colors swap panels at innings change. */
+#freshEOO.cc-new-summary .cc-new-scorecard{
+ --ns-red-team:#f52240;--ns-red-team-dark:#650713;
+ --ns-neutral-team:#aeb6c3;--ns-neutral-team-dark:#303641;
+ --ns-main:var(--ns-red-team);--ns-main-dark:var(--ns-red-team-dark);
+ --ns-side:var(--ns-neutral-team);--ns-side-dark:var(--ns-neutral-team-dark);
+}
+#freshEOO.cc-new-summary .cc-new-scorecard.ns-red-bowling{
+ --ns-main:var(--ns-neutral-team);--ns-main-dark:var(--ns-neutral-team-dark);
+ --ns-side:var(--ns-red-team);--ns-side-dark:var(--ns-red-team-dark);
+}
+#freshEOO.cc-new-summary .ns-panel.ns-bowling{
+ border-color:var(--ns-side);box-shadow:0 0 9px color-mix(in srgb,var(--ns-side) 65%,transparent),inset 0 0 12px color-mix(in srgb,var(--ns-side) 9%,transparent);
+}
+#freshEOO.cc-new-summary .ns-banner{border-color:var(--ns-main);box-shadow:0 0 10px var(--ns-main),inset 0 0 16px color-mix(in srgb,var(--ns-main) 23%,transparent)}
+</style>
+
 <script id="cc-new-summary-logic">
 (function(){
   'use strict';
@@ -5493,6 +5513,16 @@ body.theme-blue-active #freshEOO.cc-new-summary .cc-new-scorecard{--ns-main:#20b
     const extras=innings.extras||{};
     const battingName=battingTeam.name||team.name||'BATTING TEAM';
     const bowlingTeam=(teams.find(t=>t!==battingTeam)||{}).name||'OPPOSITION';
+    // Assign colors to teams, never to batting/bowling panel positions.
+    // Money Heist keeps red in either innings; otherwise innings-one batting team gets red.
+    const isMH=name=>/\bmoney[\s_-]*heist\b|\bMH\b/i.test(str(name));
+    const first=currentSnapshot.innings.find(i=>Number(i.inningsNumber)===1);
+    const firstBatIds=new Set((first?.batting||[]).map(b=>str(b.playerId)));
+    const firstBatTeam=teams.find(t=>(t.playingXI||[]).some(p=>firstBatIds.has(str(p.playerId))));
+    const mhTeam=teams.find(t=>isMH(t.name));
+    const redTeam=mhTeam||firstBatTeam||battingTeam;
+    const battingIsRed=redTeam===battingTeam || (redTeam.name&&str(redTeam.name)===str(battingName));
+    const scorecardColors=battingIsRed?'ns-red-batting':'ns-red-bowling';
     const fmt=x=>x===null||x===undefined?'—':esc(x);
     const batRows=bat.map(x=>`<tr><td><span class="ns-batter-name">${esc(x.name)}${x.status==='NOT_OUT'&&!/[\*]\s*$/.test(str(x.name))?' *':''}</span><span class="ns-dismissal">${esc(x.dismissal?.text|| (x.status==='NOT_OUT'?'Not out':''))}</span></td><td>${fmt(x.runs)}</td><td>${fmt(x.balls)}</td><td>${fmt(x.fours)}</td><td>${fmt(x.sixes)}</td><td>${fmt(x.strikeRate)}</td></tr>`).join('');
     const bowlRows=bowl.map(x=>`<tr><td><span class="ns-batter-name">${esc(x.name)}</span></td><td>${fmt(x.overs)}</td><td>${fmt(x.maidens)}</td><td>${fmt(x.runsConceded)}</td><td>${fmt(x.wickets)}</td><td>${fmt(x.economy)}</td></tr>`).join('');
@@ -5513,7 +5543,7 @@ body.theme-blue-active #freshEOO.cc-new-summary .cc-new-scorecard{--ns-main:#20b
     const need=target!==null&&runs!==null?Math.max(0,target-runs):null;
     const rrr=need!==null&&ballsRemaining!==null?(ballsRemaining>0?(need*6/ballsRemaining).toFixed(2):(need===0?'0.00':'—')):null;
     const chase=second?`<div class="ns-chase"><span>TARGET ${fmt(target)}</span><span>NEED ${fmt(need)}</span><span>BALLS ${fmt(ballsRemaining)}</span><span>RRR ${fmt(rrr)}</span></div>`:'';
-    const html=`<section class="cc-new-scorecard"><div class="ns-banner"><span>${esc(battingName)} INNINGS</span></div><div class="ns-grid"><div class="ns-panel ns-batting"><div class="ns-panel-head">${esc(battingName)} INNINGS – ${fmt(innings.runs)}/${fmt(innings.wickets)} (${fmt(innings.overs)})</div>${chase}<table><thead><tr><th>BATTER / DISMISSAL</th><th>R</th><th>B</th><th>4</th><th>6</th><th>SR</th></tr></thead><tbody>${batRows}</tbody></table><div class="ns-footer"><span><strong>EXTRAS</strong> ${fmt(extras.total)} <span style="font-weight:400;font-size:.82em">(WD ${fmt(extras.wides)}, NB ${fmt(extras.noBalls)}, B ${fmt(extras.byes)}, LB ${fmt(extras.legByes)})</span></span><span><strong>TOTAL</strong> ${fmt(innings.runs)}/${fmt(innings.wickets)} (${fmt(innings.overs)})</span></div>${didNotBat.length?`<div class="ns-next"><strong>NEXT BATTERS:</strong> ${esc(didNotBat.join(', '))}</div>`:''}</div><div class="ns-panel ns-bowling"><div class="ns-panel-head">${esc(bowlingTeam)} · BOWLING</div><table><thead><tr><th>BOWLER</th><th>O</th><th>M</th><th>R</th><th>W</th><th>ECO</th></tr></thead><tbody>${bowlRows}</tbody></table>${fow?`<div class="ns-section"><div class="ns-section-title">FALL OF WICKETS</div><div class="ns-fow-grid">${fow}</div></div>`:''}</div></div></section>`;
+    const html=`<section class="cc-new-scorecard ${scorecardColors}"><div class="ns-banner"><span>${esc(battingName)} INNINGS</span></div><div class="ns-grid"><div class="ns-panel ns-batting"><div class="ns-panel-head">${esc(battingName)} INNINGS – ${fmt(innings.runs)}/${fmt(innings.wickets)} (${fmt(innings.overs)})</div>${chase}<table><thead><tr><th>BATTER / DISMISSAL</th><th>R</th><th>B</th><th>4</th><th>6</th><th>SR</th></tr></thead><tbody>${batRows}</tbody></table><div class="ns-footer"><span><strong>EXTRAS</strong> ${fmt(extras.total)} <span style="font-weight:400;font-size:.82em">(WD ${fmt(extras.wides)}, NB ${fmt(extras.noBalls)}, B ${fmt(extras.byes)}, LB ${fmt(extras.legByes)})</span></span><span><strong>TOTAL</strong> ${fmt(innings.runs)}/${fmt(innings.wickets)} (${fmt(innings.overs)})</span></div>${didNotBat.length?`<div class="ns-next"><strong>NEXT BATTERS:</strong> ${esc(didNotBat.join(', '))}</div>`:''}</div><div class="ns-panel ns-bowling"><div class="ns-panel-head">${esc(bowlingTeam)} · BOWLING</div><table><thead><tr><th>BOWLER</th><th>O</th><th>M</th><th>R</th><th>W</th><th>ECO</th></tr></thead><tbody>${bowlRows}</tbody></table>${fow?`<div class="ns-section"><div class="ns-section-title">FALL OF WICKETS</div><div class="ns-fow-grid">${fow}</div></div>`:''}</div></div></section>`;
     let panel=root.querySelector('.cc-new-scorecard');
     if(!panel){panel=document.createElement('div');panel.className='cc-new-scorecard';root.querySelector('.fe-card')?.appendChild(panel);}
     panel.outerHTML=html;
