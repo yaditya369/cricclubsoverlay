@@ -5460,8 +5460,21 @@ body.cc-eoo-active #scoreEvent,body.cc-eoo-leaving #scoreEvent,body.cc-eoo-activ
     const bowlRows=bowl.map(x=>`<tr><td><span class="ns-batter-name">${esc(x.name)}</span></td><td>${fmt(x.overs)}</td><td>${fmt(x.maidens)}</td><td>${fmt(x.runsConceded)}</td><td>${fmt(x.wickets)}</td><td>${fmt(x.economy)}</td></tr>`).join('');
     const fow=(innings.fallOfWickets||[]).map(w=>`<div class="ns-fow-item">${fmt(w.wicketNumber)}-${fmt(w.teamRuns)} (${esc(w.batterName||'')}, ${fmt(w.over)} ov)</div>`).join('');
     const didNotBat=(innings.didNotBat||[]).map(x=>typeof x==='string'?(teams.flatMap(t=>t.playingXI||[]).find(p=>str(p.playerId)===x)?.name||x):(x.name||'')).filter(Boolean);
-    const target=Number(live?.values?.t1Total)+1;
-    const chase=second&&Number.isFinite(target)&&target>1?`<div class="ns-chase"><span>TARGET ${fmt(target)}</span><span>NEED ${fmt(Math.max(0,target-Number(team.total)))}</span></div>`:'';
+    // Chase data comes from the event-correlated scorecard snapshot; never assume 15/20 overs.
+    const finiteNonnegative=value=>value!==null&&value!==undefined&&value!==''&&Number.isFinite(Number(value))&&Number(value)>=0?Number(value):null;
+    const snapshotTarget=finiteNonnegative(innings.revisedTarget)??finiteNonnegative(innings.target);
+    const firstInnings=currentSnapshot.innings.find(i=>Number(i.inningsNumber)===1);
+    const firstRuns=finiteNonnegative(firstInnings?.runs);
+    const liveFirstRuns=finiteNonnegative(live?.values?.t1Total);
+    const target=snapshotTarget??(firstRuns!==null?firstRuns+1:(liveFirstRuns!==null?liveFirstRuns+1:null));
+    const inningsRuns=finiteNonnegative(innings.runs);
+    const runs=inningsRuns??finiteNonnegative(team?.total);
+    const oversLimit=finiteNonnegative(innings.revisedOvers)??finiteNonnegative(innings.scheduledOvers)??finiteNonnegative(currentSnapshot.match?.scheduledOversPerInnings);
+    const legalBalls=finiteNonnegative(innings.legalBalls);
+    const ballsRemaining=oversLimit!==null&&legalBalls!==null?Math.max(0,Math.round(oversLimit*6)-legalBalls):null;
+    const need=target!==null&&runs!==null?Math.max(0,target-runs):null;
+    const rrr=need!==null&&ballsRemaining!==null?(ballsRemaining>0?(need*6/ballsRemaining).toFixed(2):(need===0?'0.00':'—')):null;
+    const chase=second?`<div class="ns-chase"><span>TARGET ${fmt(target)}</span><span>NEED ${fmt(need)}</span><span>BALLS ${fmt(ballsRemaining)}</span><span>RRR ${fmt(rrr)}</span></div>`:'';
     const html=`<section class="cc-new-scorecard"><div class="ns-banner"><span>${esc(battingName)} INNINGS</span></div><div class="ns-grid"><div class="ns-panel ns-batting"><div class="ns-panel-head">${esc(battingName)} INNINGS – ${fmt(innings.runs)}/${fmt(innings.wickets)} (${fmt(innings.overs)})</div>${chase}<table><thead><tr><th>BATTER / DISMISSAL</th><th>R</th><th>B</th><th>4</th><th>6</th><th>SR</th></tr></thead><tbody>${batRows}</tbody></table><div class="ns-footer"><span><strong>EXTRAS</strong> ${fmt(extras.total)} <span style="font-weight:400;font-size:.82em">(WD ${fmt(extras.wides)}, NB ${fmt(extras.noBalls)}, B ${fmt(extras.byes)}, LB ${fmt(extras.legByes)})</span></span><span><strong>TOTAL</strong> ${fmt(innings.runs)}/${fmt(innings.wickets)} (${fmt(innings.overs)})</span></div>${didNotBat.length?`<div class="ns-next"><strong>NEXT BATTERS:</strong> ${esc(didNotBat.join(', '))}</div>`:''}</div><div class="ns-panel ns-bowling"><div class="ns-panel-head">${esc(bowlingTeam)} · BOWLING</div><table><thead><tr><th>BOWLER</th><th>O</th><th>M</th><th>R</th><th>W</th><th>ECO</th></tr></thead><tbody>${bowlRows}</tbody></table>${fow?`<div class="ns-section"><div class="ns-section-title">FALL OF WICKETS</div><div class="ns-fow-grid">${fow}</div></div>`:''}</div></div></section>`;
     let panel=root.querySelector('.cc-new-scorecard');
     if(!panel){panel=document.createElement('div');panel.className='cc-new-scorecard';root.querySelector('.fe-card')?.appendChild(panel);}
