@@ -5689,5 +5689,42 @@ body.layout7-active #ccL7 .board > .scorebox > .meta > .overs {
 }
 </style>
 
+<!-- Layout 7 v2: equalized columns and consistent gutters, CSS-only. -->
+<style id="cc-l7-even-spacing-v2">
+/* Reserve 8% for each team badge, then three non-overlapping content columns.
+   A 1% gutter separates the batters/score and score/bowling sections. */
+body.layout7-active #ccL7 .board > .batters {
+ left:8.5%!important;width:27%!important;top:5px!important;height:50px!important;
+ padding:0 8px!important;box-sizing:border-box!important;
+}
+body.layout7-active #ccL7 .board > .scorebox {
+ left:36.5%!important;width:27%!important;top:5px!important;height:50px!important;
+ padding:2px 9px!important;gap:6px!important;box-sizing:border-box!important;
+}
+body.layout7-active #ccL7 .board > .bowling {
+ left:64.5%!important;width:27%!important;top:0!important;height:60px!important;
+ padding:2px 9px!important;box-sizing:border-box!important;
+}
+body.layout7-active #ccL7 .board > .batters .batter {padding-left:8px!important;padding-right:8px!important;}
+body.layout7-active #ccL7 .board > .scorebox > .score {font-size:clamp(20px,2.45vw,34px)!important;}
+/* Let long text shrink within its allocated section rather than cross a divider. */
+body.layout7-active #ccL7 .board > .batters,
+body.layout7-active #ccL7 .board > .scorebox,
+body.layout7-active #ccL7 .board > .bowling {min-width:0!important;}
+@media(max-width:800px){
+ body.layout7-active #ccL7 .board > .batters {left:8%!important;width:27.5%!important;padding:0 4px!important;}
+ body.layout7-active #ccL7 .board > .scorebox {left:36%!important;width:28%!important;padding:2px 5px!important;gap:3px!important;}
+ body.layout7-active #ccL7 .board > .bowling {left:64.5%!important;width:27.5%!important;padding:2px 5px!important;}
+}
+</style>
+
+<!-- Layout 7: champagne-gold outline on centered score capsule only. -->
+<style id="cc-l7-center-gold-outline">
+body.layout7-active #ccL7 .board > .scorebox {
+  border: 2px solid #D9AD57 !important;
+  border-radius: 22px !important;
+  box-shadow: 0 0 0 1px rgba(89,48,13,.24), inset 0 0 8px rgba(217,173,87,.09) !important;
+}
+</style>
 </body>
 </html>
