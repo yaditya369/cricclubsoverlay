@@ -4560,6 +4560,7 @@ function freshEOORender(data,team,over,second,balls){
     text('feSituation',projection===null?'FIRST INNINGS':`PROJECTED SCORE ${projection}`);
   }
   ccNewSummaryRender(data,team,over,second);
+  window.ccChartsReset?.();
   if(freshEOOState.timer)clearTimeout(freshEOOState.timer);
   if(freshEOOState.exitTimer)clearTimeout(freshEOOState.exitTimer);
   // Directly controlled transitions; no observer and no extra fetch.
@@ -4574,6 +4575,7 @@ function freshEOORender(data,team,over,second,balls){
   el.classList.add('visible');
   freshEOOState.timer=setTimeout(()=>{
     freshEOOState.timer=null;
+    const finish=()=>{
     body.classList.remove('cc-eoo-active');
     body.classList.add('cc-eoo-leaving');
     freshEOOState.exitTimer=setTimeout(()=>{
@@ -4581,6 +4583,10 @@ function freshEOORender(data,team,over,second,balls){
       el.classList.remove('visible');
       freshEOOState.exitTimer=null;
     },freshEOOMotionMs+80);
+    };
+    if(overlayLayout==='7' && window.ccChartsShow?.(over,second)){
+      freshEOOState.timer=setTimeout(()=>{freshEOOState.timer=null;finish();},window.ccChartsDuration());
+    }else finish();
   },Math.round(freshEOODurationSeconds*1000+freshEOOMotionMs));
 }
 // Layout 7 presentation-only sequencing. Never awaited by refresh() or scoring.
@@ -4616,6 +4622,7 @@ function ccL7SequenceTick(){
   catch(error){console.warn('Layout 7 end-of-over presentation skipped:',error);}
 }
 function freshEOOObserve(data){
+  try{window.ccChartsObserve?.(data);}catch(e){console.warn("Chart capture skipped",e);}
   const v=data?.values||{},second=truthy(data.isSecondInningsStarted)||truthy(v.isSecondInningsStarted);
   const team=teamScore(v,second?'t2':'t1');const inning=second?2:1;
   const identity=String(second?v.t2Name:v.t1Name||'').trim()||`innings-${inning}`;
@@ -5726,5 +5733,71 @@ body.layout7-active #ccL7 .board > .scorebox {
   box-shadow: 0 0 0 1px rgba(89,48,13,.24), inset 0 0 8px rgba(217,173,87,.09) !important;
 }
 </style>
+
+<style id="cc-match-charts-style">
+#ccMatchCharts{display:none;color:#fff;font-family:Arial,sans-serif;background:linear-gradient(125deg,#090b11,#260b14 65%,#090b11);border:2px solid #d9ad57;border-radius:14px;padding:12px 16px;box-sizing:border-box;box-shadow:0 12px 32px #0009}
+#freshEOO.cc-chart-page>.fe-card{display:none!important}#freshEOO.cc-chart-page>#ccMatchCharts{display:block!important}
+#ccMatchCharts h2{font-size:clamp(16px,2.4vw,30px);margin:0 0 6px;text-align:center;color:#f5d58d;letter-spacing:1px}#ccMatchCharts .chart-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}#ccMatchCharts .chart-tile{min-width:0;border:1px solid #8c673c;border-radius:8px;background:#10121a;padding:6px}#ccMatchCharts h3{font-size:clamp(11px,1.6vw,19px);margin:3px 0;text-align:center}#ccMatchCharts svg{display:block;width:100%;height:auto;max-height:48vh}#ccMatchCharts .chart-legend{display:flex;justify-content:center;gap:20px;font-size:clamp(10px,1.4vw,16px);font-weight:bold;flex-wrap:wrap}#ccMatchCharts .chart-note{text-align:center;color:#d8c6ae;font-size:clamp(10px,1.2vw,14px);margin:5px 0 0}#ccMatchCharts.chart-demo{display:block;position:fixed;z-index:20000;left:50%;top:50%;transform:translate(-50%,-50%);width:min(1190px,94vw)}
+</style>
+<script id="cc-match-charts-logic">
+(function(){
+ const q=new URLSearchParams(location.search), enabled=q.get('charts')!=='0';
+ const every=Math.max(1,Math.min(50,parseInt(q.get('chartEvery')||'5',10)||5));
+ const duration=Math.max(2,Math.min(30,Number(q.get('chartDuration'))||6))*1000;
+ const history=[new Map([[0,0]]),new Map([[0,0]])], names=['First innings','Second innings'], colors=['#ff5265','#f5cc72'];
+ const esc=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ let latest=null, shown=null;
+ window.ccChartsDuration=()=>duration;
+ window.ccChartsReset=()=>{document.getElementById('freshEOO')?.classList.remove('cc-chart-page');shown=null;};
+ window.ccChartsObserve=data=>{
+  if(!enabled||overlayLayout!=='7')return;
+  const v=data.values||{}, second=truthy(data.isSecondInningsStarted)||truthy(v.isSecondInningsStarted);
+  for(let i=0;i<(second?2:1);i++){
+   const prefix='t'+(i+1), raw=String(v[prefix+'Overs']??''), total=v[prefix+'Total'];
+   if(v[prefix+'Name'])names[i]=v[prefix+'Name'];
+   if(!/^\d+(?:\.[0-5])?$/.test(raw)||total==null||total===''||!/^\d+$/.test(String(total)))continue;
+   const n=Number(raw), runs=Number(total), map=history[i];
+   for(const k of map.keys())if(k>Math.floor(n))map.delete(k);
+   if(Number.isInteger(n)&&n>0)map.set(n,runs);
+   // Remove inconsistent earlier observations after scoring corrections.
+   for(const [k,r] of map)if(k>0&&k<=n&&r>runs)map.delete(k);
+   if(i===(second?1:0))latest={i,n,runs};
+  }
+  if(shown&&latest&&(latest.i!==shown.i||latest.n!==shown.n||latest.runs!==shown.runs)){
+   window.ccChartsReset();
+   // End the chart page rather than reveal an obsolete summary.
+   clearTimeout(freshEOOState.timer);freshEOOState.timer=null;
+   document.body.classList.remove('cc-eoo-active','cc-eoo-leaving');document.getElementById('freshEOO')?.classList.remove('visible');
+  }
+ };
+ function graphic(bar,limit){
+  const W=500,H=250,L=45,R=12,T=12,B=34, pw=W-L-R,ph=H-T-B;
+  const series=history.map(m=>Array.from(m).filter(([k])=>k<=limit).sort((a,b)=>a[0]-b[0]));
+  const values=series.map((s,i)=>bar?s.filter(([k,r])=>k>0&&history[i].has(k-1)&&r>=history[i].get(k-1)).map(([k,r])=>[k,r-history[i].get(k-1)]):s);
+  const max=Math.max(1,...values.flat().map(p=>p[1])), step=Math.max(1,Math.ceil(max/4)), ymax=step*4;
+  const x=k=>L+pw*k/limit,y=r=>T+ph*(1-r/ymax);let out='';
+  for(let j=0;j<=4;j++){const r=j*step;out+=`<path d="M${L} ${y(r)}H${W-R}" stroke="#ffffff24"/><text x="${L-7}" y="${y(r)+4}" text-anchor="end">${r}</text>`;}
+  const stride=Math.max(1,Math.ceil(limit/10));for(let k=0;k<=limit;k++)if(k%stride===0||k===limit)out+=`<text x="${x(k)}" y="${H-15}" text-anchor="middle">${k}</text>`;
+  values.forEach((s,i)=>{if(!s.some(([k])=>k>0))return;const c=colors[i];if(bar){const w=pw/limit*.32;for(const [k,r] of s){const bx=x(k-.5)+(i?1:-w-1);out+=`<rect x="${bx}" y="${y(r)}" width="${w}" height="${Math.max(1,ph*r/ymax)}" fill="${c}"/>`;}}else{let prev=null;for(const [k,r] of s){if(prev&&k===prev[0]+1&&r>=prev[1])out+=`<path d="M${x(prev[0])} ${y(prev[1])}L${x(k)} ${y(r)}" stroke="${c}" stroke-width="3" fill="none"/>`;out+=`<circle cx="${x(k)}" cy="${y(r)}" r="3.5" fill="${c}"/>`;prev=[k,r];}}});
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${bar?'Runs per over':'Cumulative runs'}" font-size="12" fill="#ddd">${out}<text x="${W/2}" y="${H-1}" text-anchor="middle">OVERS</text></svg>`;
+ }
+ function draw(panel,demo=false){const limit=Math.max(1,...history.flatMap(m=>Array.from(m.keys())));panel.innerHTML=`<h2>${demo?'DEMO · ':''}MATCH PROGRESSION</h2><div class="chart-legend">${names.map((n,i)=>history[i].size>1?`<span style="color:${colors[i]}">● ${esc(n)}</span>`:'').join('')}</div><div class="chart-grid"><div class="chart-tile"><h3>WORM · CUMULATIVE RUNS</h3>${graphic(false,limit)}</div><div class="chart-tile"><h3>RUNS PER OVER</h3>${graphic(true,limit)}</div></div><p class="chart-note">${demo?'Illustrative data only':'Completed overs observed live · missing overs are left blank'}</p>`;}
+ window.ccChartsShow=(over,second)=>{
+  if(!enabled||over%every!==0||!latest||latest.i!==(second?1:0)||latest.n!==over||!history.some(m=>m.size>1))return false;
+  const root=document.getElementById('freshEOO');if(!root)return false;
+  let panel=document.getElementById('ccMatchCharts');if(!panel){panel=document.createElement('section');panel.id='ccMatchCharts';root.appendChild(panel);}
+  draw(panel);shown={...latest};root.classList.add('cc-chart-page');return true;
+ };
+ if(q.get('chartDemo')==='1'){
+  // Demo uses isolated data; restore live maps immediately after drawing.
+  const saved=history.map(m=>new Map(m)), oldNames=names.slice();
+  [[7,12,22,28,40,48,61,69,80,94],[4,15,21,35,39,51,65,78,87,98]].forEach((a,i)=>a.forEach((r,k)=>history[i].set(k+1,r)));
+  names[0]='TEAM A';names[1]='TEAM B';const panel=document.createElement('section');panel.id='ccMatchCharts';panel.className='chart-demo';document.body.appendChild(panel);draw(panel,true);
+  history.forEach((m,i)=>{m.clear();saved[i].forEach((v,k)=>m.set(k,v));names[i]=oldNames[i];});
+  window.ccChartsShow=()=>false;
+ }
+})();
+</script>
+
 </body>
 </html>
