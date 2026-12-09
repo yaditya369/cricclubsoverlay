@@ -5776,18 +5776,25 @@ body.layout7-active #ccL7 .board > .scorebox {
   }
  };
  function graphic(bar,limit){
-  const W=500,H=250,L=45,R=12,T=12,B=34, pw=W-L-R,ph=H-T-B;
+  const W=1000,H=Math.max(180,Math.min(520,1000*innerHeight*.52/(innerWidth*.90))),L=48,R=35,T=22,B=42,pw=W-L-R,ph=H-T-B;
   const series=history.map(m=>Array.from(m).filter(([k])=>k<=limit).sort((a,b)=>a[0]-b[0]));
   const values=series.map((s,i)=>bar?s.filter(([k,r])=>k>0&&history[i].has(k-1)&&r>=history[i].get(k-1)).map(([k,r])=>[k,r-history[i].get(k-1)]):s);
-  const max=Math.max(1,...values.flat().map(p=>p[1]))*1.12, step=Math.max(1,Math.ceil(max/4)), ymax=step*4;
-  const x=k=>L+pw*k/limit,y=r=>T+ph*(1-r/ymax);let out='';
-  for(let j=0;j<=4;j++){const r=j*step;out+=`<path d="M${L} ${y(r)}H${W-R}" stroke="#ffffff24"/><text x="${L-7}" y="${y(r)+4}" text-anchor="end">${r}</text>`;}
-  const stride=Math.max(1,Math.ceil(limit/10));for(let k=bar?1:0;k<=limit;k++)if(k%stride===0||k===limit||k===1)out+=`<text x="${x(bar?k-.5:k)}" y="${H-15}" text-anchor="middle">${k}</text>`;
-  values.forEach((s,i)=>{if(!s.some(([k])=>k>0))return;const c=colors[i];const wk=k=>wickets[i].has(k)&&wickets[i].has(k-1)?Math.max(0,wickets[i].get(k)-wickets[i].get(k-1)):0;if(bar){const w=pw/limit*.32;for(const [k,r] of s){const bx=x(k-.5)+(i?1:-w-1);out+=`<rect class="chart-bar" style="--delay:${(k-1)*Math.min(70,900/limit)}ms" x="${bx}" y="${y(r)}" width="${w}" height="${Math.max(1,ph*r/ymax)}" fill="url(#ccMetal${i})"/><text x="${bx+w/2}" y="${y(r)-4}" text-anchor="middle" font-size="10" fill="white">${r}</text>${Array.from({length:wk(k)},(_,j)=>`<circle cx="${bx+w/2}" cy="${y(0)-5-j*9}" r="4" fill="#850811" stroke="white"/><text x="${bx+w/2}" y="${y(0)-3-j*9}" font-size="6" text-anchor="middle" fill="white">W</text>`).join('')}`;}}else{let prev=null;for(const [k,r] of s){if(prev&&k===prev[0]+1&&r>=prev[1])out+=`<path class="chart-line" pathLength="1" style="--delay:${(k-1)*Math.min(100,1100/limit)}ms" d="M${x(prev[0])} ${y(prev[1])}L${x(k)} ${y(r)}" stroke="${c}" stroke-width="3" fill="none"/>`;out+=`<circle class="chart-dot" style="--delay:${k*Math.min(100,1100/limit)+250}ms" cx="${x(k)}" cy="${y(r)}" r="${wk(k)?5:2.7}" fill="${c}" stroke="${wk(k)?'white':c}"/><text x="${x(k)}" y="${y(r)-8}" font-size="9" text-anchor="middle" fill="white">${wk(k)>1?wk(k):''}</text>`;prev=[k,r];}}});
-  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${bar?'Runs per over':'Cumulative runs'}" font-size="12" fill="#ddd"><defs>${colors.map((c,i)=>`<linearGradient id="ccMetal${i}"><stop stop-color="${i?'#815337':'#850811'}"/><stop offset=".4" stop-color="${i?'#f5cca7':'#ff8190'}"/><stop offset=".7" stop-color="${c}"/><stop offset="1" stop-color="${i?'#946343':'#9a0c29'}"/></linearGradient>`).join('')}</defs>${out}<text x="${W/2}" y="${H-1}" text-anchor="middle">OVERS</text></svg>`;
+  const step=Math.max(1,Math.ceil(Math.max(1,...values.flat().map(p=>p[1]))*1.15/4)),ymax=step*4;
+  const x=k=>L+pw*k/limit,y=r=>T+ph*(1-r/ymax), sweep=Math.min(1800,duration*.55);let out='';
+  for(let j=0;j<=4;j++){const r=j*step;out+=`<path d="M${L} ${y(r)}H${W-R}" stroke="#ffffff24"/><text x="${L-9}" y="${y(r)+5}" text-anchor="end">${r}</text>`;}
+  const stride=Math.max(1,Math.ceil(limit/25));for(let k=bar?1:0;k<=limit;k++)if(k%stride===0||k===limit)out+=`<text x="${x(bar?k-.5:k)}" y="${H-20}" text-anchor="middle">${k}</text>`;
+  const axes=out;out='';
+  values.forEach((s,i)=>{if(!s.some(([k])=>k>0))return;const c=colors[i],wk=k=>wickets[i].has(k)&&wickets[i].has(k-1)?Math.max(0,wickets[i].get(k)-wickets[i].get(k-1)):0;
+   if(bar){const w=pw/limit*.37;for(const [k,r] of s){const bx=x(k-.5)+(i?1:-w-1),delay=(k-1)*sweep/limit;out+=`<rect class="chart-bar" style="--delay:${delay}ms;color:${c}" x="${bx}" y="${y(r)}" width="${w}" height="${Math.max(1,ph*r/ymax)}" rx="1.5" fill="url(#ccMetal${i})"/><g class="chart-dot" style="--delay:${delay+420}ms"><text x="${bx+w/2}" y="${y(r)-5}" text-anchor="middle" font-size="13" fill="white">${r}</text>${Array.from({length:wk(k)},(_,j)=>`<circle cx="${bx+w/2}" cy="${y(0)-7-j*13}" r="6" fill="#850811" stroke="white"/><text x="${bx+w/2}" y="${y(0)-4-j*13}" font-size="9" text-anchor="middle" fill="white">W</text>`).join('')}</g>`;}}
+   else{let groups=[],g=[];for(const p of s){if(g.length&&(p[0]!==g.at(-1)[0]+1||p[1]<g.at(-1)[1])){groups.push(g);g=[];}g.push(p);}if(g.length)groups.push(g);
+    for(const group of groups){if(group.length<2)continue;const d=group.map(([k,r],j)=>`${j?'L':'M'}${x(k)} ${y(r)}`).join(' ');out+=`<path d="${d}" stroke="${c}" stroke-width="3.5" fill="none" stroke-linejoin="round" stroke-linecap="round" style="filter:drop-shadow(0 0 2px ${c})"/><path d="${d}" stroke="${i?'#ffe2c7':'#ffb1bd'}" stroke-width="1.5" stroke-dasharray="2 18" class="chart-spark" fill="none"/>`;}
+    for(const [k,r] of s){if(!k)continue;out+=`<circle cx="${x(k)}" cy="${y(r)}" r="${wk(k)?5:3}" fill="${c}" stroke="${wk(k)?'white':c}"/><text x="${x(k)}" y="${y(r)-9}" font-size="12" text-anchor="middle" fill="white">${wk(k)>1?wk(k):''}</text>`;}
+   }
+  });
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${bar?'Runs per over':'Cumulative runs'}" font-size="14" fill="#ddd"><defs>${colors.map((c,i)=>`<linearGradient id="ccMetal${i}"><stop stop-color="${i?'#815337':'#850811'}"/><stop offset=".4" stop-color="${i?'#f5cca7':'#ff8190'}"/><stop offset=".7" stop-color="${c}"/><stop offset="1" stop-color="${i?'#946343':'#9a0c29'}"/><animateTransform attributeName="gradientTransform" type="translate" values="-.25 0;.25 0;-.25 0" dur="2.4s" repeatCount="indefinite"/></linearGradient>`).join('')}<clipPath id="ccWormReveal"><rect x="${L-8}" y="0" width="0" height="${H}"><animate attributeName="width" from="0" to="${pw+25}" dur="${sweep}ms" fill="freeze"/></rect></clipPath></defs>${axes}${bar?out:`<g clip-path="url(#ccWormReveal)">${out}</g>`}<text x="${W/2}" y="${H-2}" text-anchor="middle">OVERS</text></svg>`;
  }
- function draw(panel,bar=false,demo=false){const limit=Math.max(scheduled,1,...history.flatMap(m=>Array.from(m.keys())));panel.classList.remove('cc-chart-exit');panel.innerHTML=`<h2>${demo?'DEMO · ':''}${bar?'RUNS PER OVER':'WORM · CUMULATIVE RUNS'}</h2><div class="chart-legend">${names.map((n,i)=>history[i].size>1?`<span style="color:${colors[i]}">● ${esc(n)}</span>`:'').join('')}</div><div class="chart-grid"><div class="chart-tile">${graphic(bar,limit)}</div></div><p class="chart-note">${demo?'Illustrative data only':(scheduled?'':'Scheduled overs unavailable · ')+'Completed overs observed live · missing overs are left blank'}</p>`;}
- function sequence(panel,demo=false){cancel();draw(panel,false,demo);later(()=>panel.classList.add('cc-chart-exit'),duration-350);later(()=>draw(panel,true,demo),duration);later(()=>panel.classList.add('cc-chart-exit'),duration*2-350);if(demo)later(()=>sequence(panel,true),duration*2);}
+ function draw(panel,bar=false,demo=false){const limit=Math.max(scheduled,1,...history.flatMap(m=>Array.from(m.keys())));panel.classList.remove('cc-chart-exit');panel.style.animation='none';void panel.offsetWidth;panel.style.animation='';panel.innerHTML=`<h2>${demo?'DEMO · ':''}${bar?'RUNS PER OVER':'WORM · CUMULATIVE RUNS'}</h2><div class="chart-legend">${names.map((n,i)=>history[i].size>1?`<span style="color:${colors[i]}">● ${esc(n)}</span>`:'').join('')}</div><div class="chart-grid"><div class="chart-tile">${graphic(bar,limit)}</div></div><p class="chart-note">${demo?'Illustrative data only':(scheduled?'':'Scheduled overs unavailable · ')+'Completed overs observed live · missing overs are left blank'}</p>`;}
+ function sequence(panel,demo=false){cancel();draw(panel,false,demo);later(()=>panel.classList.add('cc-chart-exit'),duration-450);later(()=>draw(panel,true,demo),duration);later(()=>panel.classList.add('cc-chart-exit'),duration*2-450);if(demo)later(()=>sequence(panel,true),duration*2);}
  window.ccChartsShow=(over,second)=>{
   if(!enabled||over%every!==0||!latest||latest.i!==(second?1:0)||latest.n!==over||!history.some(m=>m.size>1))return false;
   const root=document.getElementById('freshEOO');if(!root)return false;
@@ -5810,6 +5817,48 @@ body.layout7-active #ccL7 .board > .scorebox {
 #ccMatchCharts .chart-line,#ccMatchCharts .chart-dot{filter:drop-shadow(0 0 3px currentColor)}
 #ccMatchCharts .chart-bar{filter:drop-shadow(0 0 2px #cd956c88)}
 #ccMatchCharts svg{overflow:visible}
+</style>
+<style id="cc-chart-wide-motion">
+#freshEOO.cc-chart-page{width:96vw!important;opacity:1!important}
+#ccMatchCharts.chart-demo{width:96vw;max-width:none}
+#ccMatchCharts{padding:8px 12px;overflow:hidden;animation:ccWideIn .45s cubic-bezier(.2,.75,.25,1) both}
+#ccMatchCharts .chart-tile{animation:none!important;padding:2px 4px}
+#ccMatchCharts svg{width:100%;height:auto;max-height:none;overflow:hidden}
+#ccMatchCharts .chart-bar{animation-duration:.42s;animation-timing-function:cubic-bezier(.2,.75,.25,1);filter:drop-shadow(0 0 2px currentColor)}
+#ccMatchCharts .chart-spark{animation:ccSpark 1.2s linear infinite;opacity:.8}
+#ccMatchCharts.cc-chart-exit{animation:ccWideOut .45s ease-in both}
+#ccMatchCharts.cc-chart-exit .chart-tile{animation:none!important}
+@keyframes ccSpark{to{stroke-dashoffset:-40}}
+@keyframes ccWideIn{from{opacity:0;translate:0 35px}to{opacity:1;translate:0 0}}
+@keyframes ccWideOut{to{opacity:0;translate:0 35px}}
+</style>
+<style id="cc-premium-scorecard-v1">
+/* Presentation only. Preserve the scorecard template and all existing scripts. */
+html body #freshEOO.cc-new-summary:not(.cc-chart-page){width:96vw!important;max-width:none!important}
+html body #freshEOO.cc-new-summary .cc-new-scorecard{--ns-main:#ef2348;--ns-main-dark:#650713;--ns-side:#cd956c;--ns-side-dark:#70452e;font-family:'Barlow Condensed','Arial Narrow','Roboto Condensed',sans-serif;font-stretch:condensed;font-variant-numeric:tabular-nums;font-size:clamp(10px,min(1.15vw,2.1vh),17px)}
+html body #freshEOO.cc-new-summary .ns-banner{width:82%;min-height:clamp(30px,7vh,54px);margin-bottom:clamp(6px,1.5vh,12px);border-radius:3px;transform:skewX(-10deg)}
+html body #freshEOO.cc-new-summary .ns-banner span{transform:skewX(10deg);font-size:clamp(18px,min(2.5vw,4.6vh),36px)}
+html body #freshEOO.cc-new-summary .ns-grid{grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:clamp(6px,1vw,14px);align-items:start!important}
+html body #freshEOO.cc-new-summary .ns-panel{border-radius:5px;border-width:1px;background:rgba(9,8,14,var(--overlay-opacity,.8));position:relative}
+html body #freshEOO.cc-new-summary .cc-new-scorecard .ns-panel.ns-batting{--ns-accent:#ef2348;border-color:#ef2348!important;box-shadow:0 0 10px #ef234899,inset 0 0 12px #ef234820!important}
+html body #freshEOO.cc-new-summary .cc-new-scorecard .ns-panel.ns-bowling{--ns-accent:#cd956c;border-color:#cd956c!important;box-shadow:0 0 10px #cd956c99,inset 0 0 12px #cd956c20!important}
+html body #freshEOO.cc-new-summary .ns-panel-head{position:relative;overflow:hidden;font-size:clamp(13px,min(1.65vw,3vh),23px);padding:clamp(5px,1.2vh,10px) 10px;line-height:1.15;border-bottom-color:var(--ns-accent);background:linear-gradient(110deg,rgba(101,7,19,var(--overlay-opacity,.8)),rgba(183,13,43,var(--overlay-opacity,.8)),rgba(50,7,15,var(--overlay-opacity,.8)))}
+html body #freshEOO.cc-new-summary .ns-bowling .ns-panel-head{background:linear-gradient(110deg,rgba(75,45,29,var(--overlay-opacity,.8)),rgba(169,112,75,var(--overlay-opacity,.8)),rgba(75,45,29,var(--overlay-opacity,.8)))}
+html body #freshEOO.cc-new-summary .ns-panel-head::after{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(110deg,transparent 35%,#ffffff20 48%,#ffffff55 50%,transparent 63%);background-size:250% 100%;animation:ccPremiumShimmer 4s linear infinite}
+@keyframes ccPremiumShimmer{from{background-position:150% 0}to{background-position:-100% 0}}
+html body #freshEOO.cc-new-summary .ns-panel table{font-size:clamp(10px,min(1.12vw,2.05vh),16px)}
+html body #freshEOO.cc-new-summary .ns-panel td,html body #freshEOO.cc-new-summary .ns-panel th{padding:clamp(2px,.55vh,5px) 5px;vertical-align:middle;line-height:1.2}
+html body #freshEOO.cc-new-summary .ns-panel th{color:var(--ns-accent);background:rgba(34,37,46,var(--overlay-opacity,.8))}
+html body #freshEOO.cc-new-summary .ns-batting td:first-child,html body #freshEOO.cc-new-summary .ns-batting th:first-child{width:61%}
+html body #freshEOO.cc-new-summary .ns-batting td:first-child .ns-batter-name{display:inline-block;width:48%;vertical-align:middle;overflow-wrap:anywhere}
+html body #freshEOO.cc-new-summary .ns-batting .ns-dismissal{display:inline-block;width:50%;vertical-align:middle;margin:0;font-size:.85em;overflow-wrap:anywhere}
+html body #freshEOO.cc-new-summary .ns-bowling td:first-child,html body #freshEOO.cc-new-summary .ns-bowling th:first-child{width:49%}
+html body #freshEOO.cc-new-summary .ns-batting td:nth-child(2),html body #freshEOO.cc-new-summary .ns-bowling td:nth-child(5){font-weight:800}
+html body #freshEOO.cc-new-summary .ns-bowling td:nth-child(5),html body #freshEOO.cc-new-summary .ns-section-title{color:#e6b38d}
+html body #freshEOO.cc-new-summary .ns-footer,html body #freshEOO.cc-new-summary .ns-next,html body #freshEOO.cc-new-summary .ns-section{padding:clamp(4px,.8vh,8px) 9px}
+html body #freshEOO.cc-new-summary .ns-footer>span:last-child{font-size:1.15em}
+html body #freshEOO.cc-new-summary .ns-fow-grid{gap:5px 10px}
+@media(prefers-reduced-motion:reduce){html body #freshEOO.cc-new-summary .ns-panel-head::after{animation:none}}
 </style>
 </body>
 </html>
