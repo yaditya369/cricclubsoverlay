@@ -2623,12 +2623,12 @@ html body #ccL7 .bowling .balls > .ball.delivery-zoom-in {
 /* Gold outline for the graphite/black bowling panel; batting remains red. */
 #freshEOO.cc-new-summary .cc-new-scorecard.ns-red-bowling .ns-panel.ns-batting,
 #freshEOO.cc-new-summary .cc-new-scorecard.ns-red-batting .ns-panel.ns-bowling {
- border-color:#d9b45f !important;
- box-shadow:0 0 9px rgba(217,180,95,.60),inset 0 0 12px rgba(217,180,95,.10) !important;
+ border-color:#cd956c !important;
+ box-shadow:0 0 9px rgba(205,149,108,.60),inset 0 0 12px rgba(205,149,108,.10) !important;
 }
 #freshEOO.cc-new-summary .cc-new-scorecard.ns-red-bowling .ns-banner {
- border-color:#d9b45f !important;
- box-shadow:0 0 10px rgba(217,180,95,.60),inset 0 0 16px rgba(217,180,95,.15) !important;
+ border-color:#cd956c !important;
+ box-shadow:0 0 10px rgba(205,149,108,.60),inset 0 0 16px rgba(205,149,108,.15) !important;
 }
 </style>
 </head>
@@ -5440,7 +5440,7 @@ body.theme-blue-active #freshEOO.cc-new-summary .cc-new-scorecard{--ns-main:#20b
 /* Role-based scorecard palette: batting red, bowling graphite with gold outline. */
 #freshEOO.cc-new-summary .cc-new-scorecard{
  --ns-red-team:#f52240;--ns-red-team-dark:#650713;
- --ns-neutral-team:#aeb6c3;--ns-neutral-team-dark:#303641;
+ --ns-neutral-team:#cd956c;--ns-neutral-team-dark:#70452e;
  --ns-main:var(--ns-red-team);--ns-main-dark:var(--ns-red-team-dark);
  --ns-side:var(--ns-neutral-team);--ns-side-dark:var(--ns-neutral-team-dark);
 }
@@ -5737,28 +5737,33 @@ body.layout7-active #ccL7 .board > .scorebox {
 <style id="cc-match-charts-style">
 #ccMatchCharts{display:none;color:#fff;font-family:Arial,sans-serif;background:linear-gradient(125deg,#090b11,#260b14 65%,#090b11);border:2px solid #d9ad57;border-radius:14px;padding:12px 16px;box-sizing:border-box;box-shadow:0 12px 32px #0009}
 #freshEOO.cc-chart-page>.fe-card{display:none!important}#freshEOO.cc-chart-page>#ccMatchCharts{display:block!important}
-#ccMatchCharts h2{font-size:clamp(16px,2.4vw,30px);margin:0 0 6px;text-align:center;color:#f5d58d;letter-spacing:1px}#ccMatchCharts .chart-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}#ccMatchCharts .chart-tile{min-width:0;border:1px solid #8c673c;border-radius:8px;background:#10121a;padding:6px}#ccMatchCharts h3{font-size:clamp(11px,1.6vw,19px);margin:3px 0;text-align:center}#ccMatchCharts svg{display:block;width:100%;height:auto;max-height:48vh}#ccMatchCharts .chart-legend{display:flex;justify-content:center;gap:20px;font-size:clamp(10px,1.4vw,16px);font-weight:bold;flex-wrap:wrap}#ccMatchCharts .chart-note{text-align:center;color:#d8c6ae;font-size:clamp(10px,1.2vw,14px);margin:5px 0 0}#ccMatchCharts.chart-demo{display:block;position:fixed;z-index:20000;left:50%;top:50%;transform:translate(-50%,-50%);width:min(1190px,94vw)}
+#ccMatchCharts h2{font-size:clamp(16px,2.4vw,30px);margin:0 0 6px;text-align:center;color:#f5d58d;letter-spacing:1px}#ccMatchCharts .chart-grid{display:grid;grid-template-columns:1fr;gap:12px}#ccMatchCharts .chart-tile{min-width:0;border:1px solid #8c673c;border-radius:8px;background:#10121a;padding:6px}#ccMatchCharts h3{font-size:clamp(11px,1.6vw,19px);margin:3px 0;text-align:center}#ccMatchCharts svg{display:block;width:100%;height:auto;max-height:48vh}#ccMatchCharts .chart-legend{display:flex;justify-content:center;gap:20px;font-size:clamp(10px,1.4vw,16px);font-weight:bold;flex-wrap:wrap}#ccMatchCharts .chart-note{text-align:center;color:#d8c6ae;font-size:clamp(10px,1.2vw,14px);margin:5px 0 0}#ccMatchCharts.chart-demo{display:block;position:fixed;z-index:20000;left:50%;top:50%;transform:translate(-50%,-50%);width:min(1190px,94vw)}
+#ccMatchCharts .chart-tile{animation:ccChartIn .45s ease both}#ccMatchCharts .chart-line{stroke-dasharray:1;stroke-dashoffset:1;animation:ccChartDraw .65s ease forwards;animation-delay:var(--delay,0ms)}#ccMatchCharts .chart-bar{transform-box:fill-box;transform-origin:center bottom;animation:ccChartGrow .65s ease both;animation-delay:var(--delay,0ms)}#ccMatchCharts .chart-dot{animation:ccChartDot .25s ease both;animation-delay:var(--delay,0ms)}#ccMatchCharts.cc-chart-exit .chart-tile{animation:ccChartOut .35s ease both}@keyframes ccChartIn{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}}@keyframes ccChartOut{to{opacity:0;transform:translateY(24px)}}@keyframes ccChartDraw{to{stroke-dashoffset:0}}@keyframes ccChartGrow{from{transform:scaleY(0)}to{transform:scaleY(1)}}@keyframes ccChartDot{from{opacity:0}to{opacity:1}}
 </style>
 <script id="cc-match-charts-logic">
 (function(){
  const q=new URLSearchParams(location.search), enabled=q.get('charts')!=='0';
  const every=Math.max(1,Math.min(50,parseInt(q.get('chartEvery')||'5',10)||5));
- const duration=Math.max(2,Math.min(30,Number(q.get('chartDuration'))||6))*1000;
- const history=[new Map([[0,0]]),new Map([[0,0]])], names=['First innings','Second innings'], colors=['#ff5265','#f5cc72'];
+ const duration=Math.max(2,Math.min(30,Number(q.get('chartDuration'))||5))*1000;
+ const history=[new Map([[0,0]]),new Map([[0,0]])], names=['First innings','Second innings'], colors=['#ef2348','#cd956c'];
  const esc=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
- let latest=null, shown=null;
- window.ccChartsDuration=()=>duration;
- window.ccChartsReset=()=>{document.getElementById('freshEOO')?.classList.remove('cc-chart-page');shown=null;};
+ const wickets=[new Map([[0,0]]),new Map([[0,0]])];
+ let latest=null, shown=null, scheduled=0, timers=[];
+ const cancel=()=>{timers.forEach(clearTimeout);timers=[];};
+ const later=(fn,ms)=>timers.push(setTimeout(fn,ms));
+ window.ccChartsDuration=()=>duration*2;
+ window.ccChartsReset=()=>{cancel();document.getElementById('freshEOO')?.classList.remove('cc-chart-page');shown=null;};
  window.ccChartsObserve=data=>{
   if(!enabled||overlayLayout!=='7')return;
   const v=data.values||{}, second=truthy(data.isSecondInningsStarted)||truthy(v.isSecondInningsStarted);
+  const limit=[v.maxOvers,v.maximumOvers,v.totalOvers,v.oversLimit,v.matchOvers,data.maxOvers,data.totalOvers,data.matchOvers,q.get('overs')].map(Number).find(n=>Number.isInteger(n)&&n>0);if(limit)scheduled=limit;
   for(let i=0;i<(second?2:1);i++){
    const prefix='t'+(i+1), raw=String(v[prefix+'Overs']??''), total=v[prefix+'Total'];
    if(v[prefix+'Name'])names[i]=v[prefix+'Name'];
    if(!/^\d+(?:\.[0-5])?$/.test(raw)||total==null||total===''||!/^\d+$/.test(String(total)))continue;
    const n=Number(raw), runs=Number(total), map=history[i];
    for(const k of map.keys())if(k>Math.floor(n))map.delete(k);
-   if(Number.isInteger(n)&&n>0)map.set(n,runs);
+   if(Number.isInteger(n)&&n>0){map.set(n,runs);const w=v[prefix+'Wickets'];if(w!=null&&/^\d+$/.test(String(w)))wickets[i].set(n,Number(w));}
    // Remove inconsistent earlier observations after scoring corrections.
    for(const [k,r] of map)if(k>0&&k<=n&&r>runs)map.delete(k);
    if(i===(second?1:0))latest={i,n,runs};
@@ -5774,30 +5779,37 @@ body.layout7-active #ccL7 .board > .scorebox {
   const W=500,H=250,L=45,R=12,T=12,B=34, pw=W-L-R,ph=H-T-B;
   const series=history.map(m=>Array.from(m).filter(([k])=>k<=limit).sort((a,b)=>a[0]-b[0]));
   const values=series.map((s,i)=>bar?s.filter(([k,r])=>k>0&&history[i].has(k-1)&&r>=history[i].get(k-1)).map(([k,r])=>[k,r-history[i].get(k-1)]):s);
-  const max=Math.max(1,...values.flat().map(p=>p[1])), step=Math.max(1,Math.ceil(max/4)), ymax=step*4;
+  const max=Math.max(1,...values.flat().map(p=>p[1]))*1.12, step=Math.max(1,Math.ceil(max/4)), ymax=step*4;
   const x=k=>L+pw*k/limit,y=r=>T+ph*(1-r/ymax);let out='';
   for(let j=0;j<=4;j++){const r=j*step;out+=`<path d="M${L} ${y(r)}H${W-R}" stroke="#ffffff24"/><text x="${L-7}" y="${y(r)+4}" text-anchor="end">${r}</text>`;}
-  const stride=Math.max(1,Math.ceil(limit/10));for(let k=0;k<=limit;k++)if(k%stride===0||k===limit)out+=`<text x="${x(k)}" y="${H-15}" text-anchor="middle">${k}</text>`;
-  values.forEach((s,i)=>{if(!s.some(([k])=>k>0))return;const c=colors[i];if(bar){const w=pw/limit*.32;for(const [k,r] of s){const bx=x(k-.5)+(i?1:-w-1);out+=`<rect x="${bx}" y="${y(r)}" width="${w}" height="${Math.max(1,ph*r/ymax)}" fill="${c}"/>`;}}else{let prev=null;for(const [k,r] of s){if(prev&&k===prev[0]+1&&r>=prev[1])out+=`<path d="M${x(prev[0])} ${y(prev[1])}L${x(k)} ${y(r)}" stroke="${c}" stroke-width="3" fill="none"/>`;out+=`<circle cx="${x(k)}" cy="${y(r)}" r="3.5" fill="${c}"/>`;prev=[k,r];}}});
-  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${bar?'Runs per over':'Cumulative runs'}" font-size="12" fill="#ddd">${out}<text x="${W/2}" y="${H-1}" text-anchor="middle">OVERS</text></svg>`;
+  const stride=Math.max(1,Math.ceil(limit/10));for(let k=bar?1:0;k<=limit;k++)if(k%stride===0||k===limit||k===1)out+=`<text x="${x(bar?k-.5:k)}" y="${H-15}" text-anchor="middle">${k}</text>`;
+  values.forEach((s,i)=>{if(!s.some(([k])=>k>0))return;const c=colors[i];const wk=k=>wickets[i].has(k)&&wickets[i].has(k-1)?Math.max(0,wickets[i].get(k)-wickets[i].get(k-1)):0;if(bar){const w=pw/limit*.32;for(const [k,r] of s){const bx=x(k-.5)+(i?1:-w-1);out+=`<rect class="chart-bar" style="--delay:${(k-1)*Math.min(70,900/limit)}ms" x="${bx}" y="${y(r)}" width="${w}" height="${Math.max(1,ph*r/ymax)}" fill="url(#ccMetal${i})"/><text x="${bx+w/2}" y="${y(r)-4}" text-anchor="middle" font-size="10" fill="white">${r}</text>${Array.from({length:wk(k)},(_,j)=>`<circle cx="${bx+w/2}" cy="${y(0)-5-j*9}" r="4" fill="#850811" stroke="white"/><text x="${bx+w/2}" y="${y(0)-3-j*9}" font-size="6" text-anchor="middle" fill="white">W</text>`).join('')}`;}}else{let prev=null;for(const [k,r] of s){if(prev&&k===prev[0]+1&&r>=prev[1])out+=`<path class="chart-line" pathLength="1" style="--delay:${(k-1)*Math.min(100,1100/limit)}ms" d="M${x(prev[0])} ${y(prev[1])}L${x(k)} ${y(r)}" stroke="${c}" stroke-width="3" fill="none"/>`;out+=`<circle class="chart-dot" style="--delay:${k*Math.min(100,1100/limit)+250}ms" cx="${x(k)}" cy="${y(r)}" r="${wk(k)?5:2.7}" fill="${c}" stroke="${wk(k)?'white':c}"/><text x="${x(k)}" y="${y(r)-8}" font-size="9" text-anchor="middle" fill="white">${wk(k)>1?wk(k):''}</text>`;prev=[k,r];}}});
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${bar?'Runs per over':'Cumulative runs'}" font-size="12" fill="#ddd"><defs>${colors.map((c,i)=>`<linearGradient id="ccMetal${i}"><stop stop-color="${i?'#815337':'#850811'}"/><stop offset=".4" stop-color="${i?'#f5cca7':'#ff8190'}"/><stop offset=".7" stop-color="${c}"/><stop offset="1" stop-color="${i?'#946343':'#9a0c29'}"/></linearGradient>`).join('')}</defs>${out}<text x="${W/2}" y="${H-1}" text-anchor="middle">OVERS</text></svg>`;
  }
- function draw(panel,demo=false){const limit=Math.max(1,...history.flatMap(m=>Array.from(m.keys())));panel.innerHTML=`<h2>${demo?'DEMO · ':''}MATCH PROGRESSION</h2><div class="chart-legend">${names.map((n,i)=>history[i].size>1?`<span style="color:${colors[i]}">● ${esc(n)}</span>`:'').join('')}</div><div class="chart-grid"><div class="chart-tile"><h3>WORM · CUMULATIVE RUNS</h3>${graphic(false,limit)}</div><div class="chart-tile"><h3>RUNS PER OVER</h3>${graphic(true,limit)}</div></div><p class="chart-note">${demo?'Illustrative data only':'Completed overs observed live · missing overs are left blank'}</p>`;}
+ function draw(panel,bar=false,demo=false){const limit=Math.max(scheduled,1,...history.flatMap(m=>Array.from(m.keys())));panel.classList.remove('cc-chart-exit');panel.innerHTML=`<h2>${demo?'DEMO · ':''}${bar?'RUNS PER OVER':'WORM · CUMULATIVE RUNS'}</h2><div class="chart-legend">${names.map((n,i)=>history[i].size>1?`<span style="color:${colors[i]}">● ${esc(n)}</span>`:'').join('')}</div><div class="chart-grid"><div class="chart-tile">${graphic(bar,limit)}</div></div><p class="chart-note">${demo?'Illustrative data only':(scheduled?'':'Scheduled overs unavailable · ')+'Completed overs observed live · missing overs are left blank'}</p>`;}
+ function sequence(panel,demo=false){cancel();draw(panel,false,demo);later(()=>panel.classList.add('cc-chart-exit'),duration-350);later(()=>draw(panel,true,demo),duration);later(()=>panel.classList.add('cc-chart-exit'),duration*2-350);if(demo)later(()=>sequence(panel,true),duration*2);}
  window.ccChartsShow=(over,second)=>{
   if(!enabled||over%every!==0||!latest||latest.i!==(second?1:0)||latest.n!==over||!history.some(m=>m.size>1))return false;
   const root=document.getElementById('freshEOO');if(!root)return false;
   let panel=document.getElementById('ccMatchCharts');if(!panel){panel=document.createElement('section');panel.id='ccMatchCharts';root.appendChild(panel);}
-  draw(panel);shown={...latest};root.classList.add('cc-chart-page');return true;
+  shown={...latest};root.classList.add('cc-chart-page');sequence(panel);return true;
  };
  if(q.get('chartDemo')==='1'){
-  // Demo uses isolated data; restore live maps immediately after drawing.
-  const saved=history.map(m=>new Map(m)), oldNames=names.slice();
-  [[7,12,22,28,40,48,61,69,80,94],[4,15,21,35,39,51,65,78,87,98]].forEach((a,i)=>a.forEach((r,k)=>history[i].set(k+1,r)));
-  names[0]='TEAM A';names[1]='TEAM B';const panel=document.createElement('section');panel.id='ccMatchCharts';panel.className='chart-demo';document.body.appendChild(panel);draw(panel,true);
-  history.forEach((m,i)=>{m.clear();saved[i].forEach((v,k)=>m.set(k,v));names[i]=oldNames[i];});
+  scheduled=Number(q.get('overs'))||20;
+  for(let i=0;i<2;i++){let runs=0;for(let k=1;k<=scheduled;k++){runs+=4+(k*7+i*3)%12;history[i].set(k,runs);wickets[i].set(k,Math.floor(k/4));}}
+  names[0]='TEAM A';names[1]='TEAM B';const panel=document.createElement('section');panel.id='ccMatchCharts';panel.className='chart-demo';document.body.appendChild(panel);window.ccChartsObserve=()=>{};sequence(panel,true);
   window.ccChartsShow=()=>false;
  }
 })();
 </script>
 
+<style id="cc-ruby-bronze-finish">
+#freshEOO.cc-new-summary .ns-bowling .ns-panel-head{background:linear-gradient(105deg,#70452e,#a87350,#70452e);border-bottom-color:#cd956c}
+#ccMatchCharts{background:linear-gradient(125deg,rgba(9,8,14,var(--overlay-opacity,.8)),rgba(38,11,20,var(--overlay-opacity,.8)));border-color:#ef2348;box-shadow:0 0 12px #ef234866}
+#ccMatchCharts h2{color:white}#ccMatchCharts .chart-tile{background:transparent;border-color:#cd956c66}#ccMatchCharts .chart-note{color:#ddd}
+#ccMatchCharts .chart-line,#ccMatchCharts .chart-dot{filter:drop-shadow(0 0 3px currentColor)}
+#ccMatchCharts .chart-bar{filter:drop-shadow(0 0 2px #cd956c88)}
+#ccMatchCharts svg{overflow:visible}
+</style>
 </body>
 </html>
