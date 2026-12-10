@@ -3427,7 +3427,11 @@ function thisOverRuns(balls) {
   let sum=0;
   for(const raw of balls){
     const x=String(raw).trim().toUpperCase().replace(/\s+/g,'');
-    if(x==='.'||x==='0'||x==='W') continue;
+    if(x==='.'||x==='•'||x==='0'||/^(W|WICKET|OUT)$/.test(x)) continue;
+    const penalty=x.match(/^(\d+)(?:P|PENALTY)$/);if(penalty){sum+=Number(penalty[1]);continue;}
+    const compound=x.match(/^(?:WD|WIDE|NB|NOBALL|NO-BALL|Y|N)\+(\d+)$/);if(compound){sum+=1+Number(compound[1]);continue;}
+    const alias=x.match(/^(\d+)?([YNL])$/);if(alias){sum+=Number(alias[1]||0)+(alias[2]==='L'?0:1);continue;}
+    const wicketPlus=x.match(/^(?:W|WICKET|OUT)\+(\d+)$/);if(wicketPlus){sum+=Number(wicketPlus[1]);continue;}
     if(/^\d+$/.test(x)){sum+=Number(x);continue;}
     const extra=parseExtraBall(x);
     if(extra){
@@ -4543,7 +4547,7 @@ function freshEOORender(data,team,over,second,balls,plain=false){
     return `<span class="fe-ball ${formatted.kind}">${freshEOOHtml(formatted.kind==='dot'?'•':formatted.text)}</span>`;
   }).join(''):'<span>Delivery details unavailable</span>';
   // Never fabricate per-over statistics from incomplete or ambiguous deliveries.
-  const runs=tokens.length&&typeof thisOverRuns==='function'?thisOverRuns(tokens):null;
+  const runs=balls.length&&typeof thisOverRuns==='function'?thisOverRuns(balls):null;
   const wickets=tokens.length?tokens.filter(x=>/^W(?:$|\+)|\dW$/i.test(String(x))).length:null;
   const fours=tokens.length?tokens.filter(x=>String(x).trim()==='4').length:null;
   const sixes=tokens.length?tokens.filter(x=>String(x).trim()==='6').length:null;
@@ -5587,8 +5591,8 @@ body.theme-blue-active #freshEOO.cc-new-summary .cc-new-scorecard{--ns-main:#20b
     const currentRR=runs!==null&&legalBalls!==null&&legalBalls>0?(runs*6/legalBalls):null;
     const projectedScore=currentRR!==null&&oversLimit!==null?Math.round(currentRR*oversLimit):null;
     const breakMode=!second&&(legalBalls!==null&&oversLimit!==null&&legalBalls>=oversLimit*6||Number(innings.wickets)>=10);
-    const chase=second?`<div class="ns-chase sc-context"><span>TARGET ${fmt(target)}</span><strong>NEED ${fmt(need)} OFF ${fmt(ballsRemaining)}</strong><span>RRR ${fmt(rrr)}</span></div>`:breakMode?'':`<div class="sc-projection">PROJECTED SCORE ${fmt(projectedScore)}</div>`;
-    const html=`<section class="cc-new-scorecard ${scorecardColors}"><div class="ns-banner"><span>${breakMode?'INNINGS BREAK':'FULL SCORECARD'}</span></div><div class="sc-score"><div>${esc(battingName)}<small>${second?'2ND':'1ST'} INNINGS</small></div><strong>${fmt(innings.runs)}/${fmt(innings.wickets)}</strong><div>${fmt(innings.overs)} OVERS<small>RR ${fmt(currentRR===null?null:currentRR.toFixed(2))}</small></div></div>${chase}<div class="ns-grid"><div class="ns-panel ns-batting"><div class="ns-panel-head">BATTING</div><table><thead><tr><th>BATTER</th><th>DISMISSAL</th><th>R</th><th>B</th><th>4</th><th>6</th><th>SR</th></tr></thead><tbody>${batRows}</tbody></table><div class="ns-footer"><span><strong>EXTRAS</strong> ${fmt(extras.total)} <span style="font-weight:400;font-size:.82em">(WD ${fmt(extras.wides)}, NB ${fmt(extras.noBalls)}, B ${fmt(extras.byes)}, LB ${fmt(extras.legByes)})</span></span><span><strong>TOTAL</strong> ${fmt(innings.runs)}/${fmt(innings.wickets)} (${fmt(innings.overs)})</span></div>${!breakMode&&didNotBat.length?`<div class="ns-next"><strong>NEXT BATTERS:</strong> ${esc(didNotBat.join(', '))}</div>`:''}</div><div class="ns-panel ns-bowling"><div class="ns-panel-head">BOWLING · ${esc(bowlingTeam)}</div><table><thead><tr><th>BOWLER</th><th>O</th><th>M</th><th>R</th><th>W</th><th>ECO</th></tr></thead><tbody>${bowlRows}</tbody></table>${fow?`<div class="ns-section"><div class="ns-section-title">FALL OF WICKETS</div><div class="ns-fow-grid">${fow}</div></div>`:''}</div></div>${breakMode?`<div class="sc-target">${esc(bowlingTeam)} NEED ${fmt(runs===null?null:runs+1)} RUNS TO WIN</div>`:''}</section>`;
+    const chase=second?`<small class="sc-chase-inline">TARGET ${fmt(target)} · NEED ${fmt(need)} OF ${fmt(ballsRemaining)} · RRR ${fmt(rrr)}</small>`:'';
+    const html=`<section class="cc-new-scorecard ${scorecardColors}"><div class="ns-banner"><span>${breakMode?'INNINGS BREAK':'FULL SCORECARD'}</span></div><div class="sc-score"><div>${esc(battingName)}<small>${second?'2ND':'1ST'} INNINGS</small></div><strong>${fmt(innings.runs)}/${fmt(innings.wickets)}</strong><div>${fmt(innings.overs)} OVERS · RR ${fmt(currentRR===null?null:currentRR.toFixed(2))}${chase}</div></div><div class="ns-grid"><div class="ns-panel ns-batting"><div class="ns-panel-head">BATTING</div><table><thead><tr><th>BATTER</th><th>DISMISSAL</th><th>R</th><th>B</th><th>4</th><th>6</th><th>SR</th></tr></thead><tbody>${batRows}</tbody></table><div class="ns-footer"><span><strong>EXTRAS</strong> ${fmt(extras.total)} <span style="font-weight:400;font-size:.82em">(WD ${fmt(extras.wides)}, NB ${fmt(extras.noBalls)}, B ${fmt(extras.byes)}, LB ${fmt(extras.legByes)})</span></span><span><strong>TOTAL</strong> ${fmt(innings.runs)}/${fmt(innings.wickets)} (${fmt(innings.overs)})</span></div>${!breakMode&&didNotBat.length?`<div class="ns-next"><strong>NEXT BATTERS:</strong> ${esc(didNotBat.join(', '))}</div>`:''}</div><div class="ns-panel ns-bowling"><div class="ns-panel-head">BOWLING · ${esc(bowlingTeam)}</div><table><thead><tr><th>BOWLER</th><th>O</th><th>M</th><th>R</th><th>W</th><th>ECO</th></tr></thead><tbody>${bowlRows}</tbody></table>${fow?`<div class="ns-section"><div class="ns-section-title">FALL OF WICKETS</div><div class="ns-fow-grid">${fow}</div></div>`:''}</div></div>${breakMode?`<div class="sc-target">${esc(bowlingTeam)} NEED ${fmt(runs===null?null:runs+1)} RUNS TO WIN</div>`:''}</section>`;
     let panel=root.querySelector('.cc-new-scorecard');
     if(!panel){panel=document.createElement('div');panel.className='cc-new-scorecard';root.querySelector('.fe-card')?.appendChild(panel);}
     panel.outerHTML=html;
@@ -5777,8 +5781,9 @@ const cancel=()=>{timers.forEach(clearTimeout);timers=[];};const later=(fn,ms)=>
 function reset(){cancel();job=null;shown=false;panel?.remove();panel=null;document.body.classList.remove("cc-chart-active","cc-chart-pending");}
 function map(snap,over,second){const chart=snap?.overAndWorm;if(!chart)return false;const current=second?1:0;for(let i=0;i<2;i++){history[i].clear();barRuns[i].clear();overWickets[i].clear();wickets[i].clear();history[i].set(0,0);wickets[i].set(0,0);finalOvers[i]=null;if(i>current)continue;const rows=chart['team'+(i+1)];if(!Array.isArray(rows))return false;names[i]=chart['team'+(i+1)+'Name']||'';let totalW=0;for(const row of [...rows].sort((a,b)=>a.over-b.over)){const k=Number(row.over),r=Number(row.totalRuns),w=Number(row.wickets),runs=Number(row.runs);if(i===current&&k>over)continue;if(!Number.isInteger(k)||k<1||![r,w,runs].every(n=>Number.isFinite(n)&&n>=0))continue;history[i].set(k,r);barRuns[i].set(k,runs);overWickets[i].set(k,w);totalW+=w;wickets[i].set(k,totalW);}const last=Math.max(...history[i].keys());finalOvers[i]=i===current?String(over):String(snap.innings?.find(x=>Number(x.inningsNumber)===i+1)?.overs??last);}scheduled=Number(chart.maxOvers)>0?Number(chart.maxOvers):20;return history[current].has(over);}
  function demoPartial(i,k){return String(finalOvers[i]).includes('.')&&k===Math.ceil(Number(finalOvers[i]));}
+ function chartHeight(){const tile=document.querySelector("#ccMatchCharts .chart-tile");return tile&&tile.clientWidth>0&&tile.clientHeight>0?Math.max(180,1000*tile.clientHeight/tile.clientWidth):Math.max(280,Math.min(520,1000*innerHeight*.57/(innerWidth*.94)));}
  function graphic(bar,limit){
-  const W=1000,H=Math.max(280,Math.min(520,1000*innerHeight*.57/(innerWidth*.94))),L=53,R=18,T=bar?18:34,B=42,pw=W-L-R,ph=H-T-B;
+  const W=1000,H=chartHeight(),L=53,R=18,T=bar?18:34,B=42,pw=W-L-R,ph=H-T-B;
   const series=history.map(m=>Array.from(m).filter(([k])=>k<=limit).sort((a,b)=>a[0]-b[0]));
   const values=series.map((s,i)=>bar?s.filter(([k,r])=>k>0).map(([k,r])=>[k,barRuns[i].get(k)]):s);
   const peak=Math.max(0,...values.flat().map(p=>p[1])),rawStep=Math.max(1,peak)*1.15/4,unit=10**Math.floor(Math.log10(rawStep)),barStep=([1,2,2.5,3,4,5,6,8,10].find(n=>n*unit>=rawStep)||10)*unit; const ymax=bar?barStep*4:Math.max(100,50*(Math.floor(peak/45)+1)),ticks=bar?4:(ymax%100===0?4:5),step=ymax/ticks;
@@ -5799,7 +5804,7 @@ function map(snap,over,second){const chart=snap?.overAndWorm;if(!chart)return fa
   return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="${bar?'Runs per over':'Cumulative runs'}" font-size="19" fill="#eee"><defs><linearGradient id="ccBadge0" x2="0" y2="1"><stop stop-color="#d82b49"/><stop offset=".45" stop-color="#81091f"/><stop offset=".5" stop-color="#39050e"/><stop offset="1" stop-color="#9e1029"/></linearGradient><linearGradient id="ccBadge1" x2="0" y2="1"><stop stop-color="#d8a17c"/><stop offset=".45" stop-color="#946344"/><stop offset=".5" stop-color="#382318"/><stop offset="1" stop-color="#805237"/></linearGradient>${colors.map((c,i)=>`<linearGradient id="ccMetal${i}"><stop stop-color="${i?'#815337':'#850811'}"/><stop offset=".4" stop-color="${i?'#f5cca7':'#ff8190'}"/><stop offset=".7" stop-color="${c}"/><stop offset="1" stop-color="${i?'#946343':'#9a0c29'}"/></linearGradient>`).join('')}${bar?'':[0,1].map(i=>{const last=values[i][values[i].length-1]?.[0]||0;return `<clipPath id="ccWormReveal${i}"><rect x="${L-8}" y="0" width="0" height="${H}"><animate attributeName="width" from="0" to="${pw*last/limit+25}" begin="${450+i*1800}ms" dur="1800ms" fill="freeze"/></rect></clipPath>`;}).join('')}</defs>${axes}${out}<text x="${W/2}" y="${H-2}" text-anchor="middle">OVERS</text></svg>`;
  }
  function paintBars(canvas,limit){
- const W=1000,H=Math.max(280,Math.min(520,1000*innerHeight*.57/(innerWidth*.94))),L=53,R=18,B=55,slot=(W-L-R)/limit,w=slot*.40,marker=Math.min(8,w*.45),base=H-B;
+ const W=1000,H=chartHeight(),L=53,R=18,B=55,slot=(W-L-R)/limit,w=slot*.40,marker=Math.min(8,w*.45),base=H-B;
  const units=barRuns.flatMap((m,i)=>Array.from(m,([k,r])=>({k,r,i,count:overWickets[i].get(k)||0,center:L+slot*(k-.5)+(i?1:-1)*slot*.24})).filter(u=>u.k<=limit));
  const peak=Math.max(0,...units.map(u=>u.r)),raw=Math.max(1,peak)*1.15/4,unit=10**Math.floor(Math.log10(raw)),step=([1,2,2.5,3,4,5,6,8,10].find(n=>n*unit>=raw)||10)*unit,ymax=step*4;
  const T=Math.min(base-40,Math.max(18,...units.map(u=>u.count*(2*marker+1)+8))),ph=base-T,y=r=>base-ph*r/ymax;
@@ -5811,7 +5816,7 @@ function map(snap,over,second){const chart=snap?.overAndWorm;if(!chart)return fa
  if(now-start<sweep+650)requestAnimationFrame(frame);
  }frame(start+1);
  }
- function draw(panel,bar=false,demo=false){const limit=Math.max(scheduled,1,...history.flatMap(m=>Array.from(m.keys())));panel.classList.remove('cc-chart-exit');panel.style.animation='none';void panel.offsetWidth;panel.style.animation='';panel.innerHTML=`<h2>${bar?'OVER BY OVER CHART':'WORM CHART'}</h2><div class="chart-footer">${names.map((n,i)=>{const [k,r]=Array.from(history[i]).sort((a,b)=>b[0]-a[0])[0];return k>0?`<div class="chart-team team-${i}"><span>${esc(n)}</span><strong>${r}${wickets[i].has(k)?'/'+wickets[i].get(k):''} <small>(${esc(finalOvers[i]??k)} OV)</small></strong></div>`:''}).join('')}</div><div class="chart-grid"><div class="chart-tile">${bar?'<canvas class="cc-bar-canvas" role="img" aria-label="Runs per over"></canvas>':graphic(false,limit)}</div></div>`;panel.classList.toggle('cc-bar-legend',bar);if(bar){try{paintBars(panel.querySelector('canvas'),limit);}catch(e){console.warn('Canvas chart failed; using SVG',e);panel.querySelector('.chart-tile').innerHTML=graphic(true,limit);}}}
+ function draw(panel,bar=false,demo=false){const limit=Math.max(scheduled,1,...history.flatMap(m=>Array.from(m.keys())));panel.classList.remove('cc-chart-exit');panel.style.animation='none';void panel.offsetWidth;panel.style.animation='';panel.innerHTML=`<h2>${bar?'OVER BY OVER CHART':'WORM CHART'}</h2><div class="chart-grid"><div class="chart-footer">${names.map((n,i)=>{const [k,r]=Array.from(history[i]).sort((a,b)=>b[0]-a[0])[0]||[0,0];return k>0?`<div class="chart-team team-${i}"><span>${esc(n)}</span><strong>${r}${wickets[i].has(k)?'/'+wickets[i].get(k):''} <small>(${esc(finalOvers[i]??k)} OV)</small></strong></div>`:''}).join('')}</div><div class="chart-tile">${bar?'<canvas class="cc-bar-canvas" role="img" aria-label="Runs per over"></canvas>':graphic(false,limit)}</div></div>`;panel.classList.toggle('cc-bar-legend',bar);if(!bar)panel.querySelector('.chart-tile').innerHTML=graphic(false,limit);if(bar){try{paintBars(panel.querySelector('canvas'),limit);}catch(e){console.warn('Canvas chart failed; using SVG',e);panel.querySelector('.chart-tile').innerHTML=graphic(true,limit);}}}
  function sequence(panel){cancel();const pages=job.pages.slice();let index=0;function next(){if(index>=pages.length){reset();return;}const bar=pages[index++],ms=bar?barDuration:wormDuration();try{draw(panel,bar);panel.style.visibility='visible';document.body.classList.add('cc-chart-active');later(()=>panel.classList.add('cc-chart-exit'),Math.max(0,ms-350));later(next,ms);}catch(e){console.error('Chart rendering failed',e);panel.style.visibility='hidden';document.body.classList.remove('cc-chart-active');later(next,0);}}next();}
 
 window.ccChartMapTest=map;
@@ -5929,4 +5934,14 @@ body.layout7-active #ccL7 .board > .scorebox > .meta > .chase {
 #ccMatchCharts.cc-bar-legend .chart-team::before{height:12px;background:var(--legend-color);border-radius:2px;}
 #ccMatchCharts .chart-team strong{margin-left:auto;}
 </style><style>body.layout7-active.cc-eoo-active:not(:has(#freshEOO.visible)):not(.cc-chart-active) #ccL7,body.layout7-active.cc-eoo-active:not(:has(#freshEOO.visible)):not(.cc-chart-active) #layout7Frame{transform:none!important;opacity:1!important;visibility:visible!important;}</style><script>(function(){if(overlayLayout!=='7')return;setInterval(()=>{const b=document.body,e=document.getElementById('freshEOO'),c=document.getElementById('ccMatchCharts');if(!e?.classList.contains('visible'))b.classList.remove('cc-eoo-active','cc-eoo-leaving');if(!c||c.style.visibility==='hidden')b.classList.remove('cc-chart-active');},500);})();</script></body>
+<style id="cc-presentation-refinements">
+#freshEOO .fe-ball.dot{font-size:0!important;line-height:1!important;align-items:center!important;justify-content:center!important;}
+#freshEOO .fe-ball.dot::after{content:"";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:29%;height:29%;border-radius:50%;background:white;}
+#freshEOO.cc-new-summary .sc-score .sc-chase-inline{font-weight:700;font-size:clamp(8px,1.65vh,14px);line-height:1.2;margin-top:4px;white-space:normal;}
+#freshEOO.cc-new-summary .sc-score>div:last-child{padding-inline:4px;}
+#ccMatchCharts .chart-grid{flex-direction:column;gap:2px!important;}
+#ccMatchCharts .chart-footer{padding-left:5.3%;padding-right:1.8%;gap:10px!important;}
+#ccMatchCharts .chart-team{font-size:clamp(9px,2.1vh,17px)!important;padding:0 2px!important;}
+#ccMatchCharts .chart-tile{overflow:hidden;}
+</style>
 </html>
