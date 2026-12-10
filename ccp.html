@@ -4532,7 +4532,7 @@ const freshEOOMotionMs=520;
 function freshEOOBoundary(value){const s=String(value??'').trim();return /^(?:[1-9]\d*)(?:\.0)?$/.test(s)?Number(s):null;}
 function freshEOOBalls(data){return Array.isArray(data?.balls)?data.balls.map(String):[];}
 function freshEOOHtml(x){return String(x??'—').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
-function freshEOORender(data,team,over,second,balls){
+function freshEOORender(data,team,over,second,balls,plain=false){
   const v=data.values||{};const el=document.getElementById('freshEOO');if(!el)return;
   const text=(id,value)=>{document.getElementById(id).textContent=String(value??'—');};
   text('feHead',`END OF OVER ${over}`);text('feTeam',team.name);text('feScore',`${team.total}/${team.wickets}`);
@@ -4560,7 +4560,7 @@ function freshEOORender(data,team,over,second,balls){
   }else{const limit=Number(v.totalOvers??v.oversLimit??v.matchOvers),projection=Number.isFinite(limit)&&limit>0&&over>0?Math.round(Number(team.total)*limit/over):null;
     text('feSituation',projection===null?'FIRST INNINGS':`PROJECTED SCORE ${projection}`);
   }
-  ccNewSummaryRender(data,team,over,second);
+  if(plain)el.classList.remove("cc-new-summary");else window.ccNewSummaryRender?.(data,team,over,second);
   if(freshEOOState.timer)clearTimeout(freshEOOState.timer);
   if(freshEOOState.exitTimer)clearTimeout(freshEOOState.exitTimer);
   // Directly controlled transitions; no observer and no extra fetch.
@@ -4601,9 +4601,6 @@ function ccL7SequenceTick(){
   const job=ccL7Sequence.pending;
   if(!job)return;
   const elapsed=Date.now()-ccL7Sequence.started;
-  if(window.ccNewEOOEnabled?.() && window.ccNewEOOStatus?.(job.over,job.second)==='waiting' && elapsed < window.ccNewEOOTimeoutMs()) {
-    ccL7Sequence.timer=setTimeout(ccL7SequenceTick,100);return;
-  }
   const eventActive=!!document.getElementById('scoreEvent')?.classList.contains('active');
   const milestoneActive=milestoneBusy||milestoneQueue.length>0;
   // Bounded presentation wait only; the live refresh loop is never paused.
@@ -4613,8 +4610,25 @@ function ccL7SequenceTick(){
     return;
   }
   ccL7Sequence.pending=null;
-  try{freshEOORender(job.data,job.team,job.over,job.second,job.balls);window.ccChartQueue?.(job.over,job.second);}
-  catch(error){console.warn('Layout 7 end-of-over presentation skipped:',error);}
+  try{
+    freshEOORender(job.data,job.team,job.over,job.second,job.balls,true);
+    clearTimeout(freshEOOState.timer);freshEOOState.timer=null;
+    const start=Date.now();
+    const finish=()=>{
+      if(job.serial!==ccL7Sequence.serial)return;
+      const status=window.ccNewEOOStatus?.(job.over,job.second);
+      if(Date.now()-start<5000 || (status==='waiting' && Date.now()-start<15000)){ccL7Sequence.timer=setTimeout(finish,100);return;}
+      const el=document.getElementById('freshEOO');
+      if(status==='ready')window.ccNewSummaryRender?.(job.data,job.team,job.over,job.second);
+      const full=el.classList.contains('cc-new-summary');
+      ccL7Sequence.timer=setTimeout(()=>{
+        if(job.serial!==ccL7Sequence.serial)return;
+        el.classList.remove('visible');
+        window.ccChartQueue?.(job.over,job.second);
+        document.body.classList.remove('cc-eoo-active');
+      },full?freshEOODurationSeconds*1000:0);
+    };ccL7Sequence.timer=setTimeout(finish,100);
+  }catch(error){console.warn('Layout 7 end-of-over presentation skipped:',error);}
 }
 function freshEOOObserve(data){
   const v=data?.values||{},second=truthy(data.isSecondInningsStarted)||truthy(v.isSecondInningsStarted);
@@ -5474,7 +5488,7 @@ body.theme-blue-active #freshEOO.cc-new-summary .cc-new-scorecard{--ns-main:#20b
   'use strict';
   const params=new URLSearchParams(location.search);
   const enabled=params.get('overSummary')==='1';
-  const seconds=Number(params.get('summaryTimeout')??5);
+  const seconds=Number(params.get('summaryTimeout')??15);
   const timeoutMs=(Number.isFinite(seconds)&&seconds>=1&&seconds<=60?seconds:5)*1000;
   let snapshot=null;
   let pending=null;
@@ -5760,7 +5774,7 @@ const due=over=>[...(q.get("barChart")!=="0"&&over%barEvery===0?[true]:[]),...(q
 const history=[new Map(),new Map()],barRuns=[new Map(),new Map()],overWickets=[new Map(),new Map()],wickets=[new Map(),new Map()],names=['',''],colors=['#ef2348','#cd956c'],finalOvers=[null,null];let scheduled=0,timers=[],job=null,shown=false,panel=null;
 const esc=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const cancel=()=>{timers.forEach(clearTimeout);timers=[];};const later=(fn,ms)=>timers.push(setTimeout(fn,ms));const wormDuration=()=>Math.max(wormTime,history[1].size>1?6500:4700);
-function reset(){cancel();job=null;shown=false;panel?.remove();panel=null;document.body.classList.remove("cc-chart-active");}
+function reset(){cancel();job=null;shown=false;panel?.remove();panel=null;document.body.classList.remove("cc-chart-active","cc-chart-pending");}
 function map(snap,over,second){const chart=snap?.overAndWorm;if(!chart)return false;const current=second?1:0;for(let i=0;i<2;i++){history[i].clear();barRuns[i].clear();overWickets[i].clear();wickets[i].clear();history[i].set(0,0);wickets[i].set(0,0);finalOvers[i]=null;if(i>current)continue;const rows=chart['team'+(i+1)];if(!Array.isArray(rows))return false;names[i]=chart['team'+(i+1)+'Name']||'';let totalW=0;for(const row of [...rows].sort((a,b)=>a.over-b.over)){const k=Number(row.over),r=Number(row.totalRuns),w=Number(row.wickets),runs=Number(row.runs);if(i===current&&k>over)continue;if(!Number.isInteger(k)||k<1||![r,w,runs].every(n=>Number.isFinite(n)&&n>=0))continue;history[i].set(k,r);barRuns[i].set(k,runs);overWickets[i].set(k,w);totalW+=w;wickets[i].set(k,totalW);}const last=Math.max(...history[i].keys());finalOvers[i]=i===current?String(over):String(snap.innings?.find(x=>Number(x.inningsNumber)===i+1)?.overs??last);}scheduled=Number(chart.maxOvers)>0?Number(chart.maxOvers):20;return history[current].has(over);}
  function demoPartial(i,k){return String(finalOvers[i]).includes('.')&&k===Math.ceil(Number(finalOvers[i]));}
  function graphic(bar,limit){
@@ -5802,7 +5816,7 @@ function map(snap,over,second){const chart=snap?.overAndWorm;if(!chart)return fa
 
 window.ccChartMapTest=map;
 function attempt(){if(!job)return;const snap=window.ccGetFullScorecardSnapshot?.();if(Date.now()>job.deadline){console.warn('Charts: snapshot unavailable for over',job.over);reset();return;}if(document.getElementById('freshEOO')?.classList.contains('visible')||!map(snap,job.over,job.second)){later(attempt,150);return;}panel=document.createElement('section');panel.id='ccMatchCharts';panel.className='live-chart';document.body.appendChild(panel);shown=true;document.body.classList.add("cc-chart-active");sequence(panel);}
-window.ccChartQueue=function(over,second){const pages=due(over);if(!enabled||!pages.length||shown)return;reset();job={over,second,pages,deadline:Date.now()+Math.max(30000,freshEOODurationSeconds*1000+20000)};later(attempt,100);};
+window.ccChartQueue=function(over,second){const pages=due(over);if(!enabled||!pages.length||shown)return;reset();document.body.classList.add("cc-chart-pending");job={over,second,pages,deadline:Date.now()+Math.max(30000,freshEOODurationSeconds*1000+20000)};later(attempt,100);};
 const original=window.ccNewEOORequest;window.ccNewEOORequest=function(live,team,over,second){original(live,team,over,second);if(!enabled||!due(over).length||window.ccNewEOOEnabled())return;const matchId=q.get('matchId'),clubId=q.get('clubId');if(!matchId||!clubId)return;const innings=second?2:1,eventId=`${clubId}:${matchId}:${innings}:${over}`;const detail={messageType:'END_OF_OVER',event:'END_OF_OVER',eventId,matchId,clubId,inningsNumber:innings,completedOverNumber:over,completedOver:`${over}.0`,score:{runs:team.total,wickets:team.wickets,overs:team.overs}};window.dispatchEvent(new CustomEvent('cricclubs:end-of-over',{detail}));try{window.CricClubsAndroid?.onEndOfOver?.(JSON.stringify(detail));}catch(e){console.warn('Chart snapshot request failed',e);}};
 window.ccChartObserve=function(){};
 })();</script><style id="cc-approved-scorecard">
@@ -5831,5 +5845,5 @@ window.ccChartObserve=function(){};
 #freshEOO.cc-new-summary .ns-fow-item{min-width:0;max-width:100%;overflow-wrap:anywhere}
 #freshEOO.cc-new-summary .ns-batting .ns-footer{margin-top:0}
 </style>
-</body>
+<style>body.cc-chart-pending #ccL7,body.cc-chart-pending #layout7Frame{visibility:hidden!important}</style></body>
 </html>
