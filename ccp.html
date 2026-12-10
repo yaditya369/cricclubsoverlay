@@ -5074,7 +5074,7 @@ body.layout7-toss-demo #ccL7 .board>.team .logo{background:linear-gradient(#ad14
 <script id="layout7-offline-toss-preview">
 (async function(){
   const query=new URLSearchParams(location.search);
-  if(query.get('layout')!=='7')return;
+  if((query.get('layout')||'7')!=='7')return;
   const demoToss=query.get('demo')==='toss';
   const root=document.getElementById('ccL7');if(!root)return;
   if(demoToss)document.body.classList.add('layout7-toss-demo');
@@ -5110,6 +5110,30 @@ body.layout7-toss-demo #ccL7 .board>.team .logo{background:linear-gradient(#ad14
     // Keep live polling and the rest of the scoreboard untouched.
     if(demoToss){updateFooterVisibilityFromResponse(data);document.documentElement.classList.add('cc-hide-footer');}
   }
+  // Pre-match XI uses confirmed selections only; independent of live presentation state.
+  const xi=document.createElement('section');xi.id='ccTossXI';xi.hidden=true;document.body.append(xi);
+  const xiEnabled=query.get('playingXI')!=='0';
+  let xiData=null,xiLive=null,xiKey='',xiRequested=false;
+  const closeXI=()=>{xiKey='';xi.hidden=true;document.body.classList.remove('cc-xi-active');};
+  const node=(tag,cls,text)=>{const el=document.createElement(tag);el.className=cls;if(text!=null)el.textContent=text;return el;};
+  const flag=x=>x===true||x===1||x==='1'||x==='true';
+  function showXI(){
+    if(!xiEnabled||window.ccL7ScoreboardActivated||!document.body.classList.contains('layout7-toss-demo')){closeXI();return;}
+    try{
+    const m=xiData?.match||xiLive?.match||window.ccGetFullScorecardSnapshot?.()?.match;
+    const teams=m?.teams;if(!Array.isArray(teams)||teams.length!==2||!teams.every(t=>Array.isArray(t.playingXI)&&t.playingXI.length===11&&t.playingXI.every(p=>typeof p?.name==='string'&&p.name.trim()))){closeXI();return;}
+    const toss=m.toss||{};const winner=teams.find(t=>t.teamId!=null&&toss.winnerTeamId!=null&&String(t.teamId)===String(toss.winnerTeamId));
+    const announcement=toss.announcement||(winner&&toss.decision?winner.name+' won the toss and elected to '+toss.decision:'')||(subtitle.textContent?title.textContent+' · '+subtitle.textContent:'');
+    if(!announcement){closeXI();return;}
+    const key=JSON.stringify([teams,announcement]);if(!xi.hidden&&xiKey===key)return;
+    const grid=node('div','xi-grid');
+    for(const t of teams){const panel=node('div','xi-team');panel.append(node('h3','',t.name));const list=node('div','xi-list');for(const p of t.playingXI){const roles=[flag(p.captain)?'C':'',flag(p.wicketKeeper)?'WK':''].filter(Boolean);const row=node('div','xi-player'+(roles.length?' xi-leader':''));row.append(node('span','',p.name.replace(/\s*[*†]+\s*$/g,'')));if(roles.length)row.append(node('b','xi-role',roles.join(' · ')));list.append(row);}panel.append(list);grid.append(panel);}
+    xi.replaceChildren(node('h2','','TOSS & PLAYING XI'),node('div','xi-decision',announcement),grid);
+    xiKey=key;xi.hidden=false;document.body.classList.add('cc-xi-active');
+    }catch(e){closeXI();console.warn('Playing XI rendering failed',e);}
+  }
+  window.ccSetPlayingXISnapshot=function(payload){try{const obj=typeof payload==='string'?JSON.parse(payload):payload;if(!obj?.match?.teams)return false;for(const k of ['matchId','clubId'])if(query.has(k)&&String(obj[k]??'')!==query.get(k))return false;xiData=obj;showXI();return true;}catch(e){return false;}};
+  setInterval(()=>{if(window.ccL7ScoreboardActivated){closeXI();return;}showXI();},500);
   window.ccLiveTossUpdate=function(data){
     if(demoToss)return;
     const v=data?.values||{};
@@ -5127,7 +5151,13 @@ body.layout7-toss-demo #ccL7 .board>.team .logo{background:linear-gradient(#ad14
     if(selected||played)window.ccL7ScoreboardActivated=true;
     const show=!window.ccL7ScoreboardActivated;
     document.body.classList.toggle('layout7-toss-demo',show);
-    if(show)update(data);
+    if(show){update(data);xiLive=data;showXI();
+      if(xiEnabled&&!xiRequested&&xi.hidden&&query.get('matchId')&&query.get('clubId')){
+        xiRequested=true;const detail={messageType:'PRE_MATCH',event:'PRE_MATCH',matchId:query.get('matchId'),clubId:query.get('clubId')};
+        window.dispatchEvent(new CustomEvent('cricclubs:pre-match',{detail}));
+        try{if(typeof window.CricClubsAndroid?.onPreMatch==='function')window.CricClubsAndroid.onPreMatch(JSON.stringify(detail));}catch(e){console.warn('Pre-match bridge failed',e);}
+      }
+    }else closeXI();
   };
   if(!demoToss)return;
   const overrides=['team1','team2'];
@@ -5526,11 +5556,11 @@ body.theme-blue-active #freshEOO.cc-new-summary .cc-new-scorecard{--ns-main:#20b
   window.ccSetFullScorecardSnapshot=function(payload){
     try{
       const obj=typeof payload==='string'?JSON.parse(payload):payload;
-      if(!obj||!Array.isArray(obj.innings)||!obj.matchId||!obj.clubId)return false;
+      if(!obj||(!Array.isArray(obj.innings)&&!Array.isArray(obj.match?.teams))||!obj.matchId||!obj.clubId)return false;
       const query=new URLSearchParams(location.search);
       if(query.has('matchId')&&str(obj.matchId)!==query.get('matchId'))return false;
       if(query.has('clubId')&&str(obj.clubId)!==query.get('clubId'))return false;
-      snapshot=obj; // Keep validated snapshot for separately opted-in innings/match panels.
+      window.ccSetPlayingXISnapshot?.(obj); if(!Array.isArray(obj.innings))return true; snapshot=obj; // Keep validated snapshot for separately opted-in innings/match panels.
       if(enabled&&pending&&str(obj.matchId)===pending.matchId&&str(obj.clubId)===pending.clubId&&Date.now()-pending.started<timeoutMs){
         const t=obj.trigger||{};
         const eventMatch=str(t.eventId||'')===pending.eventId ||
@@ -5877,11 +5907,11 @@ window.ccChartObserve=function(){};
 </style>
 <style id="cc-shared-presentation">
 body.layout7-active {--presentation-width:94vw;--presentation-height:72vh;--presentation-top:19vh;--presentation-pad:clamp(7px,1.2vh,14px);--presentation-header:clamp(26px,7vh,56px);--presentation-red:linear-gradient(180deg,#b65b62,#a41528 45%,#520710);--presentation-bg:linear-gradient(125deg,rgba(9,9,13,var(--overlay-opacity,.8)),rgba(40,7,17,var(--overlay-opacity,.8)),rgba(9,9,13,var(--overlay-opacity,.8)));}
-body.layout7-active #freshEOO,body.layout7-active #ccMatchCharts.live-chart{position:fixed!important;left:50%!important;top:var(--presentation-top)!important;transform:translateX(-50%)!important;width:var(--presentation-width)!important;max-width:none!important;height:var(--presentation-height)!important;max-height:none!important;padding:0!important;overflow:visible!important;box-sizing:border-box!important;}
-body.layout7-active #freshEOO:not(.cc-new-summary) .fe-card,body.layout7-active #freshEOO.cc-new-summary .cc-new-scorecard,body.layout7-active #ccMatchCharts.live-chart{height:var(--presentation-height)!important;box-sizing:border-box!important;border:2px solid #d9ad57!important;border-radius:14px!important;background:var(--presentation-bg)!important;box-shadow:0 8px 24px #0008!important;opacity:1!important;padding:calc(var(--presentation-header)/2 + var(--presentation-pad)) var(--presentation-pad) var(--presentation-pad)!important;position:relative;overflow:visible!important;margin:0!important;}
+body.layout7-active #freshEOO,body.layout7-active #ccMatchCharts.live-chart,body.layout7-active #ccTossXI{position:fixed!important;left:50%!important;top:var(--presentation-top)!important;transform:translateX(-50%)!important;width:var(--presentation-width)!important;max-width:none!important;height:var(--presentation-height)!important;max-height:none!important;padding:0!important;overflow:visible!important;box-sizing:border-box!important;}
+body.layout7-active #freshEOO:not(.cc-new-summary) .fe-card,body.layout7-active #freshEOO.cc-new-summary .cc-new-scorecard,body.layout7-active #ccMatchCharts.live-chart,body.layout7-active #ccTossXI{height:var(--presentation-height)!important;box-sizing:border-box!important;border:2px solid #d9ad57!important;border-radius:14px!important;background:var(--presentation-bg)!important;box-shadow:0 8px 24px #0008!important;opacity:1!important;padding:calc(var(--presentation-header)/2 + var(--presentation-pad)) var(--presentation-pad) var(--presentation-pad)!important;position:relative;overflow:visible!important;margin:0!important;}
 body.layout7-active #ccMatchCharts.live-chart{position:fixed!important;}
 body.layout7-active #freshEOO.cc-new-summary .fe-card{height:100%!important;padding:0!important;margin:0!important;overflow:visible!important;}
-body.layout7-active #freshEOO .fe-head,body.layout7-active #freshEOO.cc-new-summary .cc-new-scorecard .ns-banner,body.layout7-active #ccMatchCharts h2{position:absolute!important;left:50%!important;top:0!important;transform:translate(-50%,-50%) skewX(-15deg)!important;width:61%!important;max-width:none!important;height:var(--presentation-header)!important;min-height:0!important;margin:0!important;padding:0 8px!important;box-sizing:border-box!important;display:flex!important;align-items:center!important;justify-content:center!important;border:2px solid #efba53!important;border-radius:5px!important;background:var(--presentation-red)!important;color:white!important;font:italic 900 clamp(15px,4.3vh,34px) Arial,sans-serif!important;letter-spacing:1px!important;text-shadow:0 2px 2px #0008!important;box-shadow:0 4px 10px #0008!important;z-index:2!important;}
+body.layout7-active #freshEOO .fe-head,body.layout7-active #freshEOO.cc-new-summary .cc-new-scorecard .ns-banner,body.layout7-active #ccMatchCharts h2,body.layout7-active #ccTossXI h2{position:absolute!important;left:50%!important;top:0!important;transform:translate(-50%,-50%) skewX(-15deg)!important;width:61%!important;max-width:none!important;height:var(--presentation-header)!important;min-height:0!important;margin:0!important;padding:0 8px!important;box-sizing:border-box!important;display:flex!important;align-items:center!important;justify-content:center!important;border:2px solid #efba53!important;border-radius:5px!important;background:var(--presentation-red)!important;color:white!important;font:italic 900 clamp(15px,4.3vh,34px) Arial,sans-serif!important;letter-spacing:1px!important;text-shadow:0 2px 2px #0008!important;box-shadow:0 4px 10px #0008!important;z-index:2!important;}
 body.layout7-active #freshEOO.cc-new-summary .cc-new-scorecard .ns-banner span{font:inherit!important;}
 body.layout7-active #ccMatchCharts.live-chart{display:flex!important;flex-direction:column;gap:var(--presentation-pad);}
 #ccMatchCharts .chart-grid{flex:1;min-height:0;display:flex;}
@@ -5901,6 +5931,19 @@ body.layout7-active #freshEOO.cc-new-summary .ns-panel{font-size:clamp(9px,2.4vh
 body.layout7-active #freshEOO.cc-new-summary .ns-panel td,body.layout7-active #freshEOO.cc-new-summary .ns-panel th{padding:2px 4px!important;line-height:1.12!important;}
 body.layout7-active #freshEOO.cc-new-summary .sc-score{margin-bottom:0!important;}
 body.layout7-active #freshEOO:not(.cc-new-summary) .fe-card{display:flex;flex-direction:column;justify-content:space-evenly;}
+#ccTossXI{z-index:10001;color:white;font-family:Arial,sans-serif;display:flex;flex-direction:column;gap:var(--presentation-pad);pointer-events:none;}
+#ccTossXI[hidden]{display:none!important;}
+body.cc-xi-active #ccL7,body.cc-xi-active #layout7Frame{visibility:hidden!important;}
+#ccTossXI .xi-decision{text-align:center;background:var(--presentation-red);border:1px solid #d9ad57;border-radius:5px;color:#ffdc76;font:bold clamp(10px,3vh,24px) Arial;padding:4px;text-transform:uppercase;}
+#ccTossXI .xi-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--presentation-pad);flex:1;min-height:0;}
+#ccTossXI .xi-team{display:flex;flex-direction:column;min-height:0;border:1px solid #986e51;border-radius:5px;overflow:hidden;}
+#ccTossXI h3{margin:0;padding:4px;text-align:center;background:var(--presentation-red);font:italic bold clamp(10px,3vh,24px) Arial;}
+#ccTossXI .xi-team:nth-child(2) h3{background:linear-gradient(#b88a69,#68412d);}
+#ccTossXI .xi-list{flex:1;min-height:0;display:grid;grid-template-rows:repeat(11,minmax(0,1fr));}
+#ccTossXI .xi-player{display:flex;align-items:center;justify-content:space-between;gap:5px;padding:0 8px;font-size:clamp(9px,2.7vh,22px);line-height:1.05;}
+#ccTossXI .xi-player:nth-child(odd){background:#ffffff0b;}
+#ccTossXI .xi-leader{color:#ffdc76;font-weight:bold;}
+#ccTossXI .xi-role{background:#dbb96c;color:#26131a;border-radius:3px;padding:1px 6px;white-space:nowrap;}
 </style>
 <style id="cc-l7-compact-raised-score">
 /* Shared live Layout 7 palette; center stops are 75% of board RGB. */
