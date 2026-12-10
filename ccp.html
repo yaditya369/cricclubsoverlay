@@ -5845,5 +5845,21 @@ window.ccChartObserve=function(){};
 #freshEOO.cc-new-summary .ns-fow-item{min-width:0;max-width:100%;overflow-wrap:anywhere}
 #freshEOO.cc-new-summary .ns-batting .ns-footer{margin-top:0}
 </style>
-<style>body.cc-chart-pending #ccL7,body.cc-chart-pending #layout7Frame{visibility:hidden!important}</style></body>
+<style>body.cc-chart-pending #ccL7,body.cc-chart-pending #layout7Frame{visibility:hidden!important}</style><style id="cc-presentation-logo-clearance">
+/* Keep the top logo row clear without changing the live scoreboard. */
+#ccMatchCharts.live-chart,#ccMatchCharts.chart-demo,#freshEOO,#freshEOO.cc-new-summary{top:54vh!important;}
+/* Leave additional vertical clearance on short landscape viewports. */
+@media(max-height:560px){
+ #ccMatchCharts.live-chart svg,#ccMatchCharts.live-chart .cc-bar-canvas{max-height:50vh;}
+}
+</style>
+<style id="cc-scorecard-chart-header-parity">
+/* Same visual tokens as the chart title; preserve scorecard flow and content. */
+#freshEOO.cc-new-summary .cc-new-scorecard .ns-banner{box-sizing:border-box!important;width:61%!important;max-width:850px!important;min-height:36px!important;display:flex!important;align-items:center!important;justify-content:center!important;padding:4px 12px!important;border:2px solid #efba53!important;border-radius:5px!important;background:linear-gradient(180deg,rgba(255,255,255,.30),rgba(255,255,255,.075) 35%,transparent 52%),linear-gradient(105deg,#720912,#d8152b 48%,#65040c)!important;box-shadow:inset 0 1px 0 rgba(255,238,197,.60),inset 0 -4px 8px rgba(55,0,7,.35),0 5px 13px #0009!important;font:italic 900 clamp(17px,2.7vw,36px) Arial,sans-serif!important;color:#fff!important;text-shadow:0 2px 2px #0008!important;letter-spacing:1.2px!important;position:relative!important;transform:skewX(-15deg)!important;margin:-20px auto 8px!important;}
+#freshEOO.cc-new-summary .cc-new-scorecard .ns-banner span{font:inherit!important;line-height:inherit!important;letter-spacing:inherit!important;text-shadow:inherit!important;transform:none!important;}
+#freshEOO.cc-new-summary .cc-new-scorecard{border:2px solid #a77b60!important;border-radius:14px!important;}
+/* Keep the previously approved downward offset; do not alter table height. */
+#freshEOO.cc-new-summary{top:54vh!important;}
+</style>
+</body>
 </html>
