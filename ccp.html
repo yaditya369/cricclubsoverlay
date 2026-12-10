@@ -2694,7 +2694,7 @@ html body #ccL7 .bowling .balls > .ball.delivery-zoom-in {
 </section>
 </div>
 <div class="bottom" id="bottom">
-<span id="bottomText"></span>
+<span id="bottomText"></span><span class="powered-credit"></span>
 </div>
 <div class="error" id="error"></div>
 </div>
@@ -2745,6 +2745,7 @@ html body #ccL7 .bowling .balls > .ball.delivery-zoom-in {
 </div>
 <div class="mr-result" id="mrWinner"></div>
 <div class="mr-pom" id="mrPom"></div>
+<div class="mr-powered"></div>
 
 </div>
 <style>
@@ -4869,7 +4870,7 @@ html.cc-l7-awaiting-live #ccL7 .board{visibility:hidden!important}
 <script>
 if(!new URLSearchParams(location.search).has('demo'))document.documentElement.classList.add('cc-l7-awaiting-live');
 </script>
-<div id="ccL7"><div class="stage"><div class="message" id="ccL7_message"></div><div aria-label="CricClubs live cricket score" class="board"><div class="team"><div class="logo" id="ccL7_logoBat"></div><div class="abbr" id="ccL7_teamBat"></div></div><div class="scorebox"><div class="score" id="ccL7_score"></div><div class="meta"><div class="overs" id="ccL7_overs"></div><div class="chase" id="ccL7_chase"></div></div></div><div class="batters"><div class="batter striker"><span class="name" id="ccL7_batter1"></span><span class="stats" id="ccL7_batter1Stats"></span></div><div class="batter"><span class="name" id="ccL7_batter2"></span><span class="stats" id="ccL7_batter2Stats"></span></div></div><div class="bowling"><div class="bowlerline"><span class="bowlername" id="ccL7_bowler"></span><span class="bowlerstats" id="ccL7_bowlerStats"></span></div><div class="over-ribbon"><div class="over-caption"><span>THIS OVER</span><span class="over-runs" id="ccL7_overRuns"></span></div><div class="balls" id="ccL7_balls"></div></div></div><div class="team"><div class="logo" id="ccL7_logoBowl"></div><div class="abbr" id="ccL7_teamBowl"></div></div></div></div></div><style id="layout7-chase-fit-v1">
+<div id="ccL7"><div class="stage"><div class="message" id="ccL7_message"></div><div aria-label="CricClubs live cricket score" class="board"><div class="team"><div class="logo" id="ccL7_logoBat"></div><div class="abbr" id="ccL7_teamBat"></div></div><div class="scorebox"><div class="score" id="ccL7_score"></div><div class="meta"><div class="overs" id="ccL7_overs"></div><div class="chase" id="ccL7_chase"></div></div></div><div class="batters"><div class="batter striker"><span class="name" id="ccL7_batter1"></span><span class="stats" id="ccL7_batter1Stats"></span></div><div class="batter"><span class="name" id="ccL7_batter2"></span><span class="stats" id="ccL7_batter2Stats"></span></div></div><div class="bowling"><div class="bowlerline"><span class="bowlername" id="ccL7_bowler"></span><span class="bowlerstats" id="ccL7_bowlerStats"></span></div><div class="over-ribbon"><div class="over-caption"><span>THIS OVER</span><span class="over-runs" id="ccL7_overRuns"></span></div><div class="balls" id="ccL7_balls"></div></div></div><div class="brand"></div><div class="team"><div class="logo" id="ccL7_logoBowl"></div><div class="abbr" id="ccL7_teamBowl"></div></div></div></div></div><style id="layout7-chase-fit-v1">
 /* Layout 7 only: keep full chase and RRR text within existing score capsule. */
 #ccL7 .board>.scorebox>.meta>.chase{max-width:100%!important;min-width:0!important;font-size:11px;letter-spacing:-.2px;white-space:nowrap!important;text-overflow:clip!important;overflow:visible!important;}
 #ccL7 .board>.scorebox>.meta{overflow:hidden!important;}
