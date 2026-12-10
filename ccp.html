@@ -5915,5 +5915,12 @@ body.layout7-active #ccL7 .board > .scorebox > .meta > .chase {
  padding:2px 0 0!important;line-height:1.05!important;text-align:center!important;
 }
 </style>
+<style id="cc-chart-legend-refinement">
+#ccMatchCharts .chart-footer{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px!important;}
+#ccMatchCharts .chart-team{min-width:0;display:flex;align-items:center;justify-content:space-between;gap:8px;}
+#ccMatchCharts .chart-team>span{min-width:0;overflow-wrap:anywhere;}
+#ccMatchCharts .chart-team>strong{flex-shrink:0;white-space:nowrap;}
+#ccMatchCharts .chart-team:only-child{grid-column:1/-1;}
+</style>
 </body>
 </html>
