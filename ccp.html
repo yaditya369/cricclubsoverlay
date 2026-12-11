@@ -4912,10 +4912,12 @@ body.layout8-active:not(.layout7-toss-demo) #ccL7 .board>.batters .batter .name{
 body.layout8-active:not(.layout7-toss-demo) #ccL7 .l8-part{align-self:center;font-size:calc(23 * var(--u));color:#f4d79c;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 body.layout8-active:not(.layout7-toss-demo) #ccL7 .board>.bowling{left:68%!important;width:24%!important;top:12%!important;height:76%!important;padding:0 calc(8 * var(--u))!important;border:0!important;display:grid!important;grid-template-rows:repeat(3,minmax(0,1fr));grid-template-columns:minmax(0,1fr);justify-items:stretch!important;gap:0!important;}
 body.layout8-active:not(.layout7-toss-demo) #ccL7 .bowlerline{font-size:calc(29 * var(--u))!important;border-bottom:1px solid #e4bd7950;padding:0!important;height:100%;width:100%!important;justify-content:space-between!important;box-sizing:border-box!important;}
-body.layout8-active:not(.layout7-toss-demo) #ccL7 .over-ribbon{gap:0!important;height:100%;align-self:center;}
-body.layout8-active:not(.layout7-toss-demo) #ccL7 .over-caption{display:none!important;}
-body.layout8-active:not(.layout7-toss-demo) #ccL7 .over-runs{display:none!important;}
-body.layout8-active:not(.layout7-toss-demo) #ccL7 .bowling .balls>.ball{flex:0 0 auto!important;width:min(calc(38 * var(--u)),calc((100% - (var(--l8-count,6) - 1) * 3px) / var(--l8-count,6)))!important;height:auto!important;aspect-ratio:1!important;font-size:calc(21 * var(--u))!important;}
+body.layout8-active:not(.layout7-toss-demo) #ccL7 .over-ribbon{gap:calc(9 * var(--u))!important;height:100%;align-self:center;align-items:center!important;justify-content:flex-start!important;}
+body.layout8-active:not(.layout7-toss-demo) #ccL7 .bowling .balls{flex:1 1 0!important;justify-content:flex-start!important;align-items:center!important;width:auto;max-width:100%!important;overflow-x:auto!important;overflow-y:hidden!important;scrollbar-width:none;}
+body.layout8-active:not(.layout7-toss-demo) #ccL7 .bowling .balls::-webkit-scrollbar{display:none;}
+body.layout8-active:not(.layout7-toss-demo) #ccL7 .over-caption{display:flex!important;font-size:calc(16 * var(--u));line-height:1.05;}
+body.layout8-active:not(.layout7-toss-demo) #ccL7 .over-caption .over-runs{display:block!important;font-size:calc(15 * var(--u));}
+body.layout8-active:not(.layout7-toss-demo) #ccL7 .bowling .balls>.ball{flex:0 0 auto!important;width:calc(38 * var(--u))!important;height:calc(38 * var(--u))!important;aspect-ratio:1!important;font-size:calc(21 * var(--u))!important;}
 body.layout8-active:not(.layout7-toss-demo) #ccL7 .bowling .balls>.ball.dot{font-size:0!important;}
 body.layout8-active:not(.layout7-toss-demo) #ccL7 .bowling .balls>.ball.dot::before{display:none;}
 body.layout8-active:not(.layout7-toss-demo) #ccL7 .board>.scorebox{left:32%!important;width:36%!important;top:-14%!important;height:124%!important;display:grid!important;grid-template-columns:26% 48% 26%;grid-template-rows:69% 31%;padding:0 calc(40 * var(--u))!important;gap:0!important;overflow:visible!important;background:none!important;border-radius:0!important;isolation:isolate;}
@@ -4962,7 +4964,6 @@ if(layout8Selected){
  if(label){const caption=document.createElement('small');caption.textContent=label;wrap.append(caption);}
  const value=document.createElement('span');value.id='ccL7_'+id;wrap.append(value);box.append(wrap);
  }
- const ribbon=document.querySelector('#ccL7 .over-ribbon');ribbon.append(document.getElementById('ccL7_overRuns'));
  document.body.dataset.l8Theme=overlayTheme;
 }
 function fitL7Chase(){
@@ -5091,9 +5092,25 @@ function setBalls(arr,overs){
     chip.textContent=formatted.text;
     fragment.appendChild(chip);
   });
+  const previousScroll = layout8Selected ? root.scrollLeft : 0;
   root.replaceChildren(fragment);
-  if(layout8Selected)root.style.setProperty('--l8-count',String(Math.max(6,recent.length)));
-  if(animateIndex>=0) requestAnimationFrame(()=>animateL7UnclippedBall(root.children[animateIndex]));
+  if(layout8Selected){
+    const latest = root.lastElementChild;
+    const target = Math.max(0, root.scrollWidth-root.clientWidth);
+    root.scrollLeft = Math.min(previousScroll,target);
+    const smooth = animateIndex>=0 && target>root.scrollLeft && !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    root.scrollTo({left:target,behavior:smooth?'smooth':'instant'});
+    if(animateIndex>=0){
+      const started=performance.now();
+      const finish=()=>{
+        if(root.lastElementChild!==latest)return;
+        if(Math.abs(root.scrollLeft-target)>1 && performance.now()-started<450){requestAnimationFrame(finish);return;}
+        root.scrollLeft=target;
+        animateL7UnclippedBall(latest);
+      };
+      requestAnimationFrame(finish);
+    }
+  }else if(animateIndex>=0) requestAnimationFrame(()=>animateL7UnclippedBall(root.children[animateIndex]));
 }
 
 function render(data){const v=data?.values||data||{};const second=String(data?.isSecondInningsStarted??v.isSecondInningsStarted??'').toLowerCase()==='true'||v.isSecondInningsStarted===1;const bat=second?'t2':'t1',bowl=second?'t1':'t2';const batting=get(v,bat+'Name','BATTING'),bowling=get(v,bowl+'Name','BOWLING');
