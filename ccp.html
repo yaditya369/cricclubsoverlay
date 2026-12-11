@@ -3204,8 +3204,10 @@ document.querySelectorAll('.l4-svg-panels linearGradient stop').forEach(stop => 
 // Layout and theme are independent query parameters.
 // layout=1 preserves the original design; layout=2 uses the reference broadcast layout.
 const requestedLayout = (params.get("layout") || "7").trim().toLowerCase();
-const overlayLayout = ["2", "3", "4", "5", "7"].includes(requestedLayout) ? requestedLayout : "1";
+const layout8Selected = requestedLayout === "8";
+const overlayLayout = layout8Selected ? "7" : ["2", "3", "4", "5", "7"].includes(requestedLayout) ? requestedLayout : "1";
 document.body.classList.toggle("layout7-active",overlayLayout==="7");
+document.body.classList.toggle("layout8-active",layout8Selected);
 const requestedTheme = (params.get("theme") || "mh").trim().toLowerCase();
 const overlayTheme = ["blue", "graphite", "red", "mh"].includes(requestedTheme) ? requestedTheme : "mh";
 document.querySelector(".overlay").classList.toggle("layout2", ["2", "3", "4", "5", "7"].includes(overlayLayout));
@@ -4892,6 +4894,28 @@ if(!new URLSearchParams(location.search).has('demo'))document.documentElement.cl
 /* Layout 7 only: keep full chase and RRR text within existing score capsule. */
 #ccL7 .board>.scorebox>.meta>.chase{max-width:100%!important;min-width:0!important;font-size:11px;letter-spacing:-.2px;white-space:nowrap!important;text-overflow:clip!important;overflow:visible!important;}
 #ccL7 .board>.scorebox>.meta{overflow:hidden!important;}
+
+/* Layout 8 visual skin: same live DOM and presentation state as Layout 7. */
+body.layout8-active #ccL7{--l8-hi:145,28,49;--l8-lo:48,5,16;--l8-gold:#d8b477;}
+body.layout8-active[data-l8-theme="blue"] #ccL7{--l8-hi:35,83,145;--l8-lo:9,24,54}
+body.layout8-active[data-l8-theme="graphite"] #ccL7{--l8-hi:75,80,90;--l8-lo:19,23,30}
+body.layout8-active[data-l8-theme="red"] #ccL7{--l8-hi:190,30,40;--l8-lo:65,4,12}
+body.layout8-active #ccL7 .board{background:linear-gradient(rgba(var(--l8-hi),var(--opacity)),rgba(var(--l8-lo),var(--opacity)))!important;border:1px solid var(--l8-gold);border-radius:32px!important;}
+body.layout8-active:not(.layout7-toss-demo) #ccL7 .board>.batters{left:8%!important;width:25%!important;top:5px!important;height:50px!important;}
+body.layout8-active:not(.layout7-toss-demo) #ccL7 .board>.bowling{left:67%!important;width:25%!important;top:0!important;height:60px!important;}
+body.layout8-active:not(.layout7-toss-demo) #ccL7 .board>.scorebox{left:33%!important;width:34%!important;top:-19px!important;height:84px!important;display:block!important;padding:0!important;overflow:visible!important;background:none!important;border-radius:0!important;isolation:isolate;}
+body.layout8-active #ccL7 .scorebox::before,body.layout8-active #ccL7 .scorebox::after{content:"";position:absolute;inset:0;clip-path:polygon(0 0,100% 0,91% 100%,9% 100%);z-index:-2;background:linear-gradient(#fff0bf,#b48a4d,#eed3a0);}
+body.layout8-active #ccL7 .scorebox::after{inset:2px;z-index:-1;background:linear-gradient(rgba(var(--l8-hi),var(--opacity)),rgba(var(--l8-lo),var(--opacity)));}
+body.layout8-active #ccL7 .scorebox>.score{position:absolute!important;left:27%;width:46%!important;top:17px;line-height:39px;text-align:center;font-size:clamp(18px,3vw,42px)!important;color:#fff0cf;}
+body.layout8-active #ccL7 .scorebox>.meta{position:absolute!important;left:10%;width:80%;bottom:3px;height:20px;display:block!important;overflow:visible!important;}
+body.layout8-active #ccL7 .scorebox .overs{display:none!important;}
+body.layout8-active #ccL7 .scorebox .chase{display:block!important;width:100%;height:20px!important;line-height:20px!important;padding:0 4px!important;border-radius:0!important;background:linear-gradient(#f4dba5,#c49b5c)!important;color:#321a10!important;text-align:center;overflow:hidden!important;}
+body.layout8-active #ccL7 .l8-team{position:absolute;top:-17px;left:13%;width:74%;height:23px;display:flex;align-items:center;justify-content:center;background:linear-gradient(rgba(var(--l8-hi),var(--opacity)),rgba(var(--l8-lo),var(--opacity)));border:1px solid var(--l8-gold);border-radius:5px 5px 9px 9px;color:#ffe7ba;font-size:clamp(9px,1.25vw,18px);font-weight:900;padding:0 5px;}
+body.layout8-active #ccL7 .l8-team span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+body.layout8-active #ccL7 .l8-over,body.layout8-active #ccL7 .l8-rr{position:absolute;top:17px;width:24%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-weight:900;font-size:clamp(12px,1.7vw,23px);line-height:1;}
+body.layout8-active #ccL7 .l8-over{left:4%;border-right:1px solid #d8b47766}body.layout8-active #ccL7 .l8-rr{right:4%;border-left:1px solid #d8b47766}
+body.layout8-active #ccL7 .l8-over small,body.layout8-active #ccL7 .l8-rr small{font-size:clamp(7px,.8vw,11px);color:#ffe7ba;white-space:nowrap;}
+body.layout8-active #ccL7 .batter.striker{background:linear-gradient(90deg,rgba(var(--l8-hi),var(--opacity)),rgba(var(--l8-lo),var(--opacity)))!important;}
 </style>
 <style id="cc-l7-zoom-unclipped-v3">
 /* The animated copy lives under BODY, outside the clipped score ribbon. */
@@ -4908,8 +4932,18 @@ html body #ccL7 .bowling .balls > .ball.delivery-zoom-in {animation:none!importa
 @media(prefers-reduced-motion:reduce){.cc-l7-zoom-float{animation:none!important}}
 </style>
 <script id="layout7-direct-runtime-v2">(function(){
+if(layout8Selected){
+ const box=document.querySelector('#ccL7 .scorebox');
+ for(const [id,cls,label] of [['l8Team','l8-team',''],['l8Over','l8-over','OVERS'],['l8RR','l8-rr','RUN RATE']]){
+ const wrap=document.createElement('div');wrap.className=cls;
+ if(label){const caption=document.createElement('small');caption.textContent=label;wrap.append(caption);}
+ const value=document.createElement('span');value.id='ccL7_'+id;wrap.append(value);box.append(wrap);
+ }
+ document.body.dataset.l8Theme=overlayTheme;
+}
 function fitL7Chase(){
   const el=document.getElementById('ccL7_chase');if(!el)return;
+  if(layout8Selected){const width=el.clientWidth;el.style.transform='none';el.style.letterSpacing='0';let size=Math.min(16,Math.max(10,innerWidth*.012));el.style.fontSize=size+'px';while(size>7&&el.scrollWidth>width){size-=.5;el.style.fontSize=size+'px';}return;}
   el.style.fontSize='11px';el.style.letterSpacing='-.2px';el.style.transform='none';
   const parent=el.parentElement;if(!parent)return;
   const available=Math.max(0,parent.clientWidth-2);
@@ -5040,7 +5074,7 @@ function setBalls(arr,overs){
 function render(data){const v=data?.values||data||{};const second=String(data?.isSecondInningsStarted??v.isSecondInningsStarted??'').toLowerCase()==='true'||v.isSecondInningsStarted===1;const bat=second?'t2':'t1',bowl=second?'t1':'t2';const batting=get(v,bat+'Name','BATTING'),bowling=get(v,bowl+'Name','BOWLING');
 // Prefer the exact team shortcode supplied by CricClubs; derive initials only as fallback.
 const teamCode=(side,name)=>{const keys=[side+'Code',side+'code',side+'CODE',side+'shortcode',side+'ShortCode',side+'Shortcode',side+'shortCode',side+'ShortName',side+'shortName',side+'Abbreviation',side+'Abbr'];for(const obj of [v,data]){if(!obj||typeof obj!=='object')continue;for(const key of keys){const value=obj[key];if(value!=null&&String(value).trim())return String(value).trim();}}return abbr(name)};
-$('teamBat').textContent=teamCode(bat,batting);$('teamBowl').textContent=teamCode(bowl,bowling);$('score').textContent=get(v,bat+'Total','0')+'/'+get(v,bat+'Wickets','0');const overs=get(v,bat+'Overs','0.0');const currentRR=get(v,bat+'RR','—');$('overs').textContent='Overs '+overs+' · RR '+currentRR;let info='RR '+currentRR;
+if(layout8Selected){$('l8Team').textContent=batting;$('l8Team').title=batting;$('l8Over').textContent=get(v,bat+'Overs','0.0');$('l8RR').textContent=get(v,bat+'RR','—');}$('teamBat').textContent=teamCode(bat,batting);$('teamBowl').textContent=teamCode(bowl,bowling);$('score').textContent=get(v,bat+'Total','0')+'/'+get(v,bat+'Wickets','0');const overs=get(v,bat+'Overs','0.0');const currentRR=get(v,bat+'RR','—');$('overs').textContent='Overs '+overs+' · RR '+currentRR;let info='RR '+currentRR;
 if(!second){
   const parts=String(overs).split('.');
   const used=Number(parts[0])*6+Number(parts[1]||0);
@@ -5074,7 +5108,7 @@ body.layout7-toss-demo #ccL7 .board>.team .logo{background:linear-gradient(#ad14
 <script id="layout7-offline-toss-preview">
 (async function(){
   const query=new URLSearchParams(location.search);
-  if((query.get('layout')||'7')!=='7')return;
+  if(!['7','8'].includes(query.get('layout')||'7'))return;
   const demoToss=query.get('demo')==='toss';
   const root=document.getElementById('ccL7');if(!root)return;
   if(demoToss)document.body.classList.add('layout7-toss-demo');
