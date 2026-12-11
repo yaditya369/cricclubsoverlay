@@ -5700,81 +5700,14 @@ body.theme-blue-active #freshEOO.cc-new-summary .cc-new-scorecard{--ns-main:#20b
 </script>
 
 
-<!-- Layout 7 footer rearrangement: batters left / score centered / bowler right. -->
-<style id="cc-l7-centered-score-layout-v1">
-/* Only Layout 7; leave all scoring, animations, summary and other layouts untouched. */
-body.layout7-active #ccL7 .board > .batters {
-  left:9%!important; width:27%!important; top:5px!important; height:50px!important;
-  box-sizing:border-box!important; overflow:hidden!important;
-}
-body.layout7-active #ccL7 .board > .scorebox {
-  left:36%!important; width:27%!important; top:5px!important; height:50px!important;
-  box-sizing:border-box!important; z-index:4!important;
-  padding:2px 8px!important; gap:5px!important;
-}
-body.layout7-active #ccL7 .board > .bowling {
-  left:64%!important; width:28%!important; top:0!important; height:60px!important;
-  box-sizing:border-box!important;
-}
-/* Striker gradient faces into the left edge, not the center score capsule. */
-body.layout7-active #ccL7 .board > .batters .batter {
-  padding-left:8px!important; padding-right:8px!important;
-}
-body.layout7-active #ccL7 .board > .batters .batter.striker {
-  border-radius:var(--junction,12px)!important;
-}
-body.layout7-active #ccL7 .board > .scorebox > .score {
-  font-size:clamp(20px,2.5vw,36px)!important;
-}
-body.layout7-active #ccL7 .board > .scorebox > .meta > .overs {
-  font-size:clamp(11px,1.2vw,17px)!important;
-}
-/* In narrow landscape, allow the existing chase text fitting logic to work. */
-@media(max-width:800px){
-  body.layout7-active #ccL7 .board > .batters{left:8.5%!important;width:27.5%!important}
-  body.layout7-active #ccL7 .board > .scorebox{left:36%!important;width:28%!important;padding:2px 5px!important;gap:3px!important}
-  body.layout7-active #ccL7 .board > .bowling{left:64.5%!important;width:27.5%!important}
-  body.layout7-active #ccL7 .board > .scorebox > .score{font-size:clamp(19px,2.5vw,28px)!important}
-}
-</style>
 
-<!-- Layout 7 v2: equalized columns and consistent gutters, CSS-only. -->
-<style id="cc-l7-even-spacing-v2">
-/* Reserve 8% for each team badge, then three non-overlapping content columns.
-   A 1% gutter separates the batters/score and score/bowling sections. */
-body.layout7-active #ccL7 .board > .batters {
- left:8.5%!important;width:27%!important;top:5px!important;height:50px!important;
- padding:0 8px!important;box-sizing:border-box!important;
-}
-body.layout7-active #ccL7 .board > .scorebox {
- left:36.5%!important;width:27%!important;top:5px!important;height:50px!important;
- padding:2px 9px!important;gap:6px!important;box-sizing:border-box!important;
-}
-body.layout7-active #ccL7 .board > .bowling {
- left:64.5%!important;width:27%!important;top:0!important;height:60px!important;
- padding:2px 9px!important;box-sizing:border-box!important;
-}
-body.layout7-active #ccL7 .board > .batters .batter {padding-left:8px!important;padding-right:8px!important;}
-body.layout7-active #ccL7 .board > .scorebox > .score {font-size:clamp(20px,2.45vw,34px)!important;}
-/* Let long text shrink within its allocated section rather than cross a divider. */
-body.layout7-active #ccL7 .board > .batters,
-body.layout7-active #ccL7 .board > .scorebox,
-body.layout7-active #ccL7 .board > .bowling {min-width:0!important;}
-@media(max-width:800px){
- body.layout7-active #ccL7 .board > .batters {left:8%!important;width:27.5%!important;padding:0 4px!important;}
- body.layout7-active #ccL7 .board > .scorebox {left:36%!important;width:28%!important;padding:2px 5px!important;gap:3px!important;}
- body.layout7-active #ccL7 .board > .bowling {left:64.5%!important;width:27.5%!important;padding:2px 5px!important;}
-}
-</style>
 
-<!-- Layout 7: champagne-gold outline on centered score capsule only. -->
-<style id="cc-l7-center-gold-outline">
-body.layout7-active #ccL7 .board > .scorebox {
-  border: 2px solid #D9AD57 !important;
-  border-radius: 22px !important;
-  box-shadow: 0 0 0 1px rgba(89,48,13,.24), inset 0 0 8px rgba(217,173,87,.09) !important;
-}
-</style>
+
+
+
+
+
+
 
 <style id="cc-baseline-bronze-bowling">
 #freshEOO.cc-new-summary .cc-new-scorecard.ns-red-batting .ns-panel.ns-bowling {
@@ -5814,14 +5747,14 @@ function map(snap,over,second){const chart=snap?.overAndWorm;if(!chart)return fa
  function demoPartial(i,k){return String(finalOvers[i]).includes('.')&&k===Math.ceil(Number(finalOvers[i]));}
  function chartHeight(){const tile=document.querySelector("#ccMatchCharts .chart-tile");if(!tile||!tile.clientWidth||!tile.clientHeight)return Math.max(280,Math.min(520,1000*innerHeight*.57/(innerWidth*.94)));const legend=tile.querySelector('.chart-footer'),inside=tile.closest('#ccMatchCharts').classList.contains('cc-legend-inside');return Math.max(180,1000*(tile.clientHeight-(inside||!legend?0:legend.offsetHeight+6))/tile.clientWidth);}
  function graphic(bar,limit){
-  const W=1000,H=chartHeight(),L=53,R=18,T=bar?18:34,B=42,pw=W-L-R,ph=H-T-B;
+  const W=1000,H=chartHeight(),L=96,R=24,T=bar?18:34,B=64,pw=W-L-R,ph=H-T-B;
   const series=history.map(m=>Array.from(m).filter(([k])=>k<=limit).sort((a,b)=>a[0]-b[0]));
   const values=series.map((s,i)=>bar?s.filter(([k,r])=>k>0).map(([k,r])=>[k,barRuns[i].get(k)]):s);
   const peak=Math.max(0,...values.flat().map(p=>p[1])),rawStep=Math.max(1,peak)*1.15/4,unit=10**Math.floor(Math.log10(rawStep)),barStep=([1,2,2.5,3,4,5,6,8,10].find(n=>n*unit>=rawStep)||10)*unit; const ymax=bar?barStep*4:Math.max(100,50*(Math.floor(peak/45)+1)),ticks=bar?4:(ymax%100===0?4:5),step=ymax/ticks;
   const x=k=>L+pw*k/limit,y=r=>T+ph*(1-r/ymax), sweep=Math.min(1800,barDuration*.55);let out='';
   for(let j=0;j<=ticks;j++){const r=j*step;out+=`<path d="M${L} ${y(r)}H${W-R}" stroke="#ffffff50"/><text x="${L-9}" y="${y(r)+5}" text-anchor="end">${r}</text>`;}
-  const stride=Math.max(1,Math.ceil(limit/25));for(let k=bar?1:0;k<=limit;k++)if(k%stride===0||k===limit)out+=`<text x="${x(bar?k-.5:k)}" y="${H-20}" text-anchor="middle">${k}</text>`;
-  if(!bar)for(let k=0;k<=limit;k+=stride)out+=`<path d="M${x(k)} ${T}V${y(0)}" stroke="#ffffff36"/>`;out+=`<path d="M${L} ${T}V${y(0)}H${W-R}" stroke="#ddd" fill="none" stroke-width="1.5"/><text transform="translate(15 ${T+ph/2}) rotate(-90)" text-anchor="middle">RUNS</text>`; const axes=out;out='';
+  const stride=Math.max(1,Math.ceil(limit/25));for(let k=bar?1:0;k<=limit;k++)if(k%stride===0||k===limit)out+=`<text x="${x(bar?k-.5:k)}" y="${H-B+23}" text-anchor="middle">${k}</text>`;
+  if(!bar)for(let k=0;k<=limit;k+=stride)out+=`<path d="M${x(k)} ${T}V${y(0)}" stroke="#ffffff36"/>`;out+=`<path d="M${L} ${T}V${y(0)}H${W-R}" stroke="#ddd" fill="none" stroke-width="1.5"/><text transform="translate(15 ${T+ph/2}) rotate(-90)" text-anchor="middle" dominant-baseline="middle" font-weight="bold">RUNS</text>`; const axes=out;out='';
   values.forEach((s,i)=>{if(!s.some(([k])=>k>0))return;const x=k=>L+pw*((!bar&&demoPartial(i,k))?Math.floor(Number(finalOvers[i]))+Number(String(finalOvers[i]).split('.')[1])/6:k)/limit;const c=colors[i],wk=k=>overWickets[i].get(k)||0;
    if(bar){const slot=pw/limit,w=slot*.40,marker=Math.min(8,w*.45);for(const [k,r] of s){const center=L+slot*(k-.5)+(i?1:-1)*slot*.24,delay=(k-1)*sweep/limit,base=y(0),height=base-y(r);out+=`<g class="cc-bar-unit" transform="translate(${center} ${base})" data-over="${k}" data-team="${i}"><rect class="cc-over-bar" x="${-w/2}" y="${-height}" width="${w}" height="${height}" rx="1.5" fill="url(#ccMetal${i})"><animate attributeName="y" from="0" to="${-height}" begin="${delay}ms" dur="650ms" fill="freeze" calcMode="spline" keyTimes="0;1" keySplines=".25 .1 .25 1"/><animate attributeName="height" from="0" to="${height}" begin="${delay}ms" dur="650ms" fill="freeze" calcMode="spline" keyTimes="0;1" keySplines=".25 .1 .25 1"/>${delay>0?`<set attributeName="visibility" to="hidden" begin="0s" dur="${delay}ms"/>`:""}</rect><g class="chart-dot" style="--delay:${delay+420}ms">${Array.from({length:wk(k)},(_,j)=>`<circle cx="0" cy="${-marker-2-j*(2*marker+1)}" r="${marker}" fill="${i?'#805237':'#850811'}" stroke="white"/><text x="0" y="${-marker-2-j*(2*marker+1)+marker*.35}" font-size="${marker*1.15}" text-anchor="middle" fill="white">W</text>`).join('')}</g></g>`;}}
    else{out+=`<g clip-path="url(#ccWormReveal${i})">`;let groups=[],g=[];for(const p of s){if(g.length&&(p[0]!==g[g.length-1][0]+1||p[1]<g[g.length-1][1])){groups.push(g);g=[];}g.push(p);}if(g.length)groups.push(g);
@@ -5832,17 +5765,17 @@ function map(snap,over,second){const chart=snap?.overAndWorm;if(!chart)return fa
 
    }
   });
-  return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="${bar?'Runs per over':'Cumulative runs'}" font-size="19" fill="#eee"><defs><linearGradient id="ccBadge0" x2="0" y2="1"><stop stop-color="#d82b49"/><stop offset=".45" stop-color="#81091f"/><stop offset=".5" stop-color="#39050e"/><stop offset="1" stop-color="#9e1029"/></linearGradient><linearGradient id="ccBadge1" x2="0" y2="1"><stop stop-color="#d8a17c"/><stop offset=".45" stop-color="#946344"/><stop offset=".5" stop-color="#382318"/><stop offset="1" stop-color="#805237"/></linearGradient>${colors.map((c,i)=>`<linearGradient id="ccMetal${i}"><stop stop-color="${i?'#815337':'#850811'}"/><stop offset=".4" stop-color="${i?'#f5cca7':'#ff8190'}"/><stop offset=".7" stop-color="${c}"/><stop offset="1" stop-color="${i?'#946343':'#9a0c29'}"/></linearGradient>`).join('')}${bar?'':[0,1].map(i=>{const last=values[i][values[i].length-1]?.[0]||0;return `<clipPath id="ccWormReveal${i}"><rect x="${L-8}" y="0" width="0" height="${H}"><animate attributeName="width" from="0" to="${pw*last/limit+25}" begin="${450+i*1800}ms" dur="1800ms" fill="freeze"/></rect></clipPath>`;}).join('')}</defs>${axes}${out}<text x="${W/2}" y="${H-2}" text-anchor="middle">OVERS</text></svg>`;
+  return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="${bar?'Runs per over':'Cumulative runs'}" font-size="19" fill="#eee"><defs><linearGradient id="ccBadge0" x2="0" y2="1"><stop stop-color="#d82b49"/><stop offset=".45" stop-color="#81091f"/><stop offset=".5" stop-color="#39050e"/><stop offset="1" stop-color="#9e1029"/></linearGradient><linearGradient id="ccBadge1" x2="0" y2="1"><stop stop-color="#d8a17c"/><stop offset=".45" stop-color="#946344"/><stop offset=".5" stop-color="#382318"/><stop offset="1" stop-color="#805237"/></linearGradient>${colors.map((c,i)=>`<linearGradient id="ccMetal${i}"><stop stop-color="${i?'#815337':'#850811'}"/><stop offset=".4" stop-color="${i?'#f5cca7':'#ff8190'}"/><stop offset=".7" stop-color="${c}"/><stop offset="1" stop-color="${i?'#946343':'#9a0c29'}"/></linearGradient>`).join('')}${bar?'':[0,1].map(i=>{const last=values[i][values[i].length-1]?.[0]||0;return `<clipPath id="ccWormReveal${i}"><rect x="${L-8}" y="0" width="0" height="${H}"><animate attributeName="width" from="0" to="${pw*last/limit+25}" begin="${450+i*1800}ms" dur="1800ms" fill="freeze"/></rect></clipPath>`;}).join('')}</defs>${axes}${out}<text x="${L+pw/2}" y="${H-9}" text-anchor="middle" font-weight="bold">OVERS</text></svg>`;
  }
  function paintBars(canvas,limit){
- const W=1000,H=chartHeight(),L=53,R=18,B=55,slot=(W-L-R)/limit,w=slot*.40,marker=Math.min(8,w*.45),base=H-B;
+ const W=1000,H=chartHeight(),L=96,R=24,B=64,slot=(W-L-R)/limit,w=slot*.40,marker=Math.min(8,w*.45),base=H-B;
  const units=barRuns.flatMap((m,i)=>Array.from(m,([k,r])=>({k,r,i,count:overWickets[i].get(k)||0,center:L+slot*(k-.5)+(i?1:-1)*slot*.24})).filter(u=>u.k<=limit));
  const peak=Math.max(0,...units.map(u=>u.r)),raw=Math.max(1,peak)*1.15/4,unit=10**Math.floor(Math.log10(raw)),step=([1,2,2.5,3,4,5,6,8,10].find(n=>n*unit>=raw)||10)*unit,ymax=step*4;
  const T=Math.min(base-40,Math.max(18,...units.map(u=>u.count*(2*marker+1)+8))),ph=base-T,y=r=>base-ph*r/ymax;
  canvas.width=W*2;canvas.height=Math.round(H*2);canvas.style.aspectRatio=`${W}/${H}`;const c=canvas.getContext('2d');if(!c)throw new Error("Canvas context unavailable");c.scale(2,2);const start=performance.now(),sweep=Math.min(1800,barDuration*.55);
  function frame(now){if(!canvas.isConnected)return;c.clearRect(0,0,W,H);c.font='19px Arial';c.fillStyle='#eee';c.textAlign='right';c.textBaseline='middle';c.lineWidth=1;
  for(let j=0;j<=4;j++){const yy=y(j*step);c.strokeStyle='#ffffff50';c.beginPath();c.moveTo(L,yy);c.lineTo(W-R,yy);c.stroke();c.fillText(String(j*step),L-9,yy);}
- c.strokeStyle='#ddd';c.beginPath();c.moveTo(L,T);c.lineTo(L,base);c.lineTo(W-R,base);c.stroke();c.textAlign='center';const stride=Math.max(1,Math.ceil(limit/25));for(let k=1;k<=limit;k++)if(k%stride===0||k===limit)c.fillText(String(k),L+slot*(k-.5),base+16);c.fillText('OVERS',W/2,H-10);c.save();c.translate(15,T+ph/2);c.rotate(-Math.PI/2);c.fillText('RUNS',0,0);c.restore();
+ c.strokeStyle='#ddd';c.beginPath();c.moveTo(L,T);c.lineTo(L,base);c.lineTo(W-R,base);c.stroke();c.textAlign='center';const stride=Math.max(1,Math.ceil(limit/25));for(let k=1;k<=limit;k++)if(k%stride===0||k===limit)c.fillText(String(k),L+slot*(k-.5),base+16);c.save();c.font='bold 19px Arial';c.fillText('OVERS',L+(W-L-R)/2,H-13);c.translate(15,T+ph/2);c.rotate(-Math.PI/2);c.fillText('RUNS',0,0);c.restore();
  for(const u of units){const t=Math.max(0,Math.min(1,(now-start-(u.k-1)*sweep/limit)/650));if(!t)continue;const h=(base-y(u.r))*(1-(1-t)**3),top=base-h,x=u.center;const g=c.createLinearGradient(x-w/2,0,x+w/2,0);(u.i?['#815337','#f5cca7','#cd956c','#946343']:['#850811','#ff8190','#ef2348','#9a0c29']).forEach((v,j)=>g.addColorStop([0,.4,.7,1][j],v));c.fillStyle=g;c.fillRect(x-w/2,top,w,h);for(let j=0;j<u.count;j++){const cy=top-marker-2-j*(2*marker+1);c.beginPath();c.arc(x,cy,marker,0,Math.PI*2);c.fillStyle=u.i?'#805237':'#850811';c.fill();c.strokeStyle='white';c.stroke();c.fillStyle='white';c.font=`${marker*1.15}px Arial`;c.fillText('W',x,cy);}}
  if(now-start<sweep+650)requestAnimationFrame(frame);
  }frame(start+1);
@@ -5945,35 +5878,7 @@ body.cc-xi-active #ccL7,body.cc-xi-active #layout7Frame{visibility:hidden!import
 #ccTossXI .xi-leader{color:#ffdc76;font-weight:bold;}
 #ccTossXI .xi-role{background:#dbb96c;color:#26131a;border-radius:3px;padding:1px 6px;white-space:nowrap;}
 </style>
-<style id="cc-l7-compact-raised-score">
-/* Shared live Layout 7 palette; center stops are 75% of board RGB. */
-body.layout7-active #ccL7 {--l7-top:211,14,28;--l7-mid:124,4,17;--l7-bottom:66,2,12;--l7-center-top:158,11,21;--l7-center-mid:93,3,13;--l7-center-bottom:50,2,9;}
-body.layout7-active.theme-blue-active #ccL7 {--l7-top:32,115,190;--l7-mid:15,48,88;--l7-bottom:7,24,48;--l7-center-top:24,86,143;--l7-center-mid:11,36,66;--l7-center-bottom:5,18,36;}
-body.layout7-active.theme-graphite-active #ccL7 {--l7-top:82,91,105;--l7-mid:43,49,59;--l7-bottom:23,27,33;--l7-center-top:62,68,79;--l7-center-mid:32,37,44;--l7-center-bottom:17,20,25;}
-body.layout7-active #ccL7 .board {background:linear-gradient(180deg,rgba(var(--l7-top),var(--overlay-opacity,.8)),rgba(var(--l7-mid),var(--overlay-opacity,.8)) 65%,rgba(var(--l7-bottom),var(--overlay-opacity,.8)))!important;}
 
-body.layout7-active #ccL7 .board > .scorebox {
- top:-9px!important;height:69px!important;flex-direction:column!important;
- justify-content:center!important;align-items:center!important;gap:1px!important;
- padding:3px 7px!important;border-radius:17px!important;
- background:linear-gradient(180deg,rgba(var(--l7-center-top),var(--overlay-opacity,.8)),rgba(var(--l7-center-mid),var(--overlay-opacity,.8)) 65%,rgba(var(--l7-center-bottom),var(--overlay-opacity,.8))) padding-box!important;
- border:2px solid #d9ad57!important;
-}
-body.layout7-active #ccL7 .board > .scorebox > .score {
- flex:0 0 auto!important;font-size:clamp(22px,2.5vw,29px)!important;line-height:1!important;text-align:center!important;
-}
-body.layout7-active #ccL7 .board > .scorebox > .meta {
- flex:0 0 auto!important;width:100%!important;gap:2px!important;overflow:hidden!important;
-}
-body.layout7-active #ccL7 .board > .scorebox > .meta > .overs {
- font-size:clamp(9px,1.1vw,12px)!important;line-height:1!important;text-align:center!important;
-}
-body.layout7-active #ccL7 .board > .scorebox > .meta > .chase {
- box-sizing:border-box!important;width:100%!important;background:transparent!important;
- border-radius:0!important;border-top:1px solid rgba(230,190,118,.6)!important;
- padding:2px 0 0!important;line-height:1.05!important;text-align:center!important;
-}
-</style>
 
 <style>body.layout7-active.cc-eoo-active:not(:has(#freshEOO.visible)):not(.cc-chart-active) #ccL7,body.layout7-active.cc-eoo-active:not(:has(#freshEOO.visible)):not(.cc-chart-active) #layout7Frame{transform:none!important;opacity:1!important;visibility:visible!important;}</style><script>(function(){if(overlayLayout!=='7')return;setInterval(()=>{const b=document.body,e=document.getElementById('freshEOO'),c=document.getElementById('ccMatchCharts');if(!e?.classList.contains('visible'))b.classList.remove('cc-eoo-active','cc-eoo-leaving');if(!c||c.style.visibility==='hidden')b.classList.remove('cc-chart-active');},500);})();</script>
 
