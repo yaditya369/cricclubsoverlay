@@ -3689,9 +3689,14 @@ function observeNativeMatchState(data,v,second,t1,t2,preMatch,onBreak,isFinished
     result:String(textField(data,v,["result","matchResult"])||"")};
   const old=previousMatchSnapshot;
   previousMatchSnapshot=snap;
-  if (!old) return; // Seed initial state silently, like CricBay.
+  if (!old && !isFinished) return; // Seed live state silently.
   const base={innings,over:String(t.overs),score:String(t.total),
     wickets:Number(t.wickets),battingTeam:String(t.name||"")};
+  if(!old){
+    emitNativeEvent("MATCH_ENDED",{...base,result:snap.result},"MATCH_ENDED");
+    if(snap.pom)emitNativeEvent("POM_SUBMITTED",{playerName:snap.pom},"POM_SUBMITTED");
+    return;
+  }
   if(toss && toss !== old.toss) {
     const winnerMatch=toss.match(/^(.+?) won the toss/i);
     const decisionMatch=toss.match(/(?:elected|chose|choose|opted) to (bat|bowl|field)/i);
@@ -3819,7 +3824,14 @@ function postMatchMessage(data,v) {
   const pom=textField(data,v,["playerOfMatch","playerOfTheMatch","pomName","manOfTheMatch"]) || urlParam("pom");
   return [result,pom?`POM: ${pom}`:""].filter(Boolean).join(" · ");
 }
+function ccFinalPollingComplete(data,v){
+  if(!cricclubsPom(data,v))return false;
+  if(!finalMatchSummaryEnabled||params.get('matchSummary')==='0')return true;
+  return document.body.classList.contains('cc-final-summary-active') || !window.AndroidBridge || Date.now()-ccFinalWaitStarted>=25000;
+}
+let ccFinalWaitStarted=0;
 function showFinalMatchResult(data,v,t1,t2){
+  if(!ccFinalWaitStarted)ccFinalWaitStarted=Date.now();
   const panel=$("finalMatchResult");
   const setText=(id,value)=>$(id).textContent=String(value??"");
   [t1,t2].forEach((t,i)=>{
@@ -3837,7 +3849,7 @@ function showFinalMatchResult(data,v,t1,t2){
   const pom=cricclubsPom(data,v)||urlParam("pom");
   setText("mrPom",pom?`Player of the Match: ${pom}`:"");
   panel.hidden=false;
-  if(window.ccRenderMatchSummary?.(data,v,t1,t2)){panel.hidden=true;return;}
+  if(window.ccRenderMatchSummary?.(data,v,t1,t2)){panel.hidden=true;document.body.classList.remove("show-final-result");return;}
   const bottomOverlay=document.querySelector('.overlay');
   const reserve=bottomOverlay ? Math.ceil(bottomOverlay.getBoundingClientRect().height)+8 : 105;
   document.documentElement.style.setProperty('--result-bottom-reserve',reserve+'px');
@@ -4431,7 +4443,7 @@ function render(data){
     if (isFinished) {
       showSecondary(postMatchMessage(data,v));
       // Preserve the bottom result/footer while showing the centered result.
-      stopped = Boolean(cricclubsPom(data,v));
+      stopped = ccFinalPollingComplete(data,v);
       if (stopped && timer) clearTimeout(timer);
       return;
     }
@@ -4491,7 +4503,7 @@ function render(data){
   if(isFinished){
     showSecondary(postMatchMessage(data,v));
     if(powered) powered.style.display="inline";
-    stopped=Boolean(cricclubsPom(data,v));
+    stopped=ccFinalPollingComplete(data,v);
     if(stopped&&timer)clearTimeout(timer);
     return;
   }
@@ -5736,7 +5748,7 @@ body.theme-blue-active #freshEOO.cc-new-summary .cc-new-scorecard{--ns-main:#20b
 <script id="cc-optional-match-summary-logic">
 (function(){
   'use strict';
-  const enabled=new URLSearchParams(location.search).get('matchSummary')==='1'||new URLSearchParams(location.search).has('testEvent');
+  const enabled=new URLSearchParams(location.search).get('matchSummary')!=='0';
   let timer=null;
   const esc=x=>String(x??'—').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const num=x=>Number.isFinite(Number(x))?Number(x):null;
@@ -5997,11 +6009,11 @@ body #ccFinalSummary{position:fixed!important;z-index:20001;display:flex;flex-di
 #ccFinalSummary .ms-footer{display:flex;gap:var(--presentation-pad);min-height:12%;}#ccFinalSummary .ms-footer>div{flex:1;display:flex;flex-direction:column;justify-content:center;text-align:center;background:var(--presentation-red);border:1px solid #d9ad57;border-radius:6px;padding:4px;color:#ffdc76;font:bold clamp(11px,3vh,26px) Arial}#ccFinalSummary .ms-footer small{color:white;font:italic bold clamp(10px,2.4vh,20px) Arial}
 </style><script id="cc-final-summary-logic">
 (function(){let last=null,key='';const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));const n=x=>Number(x)||0;const ov=x=>String(x??'0').includes('.')?String(x):String(x??'0')+'.0';
-window.ccRenderMatchSummary=function(data,v,t1,t2){last=[data,v,t1,t2];try{const snap=window.ccGetFullScorecardSnapshot?.();const a=snap?.innings?.find(i=>i.inningsNumber==1),b=snap?.innings?.find(i=>i.inningsNumber==2);if(!a||!b||![a,b].every(i=>Array.isArray(i.batting)&&Array.isArray(i.bowling)))return false;if(![a,b].every((i,j)=>n(i.runs)===n([t1,t2][j].total)&&n(i.wickets)===n([t1,t2][j].wickets)&&overBalls(i.overs)===overBalls([t1,t2][j].overs)))return false;
+window.ccRenderMatchSummary=function(data,v,t1,t2){if(params.get('matchSummary')==='0')return false;last=[data,v,t1,t2];try{const snap=window.ccGetFullScorecardSnapshot?.();const a=snap?.innings?.find(i=>i.inningsNumber==1),b=snap?.innings?.find(i=>i.inningsNumber==2);if(!a||!b||![a,b].every(i=>Array.isArray(i.batting)&&Array.isArray(i.bowling)))return false;if(![a,b].every((i,j)=>n(i.runs)===n([t1,t2][j].total)&&n(i.wickets)===n([t1,t2][j].wickets)&&overBalls(i.overs)===overBalls([t1,t2][j].overs)))return false;
 const bat=i=>i.batting.filter(p=>!['DID_NOT_BAT','DNB'].includes(p.status)&&p.runs!=null&&p.balls!=null).slice().sort((x,y)=>n(y.runs)-n(x.runs)||n(y.strikeRate)-n(x.strikeRate)||n(x.battingPosition)-n(y.battingPosition)).slice(0,3);
 const bowl=i=>i.bowling.filter(p=>n(p.legalBalls)>0||overBalls(p.overs)>0||n(p.runsConceded)>0||n(p.wickets)>0).slice().sort((x,y)=>n(y.wickets)-n(x.wickets)||n(x.runsConceded)-n(y.runsConceded)||n(x.economy)-n(y.economy)).slice(0,3);
 const section=(label,players,batting)=>`<div class="ms-section"><h3>${label}</h3>${players.map(p=>`<div class="ms-row"><span>${esc(p.name)}</span><strong>${batting?`${esc(p.runs)} (${esc(p.balls)})${p.status==='NOT_OUT'?'<span class="ms-star"> *</span>':''}`:`${esc(p.wickets)}/${esc(p.runsConceded)} (${esc(ov(p.overs))})`}</strong></div>`).join('')}</div>`;
-const pom=cricclubsPom(data,v)||snap.result?.playerOfMatch?.name||'';const result=textField(data,v,['result','matchResult'])||snap.result?.resultText||'Match completed';const html=`<h2>MATCH SUMMARY</h2><div class="ms-grid">${[a,b].map((i,j)=>`<div class="ms-team"><div class="ms-score"><span>${esc([t1,t2][j].name)}</span><strong>${esc(i.runs)}/${esc(i.wickets)}<small>${esc(ov(i.overs))} OVERS</small></strong></div>${section('TOP BATTERS',bat(i),true)}${section('TOP BOWLERS',bowl(j?a:b),false)}</div>`).join('')}</div><div class="ms-footer"><div>${esc(result)}</div>${pom?`<div><small>PLAYER OF THE MATCH</small>${esc(pom)}</div>`:''}</div>`;let panel=document.getElementById('ccFinalSummary');if(!panel){panel=document.createElement('section');panel.id='ccFinalSummary';document.body.append(panel);}if(key!==html){panel.innerHTML=html;key=html;}panel.hidden=false;document.body.classList.add('cc-final-summary-active');document.getElementById('finalMatchResult').hidden=true;return true;}catch(e){console.warn('Match summary fallback',e);return false;}};
+const pom=cricclubsPom(data,v)||snap.result?.playerOfMatch?.name||'';const result=textField(data,v,['result','matchResult'])||snap.result?.resultText||'Match completed';const html=`<h2>MATCH SUMMARY</h2><div class="ms-grid">${[a,b].map((i,j)=>`<div class="ms-team"><div class="ms-score"><span>${esc([t1,t2][j].name)}</span><strong>${esc(i.runs)}/${esc(i.wickets)}<small>${esc(ov(i.overs))} OVERS</small></strong></div>${section('TOP BATTERS',bat(i),true)}${section('TOP BOWLERS',bowl(j?a:b),false)}</div>`).join('')}</div><div class="ms-footer"><div>${esc(result)}</div>${pom?`<div><small>PLAYER OF THE MATCH</small>${esc(pom)}</div>`:''}</div>`;let panel=document.getElementById('ccFinalSummary');if(!panel){panel=document.createElement('section');panel.id='ccFinalSummary';document.body.append(panel);}if(key!==html){panel.innerHTML=html;key=html;}panel.hidden=false;document.body.classList.add('cc-final-summary-active');document.body.classList.remove('show-final-result');document.getElementById('finalMatchResult').hidden=true;return true;}catch(e){console.warn('Match summary fallback',e);return false;}};
 const original=window.ccSetFullScorecardSnapshot;window.ccSetFullScorecardSnapshot=function(payload){const ok=original(payload);if(ok&&last)window.ccRenderMatchSummary(...last);return ok;};
 })();</script>
 <script id="cc-query-preview">
