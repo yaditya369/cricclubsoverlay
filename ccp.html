@@ -4900,18 +4900,18 @@ body.layout8-active:not(.layout7-toss-demo) #ccL7 .board{--u:min(.085vw,.102vh);
 body.layout8-active[data-l8-theme=blue] #ccL7 .board{--hi:35,83,145;--lo:9,24,54}
 body.layout8-active[data-l8-theme=graphite] #ccL7 .board{--hi:75,80,90;--lo:19,23,30}
 body.layout8-active[data-l8-theme=red] #ccL7 .board{--hi:190,30,40;--lo:65,4,12}
-body.layout8-active:not(.layout7-toss-demo) #ccL7 .board>.team{top:8%!important;height:84%!important;width:9%!important;padding:0!important;justify-content:space-between!important;gap:3px;}
-body.layout8-active:not(.layout7-toss-demo) #ccL7 .board>.team:last-child{left:91%!important;}
+body.layout8-active:not(.layout7-toss-demo) #ccL7 .board>.team{top:8%!important;height:84%!important;width:8%!important;padding:0!important;justify-content:space-between!important;gap:3px;border-right:1px solid #d9ad5980;box-sizing:border-box;}
+body.layout8-active:not(.layout7-toss-demo) #ccL7 .board>.team:last-child{left:92%!important;border-right:0;border-left:1px solid #d9ad5980;}
 body.layout8-active:not(.layout7-toss-demo) #ccL7 .team .logo{position:relative!important;left:auto!important;top:auto!important;transform:none!important;width:calc(82 * var(--u))!important;height:calc(82 * var(--u))!important;background:none!important;box-shadow:none!important;border-radius:50%!important;overflow:hidden!important;border:1px solid #d9ad59;flex-shrink:0;}
 body.layout8-active:not(.layout7-toss-demo) #ccL7 .team .logo img{object-fit:cover!important;border-radius:50%!important;width:100%!important;height:100%!important;}
 body.layout8-active:not(.layout7-toss-demo) #ccL7 .team .abbr{background:var(--gold);color:#32150c;text-shadow:none;border-radius:5px;padding:calc(2 * var(--u)) calc(12 * var(--u));font-size:calc(21 * var(--u))!important;}
-body.layout8-active:not(.layout7-toss-demo) #ccL7 .board>.batters{left:9%!important;width:23%!important;top:12%!important;height:76%!important;border-left:0;padding:0 calc(5 * var(--u))!important;display:grid!important;grid-template-rows:repeat(3,minmax(0,1fr));gap:0!important;}
-body.layout8-active:not(.layout7-toss-demo) #ccL7 .board>.batters .batter{height:100%!important;padding:0!important;background:none!important;border-radius:0!important;font-size:calc(29 * var(--u))!important;}
-body.layout8-active:not(.layout7-toss-demo) #ccL7 .board>.batters .batter:first-child{border-bottom:1px solid #ffffff20;}
+body.layout8-active:not(.layout7-toss-demo) #ccL7 .board>.batters{left:8%!important;width:24%!important;top:12%!important;height:76%!important;border:0!important;padding:0 calc(8 * var(--u))!important;display:grid!important;grid-template-rows:repeat(3,minmax(0,1fr));grid-template-columns:minmax(0,1fr);justify-items:stretch!important;gap:0!important;}
+body.layout8-active:not(.layout7-toss-demo) #ccL7 .board>.batters .batter{height:100%!important;width:100%!important;box-sizing:border-box!important;justify-content:space-between!important;padding:0!important;background:none!important;border-radius:0!important;font-size:calc(29 * var(--u))!important;}
+body.layout8-active:not(.layout7-toss-demo) #ccL7 .board>.batters .batter:first-child{border-bottom:1px solid #e4bd7950;}
 body.layout8-active:not(.layout7-toss-demo) #ccL7 .board>.batters .batter .name{font-size:inherit!important;}
 body.layout8-active:not(.layout7-toss-demo) #ccL7 .l8-part{align-self:center;font-size:calc(23 * var(--u));color:#f4d79c;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-body.layout8-active:not(.layout7-toss-demo) #ccL7 .board>.bowling{left:68%!important;width:23%!important;top:12%!important;height:76%!important;padding:0 calc(5 * var(--u))!important;border-right:0;display:grid!important;grid-template-rows:repeat(3,minmax(0,1fr));gap:0!important;}
-body.layout8-active:not(.layout7-toss-demo) #ccL7 .bowlerline{font-size:calc(29 * var(--u))!important;border-bottom:1px solid #ffffff20;padding:0!important;height:100%;}
+body.layout8-active:not(.layout7-toss-demo) #ccL7 .board>.bowling{left:68%!important;width:24%!important;top:12%!important;height:76%!important;padding:0 calc(8 * var(--u))!important;border:0!important;display:grid!important;grid-template-rows:repeat(3,minmax(0,1fr));grid-template-columns:minmax(0,1fr);justify-items:stretch!important;gap:0!important;}
+body.layout8-active:not(.layout7-toss-demo) #ccL7 .bowlerline{font-size:calc(29 * var(--u))!important;border-bottom:1px solid #e4bd7950;padding:0!important;height:100%;width:100%!important;justify-content:space-between!important;box-sizing:border-box!important;}
 body.layout8-active:not(.layout7-toss-demo) #ccL7 .over-ribbon{gap:0!important;height:100%;align-self:center;}
 body.layout8-active:not(.layout7-toss-demo) #ccL7 .over-caption{display:none!important;}
 body.layout8-active:not(.layout7-toss-demo) #ccL7 .over-runs{display:none!important;}
@@ -4930,9 +4930,13 @@ body.layout8-active:not(.layout7-toss-demo) #ccL7 .board>.scorebox>.meta>.chase{
 body.layout8-active:not(.layout7-toss-demo) #ccL7 .l8-team{position:absolute;left:14%;width:72%;top:-12%;height:29%;display:flex;align-items:center;justify-content:center;color:#ffe6ae;font-size:calc(31 * var(--u));font-weight:900;text-transform:uppercase;white-space:nowrap;}
 body.layout8-active:not(.layout7-toss-demo) #ccL7 .l8-team span{max-width:100%;overflow:hidden;}
 body.layout8-active:not(.layout7-toss-demo) #ccL7 .l8-over,body.layout8-active:not(.layout7-toss-demo) #ccL7 .l8-rr{grid-row:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:calc(4 * var(--u));font-size:calc(28 * var(--u));font-weight:900;margin-top:calc(15 * var(--u));}
-body.layout8-active:not(.layout7-toss-demo) #ccL7 .l8-over{grid-column:1;border-right:1px solid #d9ad5980;}
-body.layout8-active:not(.layout7-toss-demo) #ccL7 .l8-rr{grid-column:3;border-left:1px solid #d9ad5980;}
+body.layout8-active:not(.layout7-toss-demo) #ccL7 .l8-over{grid-column:1;border-right:0;position:relative;}
+body.layout8-active:not(.layout7-toss-demo) #ccL7 .l8-rr{grid-column:3;border-left:0;position:relative;}
 body.layout8-active:not(.layout7-toss-demo) #ccL7 .l8-over small,body.layout8-active:not(.layout7-toss-demo) #ccL7 .l8-rr small{font-size:calc(17 * var(--u));white-space:nowrap;}
+
+body.layout8-active:not(.layout7-toss-demo) #ccL7 .l8-over::after,body.layout8-active:not(.layout7-toss-demo) #ccL7 .l8-rr::before{content:"";position:absolute;top:22%;height:56%;width:1px;background:#e4bd7970;pointer-events:none;}
+body.layout8-active:not(.layout7-toss-demo) #ccL7 .l8-over::after{right:0;transform:skewX(14deg);}
+body.layout8-active:not(.layout7-toss-demo) #ccL7 .l8-rr::before{left:0;transform:skewX(-14deg);}
 </style>
 <style id="cc-l7-zoom-unclipped-v3">
 /* The animated copy lives under BODY, outside the clipped score ribbon. */
