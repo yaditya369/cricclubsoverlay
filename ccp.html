@@ -3848,8 +3848,13 @@ function showFinalMatchResult(data,v,t1,t2){
   setText("mrWinner",textField(data,v,["result","matchResult"])||"Match completed");
   const pom=cricclubsPom(data,v)||urlParam("pom");
   setText("mrPom",pom?`Player of the Match: ${pom}`:"");
-  panel.hidden=false;
   if(window.ccRenderMatchSummary?.(data,v,t1,t2)){panel.hidden=true;document.body.classList.remove("show-final-result");return;}
+  // Keep the final live scoreboard while the modern summary is awaiting data.
+  if(params.get("matchSummary")!=="0"){
+    panel.hidden=true;document.body.classList.remove("show-final-result");
+    showSecondary(postMatchMessage(data,v));return;
+  }
+  panel.hidden=false;
   const bottomOverlay=document.querySelector('.overlay');
   const reserve=bottomOverlay ? Math.ceil(bottomOverlay.getBoundingClientRect().height)+8 : 105;
   document.documentElement.style.setProperty('--result-bottom-reserve',reserve+'px');
@@ -5997,7 +6002,11 @@ body.cc-xi-active #ccL7,body.cc-xi-active #layout7Frame{visibility:hidden!import
 
 <style id="cc-final-summary-style">
 body #ccFinalSummary{position:fixed!important;z-index:20001;display:flex;flex-direction:column;gap:var(--presentation-pad);color:white;font-family:Arial,sans-serif;pointer-events:none;}
-#ccFinalSummary[hidden]{display:none!important}body.cc-final-summary-active #ccL7,body.cc-final-summary-active #layout7Frame,body.cc-final-summary-active .overlay{visibility:hidden!important}
+#ccFinalSummary[hidden]{display:none!important}
+body.cc-final-summary-active #ccFinalSummary:not([hidden]){animation:cc-eoo-enter-left var(--cc-eoo-motion) var(--cc-eoo-ease) 520ms both!important}
+body.cc-final-summary-active:not(.layout7-active) .overlay{transform:translate3d(0,calc(100% + 160px),0)!important;opacity:0!important;pointer-events:none!important}
+body.layout7-active.cc-final-summary-active #ccL7,body.layout7-active.cc-final-summary-active #layout7Frame{transform:translate3d(0,180px,0)!important;opacity:0!important;pointer-events:none!important}
+@media(prefers-reduced-motion:reduce){body.cc-final-summary-active #ccFinalSummary:not([hidden]){animation:none!important}}
 #ccFinalSummary .ms-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--presentation-pad);flex:1;min-height:0}
 #ccFinalSummary .ms-team{display:flex;flex-direction:column;gap:var(--presentation-pad);min-width:0;min-height:0;--team-gradient:var(--presentation-red);--team-border:#8c283b}
 #ccFinalSummary .ms-team:nth-child(2){--team-gradient:linear-gradient(180deg,#b88a69,#936044 45%,#493021);--team-border:#986e51}
