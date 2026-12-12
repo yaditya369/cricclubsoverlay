@@ -5503,7 +5503,7 @@ body.cc-eoo-active #scoreEvent,body.cc-eoo-leaving #scoreEvent,body.cc-eoo-activ
 </style>
 
 <style id="layout8-over-details-credit">
-body.layout8-active #freshEOO:not(.cc-new-summary):not(.cc-chart-page) .fe-card > .fe-credit{display:block;position:absolute;right:10px;bottom:3px;font:600 clamp(8px,1.5vh,12px)/1 Arial,sans-serif;color:#e4bd79;white-space:nowrap;pointer-events:none;}
+body.layout8-active #freshEOO:not(.cc-new-summary):not(.cc-chart-page) .fe-card > .fe-credit{display:block;position:static;flex:0 0 auto;align-self:flex-end;text-align:right;margin:0 4px 0 0;font:700 clamp(11px,2.2vh,16px)/1.2 Arial,sans-serif;color:#ffe6ae;white-space:nowrap;pointer-events:none;}
 #freshEOO .fe-credit{display:none;}
 </style>
 
@@ -5755,8 +5755,11 @@ body.theme-blue-active #freshEOO.cc-new-summary .cc-new-scorecard{--ns-main:#20b
     // scheduled/revised innings length. Do not use a hardcoded 20-over assumption.
     const currentRR=runs!==null&&legalBalls!==null&&legalBalls>0?(runs*6/legalBalls):null;
     const projectedScore=currentRR!==null&&oversLimit!==null?Math.round(currentRR*oversLimit):null;
-    const breakMode=!second&&(legalBalls!==null&&oversLimit!==null&&legalBalls>=oversLimit*6||Number(innings.wickets)>=10);
-    const chase=second?`<small class="sc-chase-inline">TARGET ${fmt(target)} · NEED ${fmt(need)} OF ${fmt(ballsRemaining)} · RRR ${fmt(rrr)}</small>`:'';
+    const breakMode=!second&&(inningsBreak(live||{},live?.values||{},teamScore(live?.values||{},'t1'),teamScore(live?.values||{},'t2'),false)||legalBalls!==null&&oversLimit!==null&&oversLimit>0&&legalBalls>=oversLimit*6||Number(innings.wickets)>=10);
+    const breakTarget=runs!==null?runs+1:null;
+    const breakBalls=oversLimit!==null&&oversLimit>0?Math.round(oversLimit*6):null;
+    const breakRRR=breakTarget!==null&&breakBalls>0?(breakTarget*6/breakBalls).toFixed(2):null;
+    const chase=second?`<small class="sc-chase-inline">TARGET ${fmt(target)} · NEED ${fmt(need)} OF ${fmt(ballsRemaining)} · RRR ${fmt(rrr)}</small>`:breakMode?`<small class="sc-chase-inline">TARGET ${fmt(breakTarget)} · NEED ${fmt(breakTarget)} OF ${fmt(breakBalls)} · RRR ${fmt(breakRRR)}</small>`:(projectedScore!==null&&oversLimit>0?`<small class="sc-chase-inline">PROJECTED SCORE ${fmt(projectedScore)}</small>`:'');
     const html=`<section class="cc-new-scorecard ${scorecardColors}"><div class="ns-banner"><span>${breakMode?'INNINGS BREAK':'FULL SCORECARD'}</span></div><div class="sc-score"><div>${esc(battingName)}<small>${second?'2ND':'1ST'} INNINGS</small></div><strong>${fmt(innings.runs)}/${fmt(innings.wickets)}</strong><div>${fmt(innings.overs)} OVERS · RR ${fmt(currentRR===null?null:currentRR.toFixed(2))}${chase}</div></div><div class="ns-grid"><div class="ns-panel ns-batting"><div class="ns-panel-head">BATTING</div><table><thead><tr><th>BATTER</th><th>DISMISSAL</th><th>R</th><th>B</th><th>4</th><th>6</th><th>SR</th></tr></thead><tbody>${batRows}</tbody></table><div class="ns-footer"><span><strong>EXTRAS</strong> ${fmt(extras.total)} <span style="font-weight:400;font-size:.82em">(WD ${fmt(extras.wides)}, NB ${fmt(extras.noBalls)}, B ${fmt(extras.byes)}, LB ${fmt(extras.legByes)})</span></span><span><strong>TOTAL</strong> ${fmt(innings.runs)}/${fmt(innings.wickets)} (${fmt(innings.overs)})</span></div>${!breakMode&&didNotBat.length?`<div class="ns-next"><strong>NEXT BATTERS:</strong> ${esc(didNotBat.join(', '))}</div>`:''}</div><div class="ns-panel ns-bowling"><div class="ns-panel-head">BOWLING · ${esc(bowlingTeam)}</div><table><thead><tr><th>BOWLER</th><th>O</th><th>M</th><th>R</th><th>W</th><th>ECO</th></tr></thead><tbody>${bowlRows}</tbody></table>${fow?`<div class="ns-section"><div class="ns-section-title">FALL OF WICKETS</div><div class="ns-fow-grid">${fow}</div></div>`:''}</div></div>${breakMode?`<div class="sc-target">${esc(bowlingTeam)} NEED ${fmt(runs===null?null:runs+1)} RUNS TO WIN</div>`:''}</section>`;
     let panel=root.querySelector('.cc-new-scorecard');
     if(!panel){panel=document.createElement('div');panel.className='cc-new-scorecard';root.querySelector('.fe-card')?.appendChild(panel);}
