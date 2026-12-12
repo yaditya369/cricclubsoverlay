@@ -5277,7 +5277,7 @@ body.layout7-toss-demo #ccL7 .board>.team .logo{background:linear-gradient(#ad14
     if(selected||played)window.ccL7ScoreboardActivated=true;
     const show=!window.ccL7ScoreboardActivated;
     document.body.classList.toggle('layout7-toss-demo',show);
-    if(show){update(data);xiLive=data;showXI();
+    if(show){update(data);if(document.body.classList.contains('layout9-active'))document.documentElement.classList.remove('cc-l7-awaiting-live');xiLive=data;showXI();
       if(xiEnabled&&!xiRequested&&xi.hidden&&query.get('matchId')&&query.get('clubId')){
         xiRequested=true;const detail={messageType:'PRE_MATCH',event:'PRE_MATCH',matchId:query.get('matchId'),clubId:query.get('clubId')};
         
@@ -6161,11 +6161,11 @@ body.layout8-active.layout7-active #freshEOO.cc-new-summary .ns-panel.ns-bowling
 })();
 </script>
 <style id="layout9-premium-broadcast">
-body.layout9-active{--l9-accent:#d4b77d;--l9-panel:rgba(25,29,34,var(--overlay-opacity,.8));--l9-header:rgba(45,49,55,var(--overlay-opacity,.8));--presentation-red:var(--l9-header);--presentation-bronze:var(--l9-header);}
-body.layout9-active[data-l8-theme=blue]{--l9-accent:#83b9ed;--l9-header:rgba(27,57,85,var(--overlay-opacity,.8));}
-body.layout9-active[data-l8-theme=red]{--l9-accent:#ef9a9a;--l9-header:rgba(86,32,42,var(--overlay-opacity,.8));}
-body.layout9-active[data-l8-theme=graphite]{--l9-accent:#c9d1da;}
-body.layout9-active #ccL7 .board{--u:min(.085vw,.102vh);background:rgba(25,29,34,var(--opacity))!important;border-radius:5px!important;box-shadow:none!important;border:1px solid #ffffff30!important;width:98%!important;height:calc(140 * var(--u))!important;}
+body.layout9-active{--l9-accent:#d4b77d;--l9-rgb:112,22,39;--l9-head-rgb:153,35,51;--l9-panel:rgba(var(--l9-rgb),var(--overlay-opacity,.8));--l9-header:rgba(var(--l9-head-rgb),var(--overlay-opacity,.8));--presentation-red:var(--l9-header);--presentation-bronze:var(--l9-header);}
+body.layout9-active[data-l8-theme=blue]{--l9-accent:#83b9ed;--l9-rgb:28,65,112;--l9-head-rgb:42,92,151;}
+body.layout9-active[data-l8-theme=red]{--l9-accent:#ef9a9a;--l9-rgb:132,24,35;--l9-head-rgb:174,39,49;}
+body.layout9-active[data-l8-theme=graphite]{--l9-accent:#c9d1da;--l9-rgb:54,61,72;--l9-head-rgb:79,89,103;}
+body.layout9-active #ccL7 .board{--u:min(.085vw,.102vh);background:rgba(var(--l9-rgb),var(--opacity,.8))!important;border-radius:5px!important;box-shadow:none!important;border:1px solid #ffffff30!important;width:98%!important;height:calc(140 * var(--u))!important;}
 body.layout9-active:not(.layout7-toss-demo) #ccL7 .board>.team{width:8%!important;left:0!important;top:8%!important;height:84%!important;border-color:#ffffff25!important;}
 body.layout9-active:not(.layout7-toss-demo) #ccL7 .board>.team:last-child{left:92%!important;}
 body.layout9-active:not(.layout7-toss-demo) #ccL7 .team .logo{background:none!important;border:0!important;box-shadow:none!important;}
@@ -6189,7 +6189,7 @@ body.layout9-active:not(.layout7-toss-demo) #ccL7 .board>.bowling{left:70%!impor
 body.layout9-active #ccL7 .bowlerline{border-color:#ffffff25!important;font-size:calc(23 * var(--u))!important;}
 body.layout9-active #ccL7 .bowling .balls>.ball{width:calc(31 * var(--u))!important;height:calc(31 * var(--u))!important;font-size:calc(18 * var(--u))!important;}
 body.layout9-active #ccL7 .bowling .balls{gap:calc(4 * var(--u))!important;}
-body.layout9-active.layout7-toss-demo #ccL7 .board{height:60px!important;}
+body.layout9-active.layout7-toss-demo #ccL7 .board{height:60px!important;max-height:60px!important;visibility:visible!important;}
 body.layout9-active.layout7-toss-demo #ccL7 .toss-preview{height:100%!important;}
 body.layout9-active.layout7-toss-demo #ccL7 .team .logo{background:none!important;border-color:#ffffff30!important;box-shadow:none!important;}
 body.layout9-active #ccL7 .toss-info small{color:var(--l9-accent)!important;}
