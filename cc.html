@@ -5327,7 +5327,7 @@ body.layout7-toss-demo #ccL7 .board>.team .logo{background:linear-gradient(#ad14
 #freshEOO .fe-situation{text-align:center;margin-top:12px;font-size:clamp(14px,1.8vw,22px);font-weight:900;color:#ffd35a}
 @media(max-height:550px){#freshEOO .fe-card{padding:12px 20px 10px}#freshEOO .fe-head{padding:5px;margin-bottom:6px}#freshEOO .fe-main{margin-bottom:6px}#freshEOO .fe-balls{padding:5px 0}#freshEOO .fe-stats{padding:6px 0}#freshEOO .fe-bottom{margin-top:7px}#freshEOO .fe-situation{margin-top:6px}}
 </style>
-<div id="freshEOO" aria-live="off"><div class="fe-card"><div class="fe-head" id="feHead"></div><div class="fe-main"><div class="fe-team" id="feTeam"></div><div class="fe-score" id="feScore"></div><div class="fe-info" id="feInfo"></div></div><div class="fe-balls"><div class="fe-label">THIS OVER</div><div id="feBalls" style="display:flex;flex-wrap:wrap;gap:7px"></div></div><div class="fe-stats" id="feStats"></div><div class="fe-bottom"><div class="fe-box"><b>BATTERS</b><div id="feBatters"></div></div><div class="fe-box"><b>BOWLER</b><div id="feBowler"></div></div><div class="fe-box"><b>PARTNERSHIP</b><div id="fePartnership"></div></div></div><div class="fe-situation" id="feSituation"></div></div></div>
+<div id="freshEOO" aria-live="off"><div class="fe-card"><div class="fe-head" id="feHead"></div><div class="fe-main"><div class="fe-team" id="feTeam"></div><div class="fe-score" id="feScore"></div><div class="fe-info" id="feInfo"></div></div><div class="fe-balls"><div class="fe-label">THIS OVER</div><div id="feBalls" style="display:flex;flex-wrap:wrap;gap:7px"></div></div><div class="fe-stats" id="feStats"></div><div class="fe-bottom"><div class="fe-box"><b>BATTERS</b><div id="feBatters"></div></div><div class="fe-box"><b>BOWLER</b><div id="feBowler"></div></div><div class="fe-box"><b>PARTNERSHIP</b><div id="fePartnership"></div></div></div><div class="fe-situation" id="feSituation"></div><div class="fe-credit">Powered by CricClubs</div></div></div>
 
 <style id="fresh-eoo-money-heist-broadcast-v2">
 /* Isolated visual redesign: all selectors scoped to #freshEOO. */
@@ -5500,6 +5500,11 @@ body.cc-eoo-leaving #freshEOO.visible{
   text-shadow:0 1px 2px #56000a!important;
 }
 body.cc-eoo-active #scoreEvent,body.cc-eoo-leaving #scoreEvent,body.cc-eoo-active .delivery-zoom-in,body.cc-eoo-leaving .delivery-zoom-in,body.cc-eoo-active [data-cc-eoo-zoom-clone],body.cc-eoo-leaving [data-cc-eoo-zoom-clone]{display:none!important;animation:none!important}
+</style>
+
+<style id="layout8-over-details-credit">
+body.layout8-active #freshEOO:not(.cc-new-summary):not(.cc-chart-page) .fe-card > .fe-credit{display:block;position:absolute;right:10px;bottom:3px;font:600 clamp(8px,1.5vh,12px)/1 Arial,sans-serif;color:#e4bd79;white-space:nowrap;pointer-events:none;}
+#freshEOO .fe-credit{display:none;}
 </style>
 
 <style id="fresh-eoo-clean-corners">
