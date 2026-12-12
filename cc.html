@@ -6223,5 +6223,40 @@ body.layout9-active:not(.layout7-toss-demo) #ccL7 .team .logo{background:transpa
 (()=>{const q=window.ccMatchParams,base='https://cricclubs-api.y-aditya369.workers.dev';const ids={clubId:q.get('clubId'),seriesId:q.get('seriesId')};const imageURL=p=>new URL(p,'https://cricclubs.com').href;const el=(tag,cls,text)=>{const e=document.createElement(tag);e.className=cls;if(text!=null)e.textContent=text;return e};window.ccPreviewPhoto=()=>{};async function get(path,args){const c=new AbortController(),t=setTimeout(()=>c.abort(),8000);try{const r=await fetch(base+'/'+path+'?'+new URLSearchParams(args),{cache:'no-store',signal:c.signal});if(!r.ok)throw Error(r.status);const j=await r.json();if(j.responseState===false||j.data==null)throw Error('Invalid response');return j.data}finally{clearTimeout(t)}}window.ccPreviewExtras={};let extrasStarted=false;window.ccLoadPreviewExtras=teams=>{if(extrasStarted||!ids.seriesId)return;extrasStarted=true;const args={...ids,matchId:q.get('matchId')||String(typeof matchId!=='undefined'?matchId:'')};for(const t of teams)get('recentForm',{...args,teamId:t.teamId}).then(x=>{const e=window.ccPreviewExtras[t.teamId]??={};e.form=Array.isArray(x.form)?x.form:[];window.ccRefreshPlayingXI?.()}).catch(console.warn);get('playersToWatch',args).then(x=>{for(const t of x){const e=window.ccPreviewExtras[t.teamId]??={};e.groups=t.groups||[]}window.ccRefreshPlayingXI?.()}).catch(console.warn)};
 if(Number(q.get('matchId'))>0||!ids.clubId||!ids.seriesId||!q.get('fixtureId'))return;let card=null;function ensureCard(){if(card)return;card=el('section','');card.id='ccFixture';document.body.append(card);document.body.classList.add('cc-fixture-active');card.append(el('div','fixture-title','Loading match details…'));document.documentElement.classList.remove('cc-fixture-resolving')}let last='';function render(x){ensureCard();const key=JSON.stringify(x);if(key===last)return;last=key;const main=el('div','fixture-main');for(const n of [1,2]){const k=n===1?'One':'Two',team=el('div','fixture-team'),logo=el('div','fixture-logo',x['team'+k+'Code']||'');const path=x['t'+n+'_logo_file_path'];if(path){const img=el('img','');img.src=imageURL(path);img.onload=()=>logo.replaceChildren(img);img.onerror=()=>logo.replaceChildren(document.createTextNode(x['team'+k+'Code']||''));}team.append(logo,el('div','',x['team'+k+'Name']));main.append(team);if(n===1){const d=el('div','fixture-details');d.append(el('div','fixture-vs','VS'),el('div','',[x.day,x.date,x.time].filter(Boolean).join(' · ')),el('div','',x.ground||x.location));const u=(x.umpiresList||[]).map(a=>a.entityName).filter(Boolean);if(u.length)d.append(el('div','','Umpires: '+u.join(' & ')));main.append(d)}}const foot=el('div','');foot.append(el('div','fixture-status','AWAITING TOSS'),el('div','fixture-credit','Powered by CricClubs'));card.replaceChildren(el('div','fixture-title',[x.seriesName,x.seriesType].filter(Boolean).join(' · ')),main,foot)}async function poll(){try{const x=await get('schedule',{...ids,fixtureId:q.get('fixtureId')});if(String(x.fixtureId)!==q.get('fixtureId'))throw Error('Fixture mismatch');if(Number(x.matchId)>0){matchId=String(x.matchId);q.set('matchId',matchId);API=`https://cricclubs.com/liveScoreOverlayData.do?clubId=${encodeURIComponent(clubId)}&matchId=${encodeURIComponent(matchId)}`;milestoneScope=String(clubId)+'|'+matchId;try{history.replaceState(history.state,'',location.pathname+'?'+q.toString()+location.hash)}catch(e){console.debug('URL update unavailable',e)}window.ccFixtureRelease=()=>{if(!card)return;if(card.classList.contains('fixture-exit'))return;card.classList.add('fixture-exit');document.body.classList.remove('cc-fixture-active');setTimeout(()=>card.remove(),350)};document.documentElement.classList.remove('cc-fixture-resolving');refresh();return}else{render(x)}}catch(e){console.warn('Schedule retry',e);if(card&&!last)card.firstChild.textContent='Waiting for match details…'}setTimeout(poll,5000)}poll();})();
 </script>
+
+<!-- Layout 9 only: full-bleed team emblems with overlapping code footer. -->
+<style id="cc-layout9-full-circle-logos-v1">
+body.layout9-active:not(.layout7-toss-demo) #ccL7 .board>.team{position:absolute!important;overflow:visible!important;}
+body.layout9-active:not(.layout7-toss-demo) #ccL7 .board>.team .logo{
+  position:relative!important;display:block!important;flex:none!important;
+  width:calc(92 * var(--u))!important;height:calc(92 * var(--u))!important;
+  border:calc(4 * var(--u)) solid #e4bb65!important;border-radius:50%!important;
+  background:linear-gradient(145deg,#9b2337,#42101f)!important;
+  overflow:hidden!important;box-sizing:border-box!important;
+  margin:0!important;padding:0!important;
+}
+body.layout9-active:not(.layout7-toss-demo) #ccL7 .board>.team .logo img{
+  display:block!important;width:100%!important;height:100%!important;
+  max-width:none!important;max-height:none!important;
+  margin:0!important;padding:0!important;
+  object-fit:cover!important;object-position:center!important;
+  border-radius:50%!important;clip-path:none!important;
+}
+body.layout9-active:not(.layout7-toss-demo) #ccL7 .board>.team .abbr{
+  position:absolute!important;top:calc(50% + 31 * var(--u))!important;
+  bottom:auto!important;left:50%!important;right:auto!important;
+  transform:translateX(-50%)!important;width:auto!important;
+  min-width:calc(47 * var(--u))!important;max-width:95%!important;
+  padding:calc(2 * var(--u)) calc(9 * var(--u))!important;
+  border:calc(2 * var(--u)) solid #e4bb65!important;
+  border-radius:calc(15 * var(--u))!important;
+  background:linear-gradient(180deg,#812039,#420d1f)!important;
+  color:#ffdc80!important;font-weight:800!important;
+  font-size:calc(18 * var(--u))!important;
+  line-height:1.15!important;white-space:nowrap!important;
+  box-shadow:0 calc(2 * var(--u)) calc(5 * var(--u)) #0007!important;
+  z-index:5!important;
+}
+</style>
 </body>
 </html>
