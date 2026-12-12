@@ -3627,10 +3627,11 @@ function eventKind(x) {
 // Keep onEvent as an optional compatibility channel for existing consumers.
 const nativeEventKeys = new Set();
 let previousMatchSnapshot = null;
+let ccFirstInningsEventDelivered = false;
 function emitNativeEvent(type, payload = {}, key = "") {
   if(params.has("testEvent"))return;
   const id = key || [type, payload.innings, payload.over, payload.deliveryId || "", payload.score || ""].join("|");
-  if (nativeEventKeys.has(id)) return;
+  if (nativeEventKeys.has(id) || (type === "MATCH_STARTED" && ccFirstInningsEventDelivered)) return;
   const event = {
     type, matchId: String(params.get("matchId") || ""),
     clubId: String(params.get("clubId") || ""), timestamp: Date.now(), ...payload
@@ -3657,6 +3658,7 @@ function emitNativeEvent(type, payload = {}, key = "") {
     }
   }
   if (delivered) {
+    if(type === "MATCH_STARTED") ccFirstInningsEventDelivered = true;
     nativeEventKeys.add(id);
     if (nativeEventKeys.size > 300) nativeEventKeys.delete(nativeEventKeys.values().next().value);
   }
@@ -3680,6 +3682,18 @@ function cricclubsPom(data,v) {
   }
   return "";
 }
+function ccOpeningPlayersReady(v){
+  const playerReady=name=>{
+    const value=String(name??'').trim();
+    return Boolean(value) && !/^(?:—|-|--|null|undefined|none|n\/?a|not selected|select(?: a)? (?:player|batsman|batter|bowler))$/i.test(value);
+  };
+  return playerReady(v.batsman1Name)&&playerReady(v.batsman2Name)&&playerReady(v.bowlerName);
+}
+function ccFirstInningsReady(data,v,t1,second,onBreak,isFinished){
+  return !second && !onBreak && !isFinished && (ccOpeningPlayersReady(v) ||
+    Number(t1.total)>0 || Number(t1.wickets)>0 || overBalls(t1.overs)>0 ||
+    (Array.isArray(data.balls)&&data.balls.length>0));
+}
 function observeNativeMatchState(data,v,second,t1,t2,preMatch,onBreak,isFinished) {
   const innings=second?2:1, t=second?t2:t1;
   const balls=overBalls(t.overs);
@@ -3690,9 +3704,11 @@ function observeNativeMatchState(data,v,second,t1,t2,preMatch,onBreak,isFinished
     result:String(textField(data,v,["result","matchResult"])||"")};
   const old=previousMatchSnapshot;
   previousMatchSnapshot=snap;
-  if (!old && !isFinished) return; // Seed live state silently.
   const base={innings,over:String(t.overs),score:String(t.total),
     wickets:Number(t.wickets),battingTeam:String(t.name||"")};
+  if(ccFirstInningsReady(data,v,t1,second,onBreak,isFinished))
+    emitNativeEvent("MATCH_STARTED",base,"MATCH_STARTED");
+  if (!old && !isFinished) return; // Seed other live events silently.
   if(!old){
     emitNativeEvent("MATCH_ENDED",{...base,result:snap.result},"MATCH_ENDED");
     if(snap.pom)emitNativeEvent("POM_SUBMITTED",{playerName:snap.pom},"POM_SUBMITTED");
@@ -3707,8 +3723,6 @@ function observeNativeMatchState(data,v,second,t1,t2,preMatch,onBreak,isFinished
       tossMessage:toss
     },"TOSS_UPDATED|"+toss);
   }
-  if(old.preMatch && !preMatch)
-    emitNativeEvent("MATCH_STARTED",base,"MATCH_STARTED");
   // Emit at the first detected end-of-first-innings boundary. Some CricClubs
   // updates jump directly from innings one to innings two between polls.
   if((!old.onBreak && onBreak) || (!old.second && second)) {
@@ -5265,11 +5279,7 @@ body.layout7-toss-demo #ccL7 .board>.team .logo{background:linear-gradient(#ad14
     // Layout 7 startup gate: do not expose the empty scoreboard merely because
     // CricClubs marks the match LIVE before selecting the opening players.
     // Once players are ready or actual play is recorded, latch the scoreboard on.
-    const playerReady=name=>{
-      const value=String(name??'').trim();
-      return Boolean(value) && !/^(?:—|-|--|null|undefined|none|n\/?a|not selected|select(?: a)? (?:player|batsman|batter|bowler))$/i.test(value);
-    };
-    const selected=playerReady(v.batsman1Name)&&playerReady(v.batsman2Name)&&playerReady(v.bowlerName);
+    const selected=ccOpeningPlayersReady(v);
     const played=Boolean(truthy(data?.isSecondInningsStarted)||truthy(v.isSecondInningsStarted)) ||
       [first,secondTeam].some(team=>Number(team.total)>0||Number(team.wickets)>0||overBalls(team.overs)>0);
     if(selected||played)window.ccL7ScoreboardActivated=true;
