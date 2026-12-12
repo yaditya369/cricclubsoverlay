@@ -3166,6 +3166,7 @@ html.cc-view8 body > * { display:none!important; visibility:hidden!important; }
 </style>
 <script>
 const params = new URLSearchParams(location.search);
+window.ccMatchParams=params;
 if(params.get("matchSummary")!=="0")document.documentElement.classList.add("cc-modern-result");
 // Do not hide the overlay based on API `view`. Keep the function as a
 // compatibility hook for existing live-data and toss-preview callers.
@@ -3177,7 +3178,7 @@ if ((params.get("view") || "").trim() === "8") {
 }
 
 const clubId = (params.get("clubId") || "").trim();
-const matchId = (params.get("matchId") || "").trim();
+let matchId = (params.get("matchId") || "").trim();
 
 // refresh is expressed in seconds (e.g. refresh=5).
 // Legacy refreshInterval remains supported in milliseconds for older links.
@@ -3231,7 +3232,7 @@ const REFRESH_MS = Number.isFinite(requestedRefreshMs) && requestedRefreshMs > 0
   ? Math.max(1000, Math.min(requestedRefreshMs, 60000))
   : 5000;
 
-const API = `https://cricclubs.com/liveScoreOverlayData.do?clubId=${encodeURIComponent(clubId)}&matchId=${encodeURIComponent(matchId)}`;
+let API = `https://cricclubs.com/liveScoreOverlayData.do?clubId=${encodeURIComponent(clubId)}&matchId=${encodeURIComponent(matchId)}`;
 
 let stopped = false;
 let timer;
@@ -3922,7 +3923,7 @@ function numberOrDash(n){return n===null||n===undefined?'—':escapeScore(n);}
 // Summaries use the live CricClubs response; missing stats are never fabricated.
 // Independent switches; both disabled by default.
 // summary=1 remains an alias for the end-of-over summary for older links.
-const summaryParams = new URLSearchParams(location.search);
+const summaryParams = window.ccMatchParams;
 const enabledFlag = value => /^(1|true|on|yes)$/i.test(String(value ?? '0'));
 // Explicit summary=0 disables the final match-result popup as well.
 const finalMatchSummaryEnabled = summaryParams.get('summary') !== '0';
@@ -4069,7 +4070,7 @@ let partnershipEpoch = null;
 let partnershipSerial = 0;
 let milestoneEventDeadline = 0;
 let milestoneWakeTimer = null;
-const milestoneScope = String(clubId)+'|'+String(matchId);
+let milestoneScope = String(clubId)+'|'+String(matchId);
 
 const milestoneShown = new Set(), milestoneQueue = [];
 let milestoneBusy = false;
@@ -4555,7 +4556,7 @@ function render(data){
 // Fresh end-of-over component. No observers, extra fetches or scoreboard mutations.
 const freshEOOState={seen:new Set(),previous:new Map(),lastBalls:new Map(),timer:null};
 // Seconds shown after the entrance completes; default 10 seconds.
-const freshEOODurationSeconds=(()=>{const params=new URLSearchParams(location.search);const raw=params.get('summaryDuration')??params.get('endOfOverDuration');const n=raw===null?10:Number(raw);return Number.isFinite(n)&&n>=1?Math.min(n,120):10;})();
+const freshEOODurationSeconds=(()=>{const params=window.ccMatchParams;const raw=params.get('summaryDuration')??params.get('endOfOverDuration');const n=raw===null?10:Number(raw);return Number.isFinite(n)&&n>=1?Math.min(n,120):10;})();
 const freshEOOMotionMs=520;
 function freshEOOBoundary(value){const s=String(value??'').trim();return /^(?:[1-9]\d*)(?:\.0)?$/.test(s)?Number(s):null;}
 function freshEOOBalls(data){return Array.isArray(data?.balls)?data.balls.map(String):[];}
@@ -4712,12 +4713,14 @@ async function refresh(){
     if (String(liveData?.view) !== "1") {
       // Pre-match/toss frames can use a non-scoreboard view. Keep live polling active.
       if(typeof window.ccLiveTossUpdate==="function")window.ccLiveTossUpdate(liveData);
+      if(tossMessage(liveData,liveData?.values||{}))window.ccFixtureRelease?.();
       console.debug("CricClubs: ignoring non-scoreboard view", liveData?.view);
     } else {
       await fetchHatTrickFeed();
       render(liveData);
       try { window.ccChartObserve?.(liveData); freshEOOObserve(liveData); } catch(summaryError) { console.warn("End-of-over summary skipped:",summaryError); }
       if(typeof window.ccLiveTossUpdate==="function")window.ccLiveTossUpdate(liveData);
+      window.ccFixtureRelease?.();
       $("error").style.display="none";
     }
   }catch(e){
@@ -4914,7 +4917,7 @@ if (urlParam("demo") === "toss" && overlayLayout === "7") {
 html.cc-l7-awaiting-live #ccL7 .board{visibility:hidden!important}
 </style>
 <script>
-if(!new URLSearchParams(location.search).has('demo'))document.documentElement.classList.add('cc-l7-awaiting-live');
+if(!window.ccMatchParams.has('demo'))document.documentElement.classList.add('cc-l7-awaiting-live');
 </script>
 <div id="ccL7"><div class="stage"><div class="message" id="ccL7_message"></div><div aria-label="CricClubs live cricket score" class="board"><div class="team"><div class="logo" id="ccL7_logoBat"></div><div class="abbr" id="ccL7_teamBat"></div></div><div class="scorebox"><div class="score" id="ccL7_score"></div><div class="meta"><div class="overs" id="ccL7_overs"></div><div class="chase" id="ccL7_chase"></div></div></div><div class="batters"><div class="batter striker"><span class="name" id="ccL7_batter1"></span><span class="stats" id="ccL7_batter1Stats"></span></div><div class="batter"><span class="name" id="ccL7_batter2"></span><span class="stats" id="ccL7_batter2Stats"></span></div></div><div class="bowling"><div class="bowlerline"><span class="bowlername" id="ccL7_bowler"></span><span class="bowlerstats" id="ccL7_bowlerStats"></span></div><div class="over-ribbon"><div class="over-caption"><span>THIS OVER</span><span class="over-runs" id="ccL7_overRuns"></span></div><div class="balls" id="ccL7_balls"></div></div></div><div class="brand"></div><div class="team"><div class="logo" id="ccL7_logoBowl"></div><div class="abbr" id="ccL7_teamBowl"></div></div></div></div></div><style id="layout7-chase-fit-v1">
 /* Layout 7 only: keep full chase and RRR text within existing score capsule. */
@@ -5011,7 +5014,7 @@ function fitL7Chase(){
 window.addEventListener('resize',()=>{if(document.body.classList.contains('layout7-active'))fitL7Chase()});
 
 
-'use strict';const p=new URLSearchParams(location.search),demo=false;const opacity=Number(p.get('opacity')??'.8');document.getElementById('ccL7').style.setProperty('--opacity',String(Number.isFinite(opacity)?Math.max(0,Math.min(1,opacity)):.8));const $=id=>document.getElementById('ccL7_'+id);const str=(x,f='')=>x==null||x===''?f:String(x);const get=(o,k,f='')=>str(o?.[k],f);const num=x=>Number(x);const abbr=s=>str(s,'TEAM').trim().split(/\s+/).map(w=>w[0]).join('').slice(0,3).toUpperCase();function message(s){$('message').textContent=s;$('message').classList.toggle('visible',!!s)}function logo(id,initialId,src,name){const e=$(id);if(!e)return;const path=String(src??'').trim();let img=e.querySelector('img');if(!path){if(img)img.remove();return;}let href;try{href=path.startsWith('http')?path:new URL(path,'https://cricclubs.com').href;}catch{return;}if(!img){img=document.createElement('img');img.alt='';e.append(img);}if(img.getAttribute('src')!==href)img.src=href;img.onerror=()=>{img.style.display='none';};img.style.display='';}
+'use strict';const p=window.ccMatchParams,demo=false;const opacity=Number(p.get('opacity')??'.8');document.getElementById('ccL7').style.setProperty('--opacity',String(Number.isFinite(opacity)?Math.max(0,Math.min(1,opacity)):.8));const $=id=>document.getElementById('ccL7_'+id);const str=(x,f='')=>x==null||x===''?f:String(x);const get=(o,k,f='')=>str(o?.[k],f);const num=x=>Number(x);const abbr=s=>str(s,'TEAM').trim().split(/\s+/).map(w=>w[0]).join('').slice(0,3).toUpperCase();function message(s){$('message').textContent=s;$('message').classList.toggle('visible',!!s)}function logo(id,initialId,src,name){const e=$(id);if(!e)return;const path=String(src??'').trim();let img=e.querySelector('img');if(!path){if(img)img.remove();return;}let href;try{href=path.startsWith('http')?path:new URL(path,'https://cricclubs.com').href;}catch{return;}if(!img){img=document.createElement('img');img.alt='';e.append(img);}if(img.getAttribute('src')!==href)img.src=href;img.onerror=()=>{img.style.display='none';};img.style.display='';}
 let lastBallSignature='';
 let lastBallOvers='';
 function l8UpdateScore(score,bat){
@@ -5200,7 +5203,7 @@ body.layout7-toss-demo #ccL7 .board>.team .logo{background:linear-gradient(#ad14
 </style>
 <script id="layout7-offline-toss-preview">
 (async function(){
-  const query=new URLSearchParams(location.search);
+  const query=window.ccMatchParams;
 
   const demoToss=query.get('demo')==='toss';
   window.ccPreviewToss=data=>{document.body.classList.add('layout7-toss-demo');update(data);};
@@ -5655,7 +5658,7 @@ body.theme-blue-active #freshEOO.cc-new-summary .cc-new-scorecard{--ns-main:#20b
 <script id="cc-new-summary-logic">
 (function(){
   'use strict';
-  const params=new URLSearchParams(location.search);
+  const params=window.ccMatchParams;
   const enabled=params.get('overSummary')!=='0'||params.has('testEvent');
   const seconds=Number(params.get('summaryTimeout')??15);
   const timeoutMs=(Number.isFinite(seconds)&&seconds>=1&&seconds<=60?seconds:5)*1000;
@@ -5673,7 +5676,7 @@ body.theme-blue-active #freshEOO.cc-new-summary .cc-new-scorecard{--ns-main:#20b
   };
   window.ccNewEOORequest=function(live,team,over,second){
     if(!enabled||!document.body.classList.contains('layout7-active'))return;
-    const q=new URLSearchParams(location.search);
+    const q=window.ccMatchParams;
     const matchId=q.get('matchId'),clubId=q.get('clubId');
     if(!matchId||!clubId)return;
     const innings=second?2:1;
@@ -5691,7 +5694,7 @@ body.theme-blue-active #freshEOO.cc-new-summary .cc-new-scorecard{--ns-main:#20b
     try{
       const obj=typeof payload==='string'?JSON.parse(payload):payload;
       if(!obj||(!Array.isArray(obj.innings)&&!Array.isArray(obj.match?.teams))||!obj.matchId||!obj.clubId)return false;
-      const query=new URLSearchParams(location.search);
+      const query=window.ccMatchParams;
       if(query.has('matchId')&&str(obj.matchId)!==query.get('matchId'))return false;
       if(query.has('clubId')&&str(obj.clubId)!==query.get('clubId'))return false;
       window.ccSetPlayingXISnapshot?.(obj); if(!Array.isArray(obj.innings))return true; snapshot=obj; // Keep validated snapshot for separately opted-in innings/match panels.
@@ -5721,7 +5724,7 @@ body.theme-blue-active #freshEOO.cc-new-summary .cc-new-scorecard{--ns-main:#20b
     const currentSnapshot=pending.accepted;
     const innings=currentSnapshot.innings.find(i=>Number(i.inningsNumber)===(second?2:1));
     if(!innings||!Array.isArray(innings.batting)||!Array.isArray(innings.bowling))return;
-    const currentMatch=str(new URLSearchParams(location.search).get('matchId')||'');
+    const currentMatch=str(window.ccMatchParams.get('matchId')||'');
     if(currentMatch&&str(currentSnapshot.matchId)!==currentMatch)return;
     const teams=currentSnapshot.match?.teams||[];
     const battingIds=new Set(innings.batting.map(b=>str(b.playerId)));
@@ -5801,7 +5804,7 @@ body.theme-blue-active #freshEOO.cc-new-summary .cc-new-scorecard{--ns-main:#20b
 <script id="cc-optional-match-summary-logic">
 (function(){
   'use strict';
-  const enabled=new URLSearchParams(location.search).get('matchSummary')!=='0';
+  const enabled=window.ccMatchParams.get('matchSummary')!=='0';
   let timer=null;
   const esc=x=>String(x??'—').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const num=x=>Number.isFinite(Number(x))?Number(x):null;
@@ -5812,7 +5815,7 @@ body.theme-blue-active #freshEOO.cc-new-summary .cc-new-scorecard{--ns-main:#20b
   window.ccShowOptionalMatchSummary=function(type,live,inningNumber){
     if(!enabled||!document.body.classList.contains('layout7-active'))return false;
     const data=window.ccGetFullScorecardSnapshot?.();
-    const query=new URLSearchParams(location.search);
+    const query=window.ccMatchParams;
     if(!data||String(data.matchId)!==query.get('matchId')||String(data.clubId)!==query.get('clubId'))return false;
     const innings=Array.isArray(data.innings)?data.innings:[];
     const selected=innings.find(i=>Number(i.inningsNumber)===Number(inningNumber));
@@ -5880,7 +5883,7 @@ body.cc-chart-active #scoreEvent{display:none!important;}
 #ccMatchCharts svg{width:100%;height: min(55vh,520px);max-height:none;overflow:hidden;}#ccMatchCharts .cc-bar-canvas{display:block;width:100%;height:auto;max-height:55vh;object-fit:contain;}
 
 </style><script id="cc-isolated-chart-logic">(function(){
-const q=new URLSearchParams(location.search),enabled=q.get('charts')!=='0'&&overlayLayout==='7',every=Math.max(1,Math.min(50,parseInt(q.get('chartEvery')||'5',10)||5)),duration=Math.max(2,Math.min(30,Number(q.get('chartDuration'))||10))*1000;
+const q=window.ccMatchParams,enabled=q.get('charts')!=='0'&&overlayLayout==='7',every=Math.max(1,Math.min(50,parseInt(q.get('chartEvery')||'5',10)||5)),duration=Math.max(2,Math.min(30,Number(q.get('chartDuration'))||10))*1000;
 const freq=(key)=>{const fallback=q.has("chartEvery")?every:(key==="wormChartEvery"?4:5);return Math.max(1,Math.min(50,parseInt(q.get(key)||String(fallback),10)||fallback));};
 const seconds=(key)=>Math.max(2,Math.min(30,Number(q.get(key))||duration/1000))*1000;
 const barEvery=freq("barChartEvery"),wormEvery=freq("wormChartEvery"),barDuration=seconds("barChartDuration"),wormTime=seconds("wormChartDuration");
@@ -6076,7 +6079,7 @@ if(![a,b].every(i=>bat(i).length&&bowl(i).length))return false;const pom=snap.re
 const original=window.ccSetFullScorecardSnapshot;window.ccSetFullScorecardSnapshot=function(payload){const ok=original(payload);if(ok&&last)window.ccRenderMatchSummary(...last);return ok;};
 })();</script>
 <script id="cc-query-preview">
-(function(){const q=new URLSearchParams(location.search),event=(q.get('testEvent')||'').toUpperCase();if(!event)return;let done=false,busy=false;const hold=q.get('testHold')==='1';
+(function(){const q=window.ccMatchParams,event=(q.get('testEvent')||'').toUpperCase();if(!event)return;let done=false,busy=false;const hold=q.get('testHold')==='1';
 window.ccTestPreview=function(data){if(done||busy)return;const v=data?.values||{},second=q.has('testInnings')?q.get('testInnings')==='2':truthy(data?.isSecondInningsStarted||v.isSecondInningsStarted),team=teamScore(v,second?'t2':'t1'),snap=window.ccGetFullScorecardSnapshot?.(),rows=snap?.overAndWorm?.[second?'team2':'team1']||[],over=Number(q.get('testOver'))||Math.max(0,...rows.map(r=>Number(r.over)||0))||Math.floor(Number(team.overs)||0);const finish=()=>{done=true;busy=false;};const wait=()=>{busy=false;console.warn('Preview waiting for matching scorecard snapshot:',event);};busy=true;
 try{if(event==='BAR_CHART'||event==='WORM_CHART'){if(window.ccPreviewCharts(window.ccWorkerChartSnapshot?.()||snap,over,second,[event==='BAR_CHART'],hold))finish();else wait();return;}
 if(event==='TOSS'||event==='TOSS_UPDATED'||event==='PLAYING_XI'){window.ccPreviewToss(data);finish();return;}
@@ -6087,7 +6090,7 @@ console.warn('Unsupported testEvent:',event);finish();}catch(e){console.error('P
 })();</script>
 <script id="cc-worker-integration">
 (()=>{
-const q=new URLSearchParams(location.search), ids={clubId:q.get('clubId'),matchId:q.get('matchId')};
+const q=window.ccMatchParams, ids={clubId:q.get('clubId'),matchId:q.get('matchId')};
 const base='https://cricclubs-api.y-aditya369.workers.dev';
 const acceptScore=window.ccSetFullScorecardSnapshot,acceptXI=window.ccSetPlayingXISnapshot;
 // Only this closure can deliver trusted API snapshots to the existing renderers.
@@ -6096,7 +6099,7 @@ let confirmedXI=null;window.ccWorkerConfirmedXI=()=>confirmedXI;
 let chart=null,summary=null,terminalBusy=false,latest=null;const tasks=new Map(),finished=new Set();
 window.ccWorkerChartSnapshot=()=>chart;window.ccWorkerSummarySnapshot=()=>summary;window.ccWorkerTerminalBusy=()=>terminalBusy;
 const unwrap=x=>x?.data??x;
-async function request(path){if(!ids.clubId||!ids.matchId)throw Error('Missing match identifiers');const c=new AbortController(),timer=setTimeout(()=>c.abort(),8000);try{const r=await fetch(base+'/'+path+'?'+new URLSearchParams(ids),{cache:'no-store',signal:c.signal});if(!r.ok)throw Error(path+' HTTP '+r.status);const raw=await r.json();if(raw?.responseState===false)throw Error('Worker response failed: '+path);const x=unwrap(raw);if(!x||typeof x!=='object')throw Error('Invalid '+path);for(const k of Object.keys(ids))if(x[k]!=null&&!(path==='info'&&k==='matchId'&&String(x[k])==='0')&&String(x[k])!==ids[k])throw Error('Mismatched '+k);return {...x,...ids};}finally{clearTimeout(timer);}}
+async function request(path){ids.matchId=q.get('matchId');if(!ids.clubId||!ids.matchId)throw Error('Missing match identifiers');const c=new AbortController(),timer=setTimeout(()=>c.abort(),8000);try{const r=await fetch(base+'/'+path+'?'+new URLSearchParams(ids),{cache:'no-store',signal:c.signal});if(!r.ok)throw Error(path+' HTTP '+r.status);const raw=await r.json();if(raw?.responseState===false)throw Error('Worker response failed: '+path);const x=unwrap(raw);if(!x||typeof x!=='object')throw Error('Invalid '+path);for(const k of Object.keys(ids))if(x[k]!=null&&!(path==='info'&&k==='matchId'&&String(x[k])==='0')&&String(x[k])!==ids[k])throw Error('Mismatched '+k);return {...x,...ids};}finally{clearTimeout(timer);}}
 function once(key,fn){if(finished.has(key))return Promise.resolve();if(tasks.has(key))return tasks.get(key);const p=(async()=>{for(let i=0;i<3;i++){try{await fn();finished.add(key);return;}catch(e){console.warn('Worker '+key,e);if(i<2)await new Promise(r=>setTimeout(r,1500*(i+1)));}}})().finally(()=>tasks.delete(key));tasks.set(key,p);return p;}
 function deliver(x){internal=true;try{return acceptScore(x);}finally{internal=false;}}
 function normalizeScore(x){
@@ -6212,12 +6215,12 @@ body.layout7-active #freshEOO.cc-new-summary .ns-batting table td,body.layout7-a
 #freshEOO.cc-new-summary .ns-batting .ns-next{line-height:1.25;}
 </style>
 <style>
-#ccFixture{position:fixed;bottom:3vh;left:50%;transform:translateX(-50%);width:88vw;height:30vh;box-sizing:border-box;z-index:20000;color:white;font-family:Arial,sans-serif;border:2px solid #d9ad57;border-radius:12px;background:var(--presentation-red);display:grid;grid-template-rows:auto 1fr auto;gap:4px;padding:6px 12px;text-align:center;pointer-events:none}#ccFixture[hidden]{display:none!important}body.cc-fixture-active > :not(#ccFixture){visibility:hidden!important}#ccFixture *{visibility:visible}#ccFixture .fixture-main{display:grid;grid-template-columns:1fr 1.5fr 1fr;align-items:center;min-height:0;gap:8px}#ccFixture .fixture-team{display:flex;flex-direction:column;align-items:center;gap:4px;font-weight:bold;font-size:clamp(12px,2.4vh,24px)}#ccFixture .fixture-logo{height:12vh;width:12vh;border:1px solid #d9ad57;border-radius:50%;display:grid;place-items:center;overflow:hidden}#ccFixture img{width:100%;height:100%;object-fit:contain;border-radius:50%}#ccFixture .fixture-title,#ccFixture .fixture-status{background:rgba(161,122,67,var(--overlay-opacity,.8));border-radius:4px;padding:3px;font-weight:bold;font-size:clamp(11px,2vh,20px)}#ccFixture .fixture-details{font-size:clamp(10px,2vh,20px);line-height:1.25}#ccFixture .fixture-vs{font-size:4vh;font-weight:bold;color:#ffdc76}#ccFixture .fixture-credit{font-size:9px;text-align:right}
+#ccFixture{position:fixed;bottom:3vh;left:50%;transform:translateX(-50%);width:88vw;height:30vh;box-sizing:border-box;z-index:20000;color:white;font-family:Arial,sans-serif;border:2px solid #d9ad57;border-radius:12px;background:var(--presentation-red);display:grid;grid-template-rows:auto 1fr auto;gap:4px;padding:6px 12px;text-align:center;pointer-events:none}#ccFixture{transition:transform 350ms ease,opacity 350ms ease}#ccFixture.fixture-exit{transform:translate(-50%,120%);opacity:0}#ccFixture[hidden]{display:none!important}body.cc-fixture-active > :not(#ccFixture){visibility:hidden!important}#ccFixture *{visibility:visible}#ccFixture .fixture-main{display:grid;grid-template-columns:1fr 1.5fr 1fr;align-items:center;min-height:0;gap:8px}#ccFixture .fixture-team{display:flex;flex-direction:column;align-items:center;gap:4px;font-weight:bold;font-size:clamp(12px,2.4vh,24px)}#ccFixture .fixture-logo{height:12vh;width:12vh;border:1px solid #d9ad57;border-radius:50%;display:grid;place-items:center;overflow:hidden}#ccFixture img{width:100%;height:100%;object-fit:contain;border-radius:50%}#ccFixture .fixture-title,#ccFixture .fixture-status{background:rgba(161,122,67,var(--overlay-opacity,.8));border-radius:4px;padding:3px;font-weight:bold;font-size:clamp(11px,2vh,20px)}#ccFixture .fixture-details{font-size:clamp(10px,2vh,20px);line-height:1.25}#ccFixture .fixture-vs{font-size:4vh;font-weight:bold;color:#ffdc76}#ccFixture .fixture-credit{font-size:9px;text-align:right}
 body #ccTossXI{position:fixed!important;left:50%!important;top:19vh!important;transform:translateX(-50%)!important;width:94vw!important;height:72vh!important;box-sizing:border-box;background:var(--presentation-bg);border:2px solid #d9ad57;border-radius:12px;padding:10px;overflow:hidden}body.cc-xi-active .overlay{visibility:hidden!important}#ccTossXI .xi-columns{display:grid;grid-template-columns:1.1fr 1fr;gap:5px;flex:1;min-height:0}#ccTossXI .xi-list{grid-template-rows:auto repeat(11,minmax(0,1fr))}#ccTossXI .xi-watch{display:grid;grid-template-rows:auto repeat(2,auto repeat(3,minmax(0,1fr)));min-height:0}#ccTossXI .xi-player{min-width:0;padding:0 3px;gap:3px;font-size:clamp(9px,2.15vh,20px)}#ccTossXI .xi-name{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#ccTossXI .xi-stat,#ccTossXI .xi-role{flex-shrink:0;white-space:nowrap}#ccTossXI .xi-photo{width:2.8vh;height:2.8vh;flex-shrink:0;object-fit:cover;border-radius:50%}#ccTossXI .xi-sub,#ccTossXI .xi-category{font:bold clamp(9px,1.8vh,18px) Arial;padding:3px;color:#ffdc76;background:#79512f;text-align:center}#ccTossXI .xi-form{display:flex;justify-content:center;align-items:center;gap:5px;font:normal clamp(9px,1.7vh,16px) Arial;margin-top:3px}#ccTossXI .xi-form b{border-radius:50%;width:2.5vh;height:2.5vh;display:grid;place-items:center;background:#666}#ccTossXI .xi-form-W{background:#247943!important}#ccTossXI .xi-form-L{background:#b52d3d!important}#ccTossXI .xi-form-T{background:#a17a43!important}
 body.layout9-active:not(.layout7-toss-demo) #ccL7 .team .logo{background:transparent!important}body.layout9-active:not(.layout7-toss-demo) #ccL7 .team .logo img{width:calc(64 * var(--u))!important;height:calc(64 * var(--u))!important;max-height:68%;margin-top:0!important}
 </style><script>
-(()=>{const q=new URLSearchParams(location.search),base='https://cricclubs-api.y-aditya369.workers.dev';const ids={clubId:q.get('clubId'),seriesId:q.get('seriesId')};const imageURL=p=>new URL(p,'https://cricclubs.com').href;const el=(tag,cls,text)=>{const e=document.createElement(tag);e.className=cls;if(text!=null)e.textContent=text;return e};window.ccPreviewPhoto=(row,path)=>{if(!path)return;const img=el('img','xi-photo');img.src=imageURL(path);img.onerror=()=>img.remove();row.append(img)};async function get(path,args){const c=new AbortController(),t=setTimeout(()=>c.abort(),8000);try{const r=await fetch(base+'/'+path+'?'+new URLSearchParams(args),{cache:'no-store',signal:c.signal});if(!r.ok)throw Error(r.status);const j=await r.json();if(j.responseState===false||j.data==null)throw Error('Invalid response');return j.data}finally{clearTimeout(t)}}window.ccPreviewExtras={};let extrasStarted=false;window.ccLoadPreviewExtras=teams=>{if(extrasStarted||!ids.seriesId)return;extrasStarted=true;const args={...ids,matchId:q.get('matchId')};for(const t of teams)get('recentForm',{...args,teamId:t.teamId}).then(x=>{const e=window.ccPreviewExtras[t.teamId]??={};e.form=Array.isArray(x.form)?x.form:[]}).catch(console.warn);get('playersToWatch',args).then(x=>{for(const t of x){const e=window.ccPreviewExtras[t.teamId]??={};e.groups=t.groups||[]}}).catch(console.warn)};
-if(Number(q.get('matchId'))>0||!ids.clubId||!ids.seriesId||!q.get('fixtureId'))return;const card=el('section','');card.id='ccFixture';document.body.append(card);document.body.classList.add('cc-fixture-active');card.append(el('div','fixture-title','Loading match details…'));let last='';function render(x){const key=JSON.stringify(x);if(key===last)return;last=key;const main=el('div','fixture-main');for(const n of [1,2]){const k=n===1?'One':'Two',team=el('div','fixture-team'),logo=el('div','fixture-logo',x['team'+k+'Code']||'');const path=x['t'+n+'_logo_file_path'];if(path){const img=el('img','');img.src=imageURL(path);img.onload=()=>logo.replaceChildren(img);img.onerror=()=>logo.replaceChildren(document.createTextNode(x['team'+k+'Code']||''));}team.append(logo,el('div','',x['team'+k+'Name']));main.append(team);if(n===1){const d=el('div','fixture-details');d.append(el('div','fixture-vs','VS'),el('div','',[x.day,x.date,x.time].filter(Boolean).join(' · ')),el('div','',x.ground||x.location));const u=(x.umpiresList||[]).map(a=>a.entityName).filter(Boolean);if(u.length)d.append(el('div','','Umpires: '+u.join(' & ')));main.append(d)}}const foot=el('div','');foot.append(el('div','fixture-status','AWAITING TOSS'),el('div','fixture-credit','Powered by CricClubs'));card.replaceChildren(el('div','fixture-title',[x.seriesName,x.seriesType].filter(Boolean).join(' · ')),main,foot)}async function poll(){try{const x=await get('schedule',{...ids,fixtureId:q.get('fixtureId')});if(String(x.fixtureId)!==q.get('fixtureId'))throw Error('Fixture mismatch');if(Number(x.matchId)>0){q.set('matchId',String(x.matchId));location.replace(location.pathname+'?'+q.toString()+location.hash);return}render(x)}catch(e){console.warn('Schedule retry',e);if(!last)card.firstChild.textContent='Waiting for match details…'}setTimeout(poll,5000)}poll();})();
+(()=>{const q=window.ccMatchParams,base='https://cricclubs-api.y-aditya369.workers.dev';const ids={clubId:q.get('clubId'),seriesId:q.get('seriesId')};const imageURL=p=>new URL(p,'https://cricclubs.com').href;const el=(tag,cls,text)=>{const e=document.createElement(tag);e.className=cls;if(text!=null)e.textContent=text;return e};window.ccPreviewPhoto=(row,path)=>{if(!path)return;const img=el('img','xi-photo');img.src=imageURL(path);img.onerror=()=>img.remove();row.append(img)};async function get(path,args){const c=new AbortController(),t=setTimeout(()=>c.abort(),8000);try{const r=await fetch(base+'/'+path+'?'+new URLSearchParams(args),{cache:'no-store',signal:c.signal});if(!r.ok)throw Error(r.status);const j=await r.json();if(j.responseState===false||j.data==null)throw Error('Invalid response');return j.data}finally{clearTimeout(t)}}window.ccPreviewExtras={};let extrasStarted=false;window.ccLoadPreviewExtras=teams=>{if(extrasStarted||!ids.seriesId)return;extrasStarted=true;const args={...ids,matchId:q.get('matchId')};for(const t of teams)get('recentForm',{...args,teamId:t.teamId}).then(x=>{const e=window.ccPreviewExtras[t.teamId]??={};e.form=Array.isArray(x.form)?x.form:[]}).catch(console.warn);get('playersToWatch',args).then(x=>{for(const t of x){const e=window.ccPreviewExtras[t.teamId]??={};e.groups=t.groups||[]}}).catch(console.warn)};
+if(Number(q.get('matchId'))>0||!ids.clubId||!ids.seriesId||!q.get('fixtureId'))return;const card=el('section','');card.id='ccFixture';document.body.append(card);document.body.classList.add('cc-fixture-active');card.append(el('div','fixture-title','Loading match details…'));let last='';function render(x){const key=JSON.stringify(x);if(key===last)return;last=key;const main=el('div','fixture-main');for(const n of [1,2]){const k=n===1?'One':'Two',team=el('div','fixture-team'),logo=el('div','fixture-logo',x['team'+k+'Code']||'');const path=x['t'+n+'_logo_file_path'];if(path){const img=el('img','');img.src=imageURL(path);img.onload=()=>logo.replaceChildren(img);img.onerror=()=>logo.replaceChildren(document.createTextNode(x['team'+k+'Code']||''));}team.append(logo,el('div','',x['team'+k+'Name']));main.append(team);if(n===1){const d=el('div','fixture-details');d.append(el('div','fixture-vs','VS'),el('div','',[x.day,x.date,x.time].filter(Boolean).join(' · ')),el('div','',x.ground||x.location));const u=(x.umpiresList||[]).map(a=>a.entityName).filter(Boolean);if(u.length)d.append(el('div','','Umpires: '+u.join(' & ')));main.append(d)}}const foot=el('div','');foot.append(el('div','fixture-status','AWAITING TOSS'),el('div','fixture-credit','Powered by CricClubs'));card.replaceChildren(el('div','fixture-title',[x.seriesName,x.seriesType].filter(Boolean).join(' · ')),main,foot)}async function poll(){try{const x=await get('schedule',{...ids,fixtureId:q.get('fixtureId')});if(String(x.fixtureId)!==q.get('fixtureId'))throw Error('Fixture mismatch');render(x);if(Number(x.matchId)>0){matchId=String(x.matchId);q.set('matchId',matchId);API=`https://cricclubs.com/liveScoreOverlayData.do?clubId=${encodeURIComponent(clubId)}&matchId=${encodeURIComponent(matchId)}`;milestoneScope=String(clubId)+'|'+matchId;try{history.replaceState(history.state,'',location.pathname+'?'+q.toString()+location.hash)}catch(e){console.debug('URL update unavailable',e)}window.ccFixtureRelease=()=>{if(card.classList.contains('fixture-exit'))return;card.classList.add('fixture-exit');document.body.classList.remove('cc-fixture-active');setTimeout(()=>card.remove(),350)};refresh();return}}catch(e){console.warn('Schedule retry',e);if(!last)card.firstChild.textContent='Waiting for match details…'}setTimeout(poll,5000)}poll();})();
 </script>
 </body>
 </html>
