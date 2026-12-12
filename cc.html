@@ -4978,6 +4978,8 @@ html body #ccL7 .bowling .balls > .ball.delivery-zoom-in {animation:none!importa
 </style>
 <script id="layout7-direct-runtime-v2">(function(){
 if(layout8Selected){
+ const caption=document.querySelector('#ccL7 .over-caption');
+ if(caption){caption.style.setProperty('display','none','important');caption.remove();}
  const box=document.querySelector('#ccL7 .scorebox');
  box.insertAdjacentHTML('afterbegin',`<svg class="l8-art" viewBox="0 0 550 174" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="l8Metal" x2=".2" y2="1"><stop stop-color="#fff0b9"/><stop offset=".25" stop-color="#bd8732"/><stop offset=".5" stop-color="#e8c36d"/><stop offset=".8" stop-color="#b17b2c"/><stop offset="1" stop-color="#f9d98b"/></linearGradient><linearGradient id="l8Ruby" x2="0" y2="1"><stop class="shine"/><stop offset=".65" style="stop-color:rgb(var(--mid,var(--lo)));stop-opacity:var(--opacity)"/><stop offset="1" class="shade"/></linearGradient></defs><path d="M20 3 H530 Q549 3 544 23 L510 157 Q506 171 490 171 H60 Q44 171 40 157 L6 23 Q1 3 20 3Z" fill="url(#l8Ruby)" stroke="url(#l8Metal)" stroke-width="9"/><path d="M40 121 H510 L501 156 Q498 166 487 166 H63 Q52 166 49 156Z" fill="url(#l8Metal)"/><path d="M83 -17 H467 Q474 -17 470 -9 L450 26 Q447 31 438 31 H112 Q103 31 100 26 L80 -9 Q76 -17 83 -17Z" fill="url(#l8Ruby)" stroke="url(#l8Metal)" stroke-width="3"/></svg>`);
  const part=document.createElement('div');part.className='l8-part';part.id='ccL7_l8Part';document.querySelector('#ccL7 .batters').append(part);
@@ -5099,7 +5101,8 @@ function setBalls(arr,overs,bowlerChanged=false){
   if(layout8Selected && atBoundary && l8ResetAt===overKey)recent=[];
   if(!atBoundary)l8ResetAt='';
   const total=typeof thisOverRuns==='function'?thisOverRuns(recent):null;
-  $('overRuns').textContent='('+(total==null?0:total)+' runs)';
+  const overRunsLabel=$('overRuns');
+  if(overRunsLabel)overRunsLabel.textContent='('+(total==null?0:total)+' runs)';
   const signature=JSON.stringify(recent);
   if(signature===lastBallSignature){lastBallOvers=String(overs??'');return;}
   // Detect a newly appended ball even when the API exposes a rolling window.
@@ -6022,7 +6025,7 @@ body.cc-xi-active #ccL7,body.cc-xi-active #layout7Frame{visibility:hidden!import
 #ccTossXI h3{margin:0;padding:4px;text-align:center;background:var(--presentation-red);font:italic bold clamp(10px,3vh,24px) Arial;}
 #ccTossXI .xi-team:nth-child(2) h3{background:linear-gradient(rgba(184,138,105,var(--overlay-opacity,.8)),rgba(104,65,45,var(--overlay-opacity,.8)));}
 #ccTossXI .xi-list{flex:1;min-height:0;display:grid;grid-template-rows:repeat(11,minmax(0,1fr));}
-#ccTossXI .xi-player{display:flex;align-items:center;justify-content:space-between;gap:5px;padding:0 8px;font-size:clamp(9px,2.7vh,22px);line-height:1.05;}
+#ccTossXI .xi-player{display:flex;align-items:center;justify-content:flex-start;gap:6px;padding:0 8px;font-size:clamp(9px,2.7vh,22px);line-height:1.05;}
 #ccTossXI .xi-player:nth-child(odd){background:rgba(255,255,255,calc(0.043137 * var(--overlay-opacity,.8)));}
 #ccTossXI .xi-leader{color:#ffdc76;font-weight:bold;}
 #ccTossXI .xi-role{background:rgba(219,185,108,var(--overlay-opacity,.8));color:#26131a;border-radius:3px;padding:1px 6px;white-space:nowrap;}
@@ -6133,5 +6136,27 @@ body.layout8-active #milestoneEvent.active .ms-content{animation:none!important;
 body.layout8-active:not(.layout7-toss-demo) #ccL7 .bowling .over-caption{display:none!important;}
 body.layout8-active:not(.layout7-toss-demo) #ccL7 .bowling .over-ribbon{gap:0!important;}
 </style>
+
+<style id="cc-l8-scorecard-fow-fit">
+body.layout8-active.layout7-active #freshEOO.cc-new-summary{height:auto!important;min-height:0!important;}
+body.layout8-active.layout7-active #freshEOO.cc-new-summary .cc-new-scorecard{height:auto!important;min-height:var(--presentation-height)!important;transform-origin:top center;transform:scale(var(--cc-scorecard-fit,1))!important;}
+body.layout8-active.layout7-active #freshEOO.cc-new-summary .ns-grid{flex:1 0 auto!important;overflow:visible!important;min-height:auto!important;}
+body.layout8-active.layout7-active #freshEOO.cc-new-summary .ns-panel{overflow:visible!important;min-height:auto!important;}
+body.layout8-active.layout7-active #freshEOO.cc-new-summary .ns-panel.ns-bowling .ns-section{flex:none!important;}
+</style>
+<script id="cc-l8-scorecard-fow-fit-script">
+(()=>{
+ const root=document.getElementById('freshEOO'); if(!root)return;
+ let card=null;
+ const fit=()=>{if(!card||!root.classList.contains('cc-new-summary')||!document.body.classList.contains('layout8-active'))return;
+ const h=card.offsetHeight;if(!h)return;
+ const available=Math.max(1,window.innerHeight-root.getBoundingClientRect().top-8);
+ card.style.setProperty('--cc-scorecard-fit',String(Math.min(1,available/h)));};
+ const resize=new ResizeObserver(fit);
+ const sync=()=>{const next=root.querySelector('.cc-new-scorecard');if(next!==card){if(card)resize.unobserve(card);card=next;if(card)resize.observe(card);}fit();};
+ new MutationObserver(sync).observe(root,{childList:true,subtree:true,attributes:true,attributeFilter:['class']});
+ window.addEventListener('resize',fit);sync();
+})();
+</script>
 </body>
 </html>
