@@ -5722,7 +5722,7 @@ body.theme-blue-active #freshEOO.cc-new-summary .cc-new-scorecard{--ns-main:#20b
     if(currentMatch&&str(currentSnapshot.matchId)!==currentMatch)return;
     const teams=currentSnapshot.match?.teams||[];
     const battingIds=new Set(innings.batting.map(b=>str(b.playerId)));
-    const battingTeam=teams.find(t=>(t.playingXI||[]).some(p=>battingIds.has(str(p.playerId))))||{};
+    const battingTeam=teams.find(t=>innings.teamId!=null&&str(t.teamId)===str(innings.teamId))||teams.find(t=>(t.playingXI||[]).some(p=>battingIds.has(str(p.playerId))))||{};
     const bat=innings.batting.slice(0,11);
     const bowl=innings.bowling.slice(0,11);
     const extras=innings.extras||{};
@@ -5733,8 +5733,15 @@ body.theme-blue-active #freshEOO.cc-new-summary .cc-new-scorecard{--ns-main:#20b
     const fmt=x=>x===null||x===undefined?'—':esc(x);
     const batRows=bat.map(x=>`<tr><td><span class="ns-batter-name">${esc(x.name)}${x.status==='NOT_OUT'&&!/[\*]\s*$/.test(str(x.name))?' *':''}</span></td><td class="ns-dismissal-cell"><span class="ns-dismissal">${esc(x.dismissal?.text|| (x.status==='NOT_OUT'?'Not out':''))}</span></td><td>${fmt(x.runs)}</td><td>${fmt(x.balls)}</td><td>${fmt(x.fours)}</td><td>${fmt(x.sixes)}</td><td>${fmt(x.strikeRate)}</td></tr>`).join('');
     const bowlRows=bowl.map(x=>`<tr><td><span class="ns-batter-name">${esc(x.name)}</span></td><td>${fmt(x.overs)}</td><td>${fmt(x.maidens)}</td><td>${fmt(x.runsConceded)}</td><td>${fmt(x.wickets)}</td><td>${fmt(x.economy)}</td></tr>`).join('');
-    const fow=(innings.fallOfWickets||[]).map(w=>`<div class="ns-fow-item">${fmt(w.wicketNumber)}-${fmt(w.teamRuns)} (${esc(w.batterName||'')}, ${fmt(w.over)} ov)</div>`).join('');
-    const didNotBat=(innings.didNotBat||[]).map(x=>typeof x==='string'?(teams.flatMap(t=>t.playingXI||[]).find(p=>str(p.playerId)===x)?.name||x):(x.name||'')).filter(Boolean);
+    const fow=(innings.fallOfWickets||[]).map(w=>`<div class="ns-fow-item"><span class="ns-fow-prefix">${fmt(w.wicketNumber)}-${fmt(w.teamRuns)} (</span><span class="ns-fow-name">${esc(w.batterName||'')}</span><span class="ns-fow-suffix">, ${fmt(w.over)} ov)</span></div>`).join('');
+    const roster=window.ccWorkerConfirmedXI?.()?.find(t=>battingTeam.teamId!=null&&str(t.teamId)===str(battingTeam.teamId))?.playingXI||battingTeam.playingXI||[];
+    const remaining=new Map();
+    for(const x of [...(innings.didNotBat||[]),...roster]){
+      const p=typeof x==='string'?(roster.find(p=>str(p.playerId)===x)||{name:x}):x;
+      if(!p?.name|| (p.playerId!=null&&battingIds.has(str(p.playerId)))||bat.some(b=>str(b.name).trim().toLowerCase()===str(p.name).trim().toLowerCase()))continue;
+      const key=str(p.name).trim().toLowerCase(); if(!remaining.has(key))remaining.set(key,p.name);
+    }
+    const didNotBat=[...remaining.values()].slice(0,Math.max(0,11-bat.length));
     // Chase data comes from the event-correlated scorecard snapshot; never assume 15/20 overs.
     const finiteNonnegative=value=>value!==null&&value!==undefined&&value!==''&&Number.isFinite(Number(value))&&Number(value)>=0?Number(value):null;
     const snapshotTarget=finiteNonnegative(innings.revisedTarget)??finiteNonnegative(innings.target);
@@ -5759,7 +5766,7 @@ body.theme-blue-active #freshEOO.cc-new-summary .cc-new-scorecard{--ns-main:#20b
     const breakRRR=breakTarget!==null&&breakBalls>0?(breakTarget*6/breakBalls).toFixed(2):null;
     const finalMode=second&&matchCompletion(live||{},live?.values||{},teamScore(live?.values||{},'t1'),teamScore(live?.values||{},'t2'),true).finished;
     const chase=finalMode?`<small class="sc-chase-inline">${esc(textField(live||{},live?.values||{},['result','matchResult'])||'MATCH COMPLETE')}</small>`:second?`<small class="sc-chase-inline">TARGET ${fmt(target)} · NEED ${fmt(need)} OF ${fmt(ballsRemaining)} · RRR ${fmt(rrr)}</small>`:breakMode?`<small class="sc-chase-inline">TARGET ${fmt(breakTarget)} · NEED ${fmt(breakTarget)} OF ${fmt(breakBalls)} · RRR ${fmt(breakRRR)}</small>`:(projectedScore!==null&&oversLimit>0?`<small class="sc-chase-inline">PROJECTED SCORE ${fmt(projectedScore)}</small>`:'');
-    const html=`<section class="cc-new-scorecard ${scorecardColors}"><div class="ns-banner"><span>${finalMode?'MATCH COMPLETE':breakMode?'INNINGS BREAK':'FULL SCORECARD'}</span></div><div class="sc-score"><div>${esc(battingName)}<small>${second?(matchCompletion(live||{},live?.values||{},teamScore(live?.values||{},'t1'),teamScore(live?.values||{},'t2'),true).finished?'MATCH COMPLETE':'2ND INNINGS'):(breakMode?'1ST INNINGS COMPLETE':'1ST INNINGS')}</small></div><strong>${fmt(innings.runs)}/${fmt(innings.wickets)}</strong><div>${fmt(innings.overs)} OVERS · RR ${fmt(currentRR===null?null:currentRR.toFixed(2))}${chase}</div></div><div class="ns-grid"><div class="ns-panel ns-batting"><div class="ns-panel-head">BATTING</div><table><thead><tr><th>BATTER</th><th>DISMISSAL</th><th>R</th><th>B</th><th>4</th><th>6</th><th>SR</th></tr></thead><tbody>${batRows}</tbody></table><div class="ns-footer"><span><strong>EXTRAS</strong> ${fmt(extras.total)} <span style="font-weight:400;font-size:.82em">(WD ${fmt(extras.wides)}, NB ${fmt(extras.noBalls)}, B ${fmt(extras.byes)}, LB ${fmt(extras.legByes)})</span></span><span><strong>TOTAL</strong> ${fmt(innings.runs)}/${fmt(innings.wickets)} (${fmt(innings.overs)})</span></div>${!breakMode&&didNotBat.length?`<div class="ns-next"><strong>NEXT BATTERS:</strong> ${esc(didNotBat.join(', '))}</div>`:''}</div><div class="ns-panel ns-bowling"><div class="ns-panel-head">BOWLING · ${esc(bowlingTeam)}</div><table><thead><tr><th>BOWLER</th><th>O</th><th>M</th><th>R</th><th>W</th><th>ECO</th></tr></thead><tbody>${bowlRows}</tbody></table>${fow?`<div class="ns-section"><div class="ns-section-title">FALL OF WICKETS</div><div class="ns-fow-grid">${fow}</div></div>`:''}</div></div>${breakMode?`<div class="sc-target">${esc(bowlingTeam)} NEED ${fmt(runs===null?null:runs+1)} RUNS TO WIN</div>`:''}</section>`;
+    const html=`<section class="cc-new-scorecard ${scorecardColors}"><div class="ns-banner"><span>${finalMode?'MATCH COMPLETE':breakMode?'INNINGS BREAK':'FULL SCORECARD'}</span></div><div class="sc-score"><div>${esc(battingName)}<small>${second?(matchCompletion(live||{},live?.values||{},teamScore(live?.values||{},'t1'),teamScore(live?.values||{},'t2'),true).finished?'MATCH COMPLETE':'2ND INNINGS'):(breakMode?'1ST INNINGS COMPLETE':'1ST INNINGS')}</small></div><strong>${fmt(innings.runs)}/${fmt(innings.wickets)}</strong><div>${fmt(innings.overs)} OVERS · RR ${fmt(currentRR===null?null:currentRR.toFixed(2))}${chase}</div></div><div class="ns-grid"><div class="ns-panel ns-batting"><div class="ns-panel-head">BATTING</div><table><thead><tr><th>BATTER</th><th>DISMISSAL</th><th>R</th><th>B</th><th>4</th><th>6</th><th>SR</th></tr></thead><tbody>${batRows}</tbody></table><div class="ns-footer"><span><strong>EXTRAS</strong> ${fmt(extras.total)} <span style="font-weight:400;font-size:.82em">(WD ${fmt(extras.wides)}, NB ${fmt(extras.noBalls)}, B ${fmt(extras.byes)}, LB ${fmt(extras.legByes)})</span></span><span><strong>TOTAL</strong> ${fmt(innings.runs)}/${fmt(innings.wickets)} (${fmt(innings.overs)})</span></div>${didNotBat.length?`<div class="ns-next"><strong>${breakMode||finalMode?'DID NOT BAT':'YET TO BAT'}:</strong> ${esc(didNotBat.join(', '))}</div>`:''}</div><div class="ns-panel ns-bowling"><div class="ns-panel-head">BOWLING · ${esc(bowlingTeam)}</div><table><thead><tr><th>BOWLER</th><th>O</th><th>M</th><th>R</th><th>W</th><th>ECO</th></tr></thead><tbody>${bowlRows}</tbody></table>${fow?`<div class="ns-section"><div class="ns-section-title">FALL OF WICKETS</div><div class="ns-fow-grid">${fow}</div></div>`:''}</div></div>${breakMode?`<div class="sc-target">${esc(bowlingTeam)} NEED ${fmt(runs===null?null:runs+1)} RUNS TO WIN</div>`:''}</section>`;
     let panel=root.querySelector('.cc-new-scorecard');
     if(!panel){panel=document.createElement('div');panel.className='cc-new-scorecard';root.querySelector('.fe-card')?.appendChild(panel);}
     panel.outerHTML=html;
@@ -6082,6 +6089,7 @@ const base='https://cricclubs-api.y-aditya369.workers.dev';
 const acceptScore=window.ccSetFullScorecardSnapshot,acceptXI=window.ccSetPlayingXISnapshot;
 // Only this closure can deliver trusted API snapshots to the existing renderers.
 let internal=false;window.ccSetFullScorecardSnapshot=()=>false;window.ccSetPlayingXISnapshot=x=>internal&&!x?.innings?acceptXI?.(x):false;
+let confirmedXI=null;window.ccWorkerConfirmedXI=()=>confirmedXI;
 let chart=null,summary=null,terminalBusy=false,latest=null;const tasks=new Map(),finished=new Set();
 window.ccWorkerChartSnapshot=()=>chart;window.ccWorkerSummarySnapshot=()=>summary;window.ccWorkerTerminalBusy=()=>terminalBusy;
 const unwrap=x=>x?.data??x;
@@ -6104,7 +6112,7 @@ function normalizeInfo(x){
  if(!teams.every(t=>t.name&&t.playingXI.length===11&&t.playingXI.every(p=>p.playerId&&typeof p.name==='string'&&p.name.trim())))throw Error('Playing XI not ready');
  return {...ids,match:{teams,toss:{announcement:tossMessage(latest,latest?.values||{})}}};
 }
-function info(){return once('info',async()=>{const x=normalizeInfo(await request('info'));internal=true;try{if(!acceptXI(x))throw Error('Playing XI rejected');}finally{internal=false;}});}
+function info(){return once('info',async()=>{const x=normalizeInfo(await request('info'));internal=true;try{if(!acceptXI(x))throw Error('Playing XI rejected');confirmedXI=x.match.teams;}finally{internal=false;}});}
 function finalSummary(data,v,t1,t2){return once('summary',async()=>{const x=normalizeSummary(await request('summary'));if(!x.innings.every(i=>i.batting.length&&i.bowling.length&&[...i.batting,...i.bowling].every(p=>p.name)))throw Error('Summary performers not ready');summary=x;const pom=cricclubsPom(x,x.values||{})||x.result?.playerOfMatch?.name;const result=x.result?.resultText??x.resultText??x.matchResult??(typeof x.result==='string'?x.result:null);summary={...x,result:{...(typeof x.result==='object'?x.result:{}),resultText:result,playerOfMatch:pom?{name:pom}:undefined}};if(!summary.innings){const sc=window.ccGetFullScorecardSnapshot?.();if(sc?.innings)summary.innings=sc.innings;}if(!terminalBusy)window.ccRenderMatchSummary(data,v,t1,t2);});}
 let terminalKey='',lastRetry=0,finalReady=false;window.ccWorkerFinalReady=()=>finalReady;
 async function terminal(data,v,t1,t2,second,done){
@@ -6187,9 +6195,18 @@ body.layout9-active:not(.layout7-toss-demo) #ccL7 .team .abbr{position:absolute!
 
 /* Reserve separate logo and code bands inside the existing circular badge. */
 body.layout9-active:not(.layout7-toss-demo) #ccL7 .team .logo{display:flex!important;align-items:flex-start!important;justify-content:center!important;}
-body.layout9-active:not(.layout7-toss-demo) #ccL7 .team .logo img{width:calc(56 * var(--u))!important;height:calc(56 * var(--u))!important;padding:0!important;margin-top:calc(3 * var(--u))!important;object-fit:contain!important;border-radius:0!important;flex:none!important;}
+body.layout9-active:not(.layout7-toss-demo) #ccL7 .team .logo img{width:calc(56 * var(--u))!important;height:calc(56 * var(--u))!important;padding:0!important;margin-top:calc(3 * var(--u))!important;object-fit:contain!important;border-radius:50%!important;clip-path:circle(50% at 50% 50%);flex:none!important;}
 body.layout9-active:not(.layout7-toss-demo) #ccL7 .board>.team .abbr{top:calc(50% + 18 * var(--u))!important;bottom:auto!important;line-height:calc(20 * var(--u))!important;font-size:calc(20 * var(--u))!important;transform:none!important;}
 body.layout9-active:not(.layout7-toss-demo) #ccL7 .board>.scorebox>.meta{margin-bottom:calc(5 * var(--u))!important;min-height:0!important;}
+</style>
+<style id="cc-scorecard-fow-fixed-columns">
+#freshEOO.cc-new-summary .ns-panel.ns-bowling .ns-fow-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 8px;}
+#freshEOO.cc-new-summary .ns-fow-item{display:flex;min-width:0;white-space:nowrap;overflow:hidden;overflow-wrap:normal;}
+#freshEOO.cc-new-summary .ns-fow-prefix,#freshEOO.cc-new-summary .ns-fow-suffix{flex:none;white-space:pre;}
+#freshEOO.cc-new-summary .ns-fow-name{min-width:0;flex:0 1 auto;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+body.layout7-active #freshEOO.cc-new-summary .ns-batting table td,body.layout7-active #freshEOO.cc-new-summary .ns-batting table th{padding-block:clamp(2px,.35vh,4px)!important;}
+#freshEOO.cc-new-summary .ns-batting .ns-batter-name,#freshEOO.cc-new-summary .ns-batting .ns-dismissal{display:block!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;overflow-wrap:normal;}
+#freshEOO.cc-new-summary .ns-batting .ns-next{line-height:1.25;}
 </style>
 </body>
 </html>
