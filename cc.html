@@ -3561,22 +3561,27 @@ function overBalls(overs){
 // Determine the match outcome from verified match state or the second-innings score.
 // A completed chase or all-out innings must not wait for a CricClubs result string.
 function matchCompletion(data,v,t1,t2,second){
-  // A first-innings or end-of-over flag must never terminate the match.
-  if (!second) return {finished:false,result:""};
-  const status=String(textField(data,v,["matchStatus","status","statusText","matchState"])||"");
+  // Never interpret an end-of-over or first-innings update as match completion.
+  if(!second)return {finished:false,result:""};
   const official=String(textField(data,v,["result","matchResult"])||"");
-  const first=Number(t1.total), chase=Number(t2.total), wickets=Number(t2.wickets);
-  const played=overBalls(t2.overs);
-  // Only a known allocated match length can establish an overs-limit finish.
-  const allocated=Number(window.ccMatchOvers || optional(v.maxOvers,v.maximumOvers,v.oversLimit,v.matchOvers,urlParam("overs")));
-  const validScores=Number.isFinite(first)&&Number.isFinite(chase)&&played!==null&&played>0;
-  const reached=validScores&&chase>first;
-  const allOut=validScores&&Number.isFinite(wickets)&&wickets>=10;
-  const oversDone=validScores&&Number.isFinite(allocated)&&allocated>0&&played>=allocated*6;
-  // Status flags can describe an innings or a stale snapshot; don't use them alone.
+  const positiveScore=value=>value!==null&&value!==undefined&&String(value).trim()!==""&&Number.isFinite(Number(value))&&Number(value)>0;
+  const validScore=value=>value!==null&&value!==undefined&&String(value).trim()!==""&&Number.isFinite(Number(value))&&Number(value)>=0;
+  // teamScore() defaults absent totals to "0". A zero first-innings total must
+  // NOT be used as a chase target: it caused false wins during API refreshes.
+  const first=Number(t1.total),chase=Number(t2.total),wickets=Number(t2.wickets);
+  const firstBalls=overBalls(t1.overs),played=overBalls(t2.overs);
+  const hasFirst=positiveScore(t1.total)&&firstBalls!==null&&firstBalls>0;
+  const hasChase=validScore(t2.total)&&played!==null&&played>0;
+  if(!hasFirst||!hasChase)return {finished:false,result:""};
+  const allocatedValue=window.ccMatchOvers || optional(v.maxOvers,v.maximumOvers,v.oversLimit,v.matchOvers,urlParam("overs"));
+  const allocated=Number(allocatedValue);
+  const reached=chase>first;
+  const allOut=validScore(t2.wickets)&&wickets>=10;
+  const oversDone=Number.isFinite(allocated)&&allocated>0&&played>=allocated*6;
   const finished=reached||allOut||oversDone;
   if(!finished)return {finished:false,result:""};
-  if(official && !/<\s*\/?[a-z][^>]*>/i.test(official) && !/&lt;\s*\/?[a-z][^&]*&gt;/i.test(official))return {finished:true,result:official};
+  const cleanResult=ccVisibleResultText(official);
+  if(cleanResult)return {finished:true,result:cleanResult};
   if(reached)return {finished:true,result:`${t2.name||"Chasing team"} won by ${Math.max(0,10-wickets)} wickets`};
   if(chase===first)return {finished:true,result:"Match tied"};
   return {finished:true,result:`${t1.name||"First batting team"} won by ${first-chase} runs`};
@@ -5797,10 +5802,10 @@ body.theme-blue-active #freshEOO.cc-new-summary .cc-new-scorecard{--ns-main:#20b
     const breakTarget=runs!==null?runs+1:null;
     const breakBalls=oversLimit!==null&&oversLimit>0?Math.round(oversLimit*6):null;
     const breakRRR=breakTarget!==null&&breakBalls>0?(breakTarget*6/breakBalls).toFixed(2):null;
-    const finalMode=second&&matchCompletion(live||{},live?.values||{},teamScore(live?.values||{},'t1'),teamScore(live?.values||{},'t2'),true).finished;
+    const finalMode=second&&firstRuns!==null&&firstRuns>0&&matchCompletion(live||{},live?.values||{},teamScore(live?.values||{},'t1'),teamScore(live?.values||{},'t2'),true).finished;
     const finalResult=ccVisibleResultText(textField(live||{},live?.values||{},['result','matchResult']));
     const chase=finalMode?(finalResult?`<small class="sc-chase-inline">${esc(finalResult)}</small>`:''):second?`<small class="sc-chase-inline">TARGET ${fmt(target)} · NEED ${fmt(need)} OF ${fmt(ballsRemaining)} · RRR ${fmt(rrr)}</small>`:breakMode?`<small class="sc-chase-inline">TARGET ${fmt(breakTarget)} · NEED ${fmt(breakTarget)} OF ${fmt(breakBalls)} · RRR ${fmt(breakRRR)}</small>`:(projectedScore!==null&&oversLimit>0?`<small class="sc-chase-inline">PROJECTED SCORE ${fmt(projectedScore)}</small>`:'');
-    const html=`<section class="cc-new-scorecard ${scorecardColors}"><div class="ns-banner"><span>${finalMode?'MATCH COMPLETE':breakMode?'INNINGS BREAK':'FULL SCORECARD'}</span></div><div class="sc-score"><div>${esc(battingName)}<small>${second?(matchCompletion(live||{},live?.values||{},teamScore(live?.values||{},'t1'),teamScore(live?.values||{},'t2'),true).finished?'MATCH COMPLETE':'2ND INNINGS'):(breakMode?'1ST INNINGS COMPLETE':'1ST INNINGS')}</small></div><strong>${fmt(innings.runs)}/${fmt(innings.wickets)}</strong><div>${fmt(innings.overs)} OVERS · RR ${fmt(currentRR===null?null:currentRR.toFixed(2))}${chase}</div></div><div class="ns-grid"><div class="ns-panel ns-batting"><div class="ns-panel-head">BATTING</div><table><thead><tr><th>BATTER</th><th>DISMISSAL</th><th>R</th><th>B</th><th>4</th><th>6</th><th>SR</th></tr></thead><tbody>${batRows}</tbody></table><div class="ns-footer"><span><strong>EXTRAS</strong> ${fmt(extras.total)} <span style="font-weight:400;font-size:.82em">(WD ${fmt(extras.wides)}, NB ${fmt(extras.noBalls)}, B ${fmt(extras.byes)}, LB ${fmt(extras.legByes)})</span></span><span><strong>TOTAL</strong> ${fmt(innings.runs)}/${fmt(innings.wickets)} (${fmt(innings.overs)})</span></div>${didNotBat.length?`<div class="ns-next"><strong>${breakMode||finalMode?'DID NOT BAT':'YET TO BAT'}:</strong> ${esc(didNotBat.join(', '))}</div>`:''}</div><div class="ns-panel ns-bowling"><div class="ns-panel-head">BOWLING · ${esc(bowlingTeam)}</div><table><thead><tr><th>BOWLER</th><th>O</th><th>M</th><th>R</th><th>W</th><th>ECO</th></tr></thead><tbody>${bowlRows}</tbody></table>${fow?`<div class="ns-section"><div class="ns-section-title">FALL OF WICKETS</div><div class="ns-fow-grid">${fow}</div></div>`:''}</div></div>${breakMode?`<div class="sc-target">${esc(bowlingTeam)} NEED ${fmt(runs===null?null:runs+1)} RUNS TO WIN</div>`:''}</section>`;
+    const html=`<section class="cc-new-scorecard ${scorecardColors}"><div class="ns-banner"><span>${finalMode?'MATCH COMPLETE':breakMode?'INNINGS BREAK':'FULL SCORECARD'}</span></div><div class="sc-score"><div>${esc(battingName)}<small>${second?(finalMode?'MATCH COMPLETE':'2ND INNINGS'):(breakMode?'1ST INNINGS COMPLETE':'1ST INNINGS')}</small></div><strong>${fmt(innings.runs)}/${fmt(innings.wickets)}</strong><div>${fmt(innings.overs)} OVERS · RR ${fmt(currentRR===null?null:currentRR.toFixed(2))}${chase}</div></div><div class="ns-grid"><div class="ns-panel ns-batting"><div class="ns-panel-head">BATTING</div><table><thead><tr><th>BATTER</th><th>DISMISSAL</th><th>R</th><th>B</th><th>4</th><th>6</th><th>SR</th></tr></thead><tbody>${batRows}</tbody></table><div class="ns-footer"><span><strong>EXTRAS</strong> ${fmt(extras.total)} <span style="font-weight:400;font-size:.82em">(WD ${fmt(extras.wides)}, NB ${fmt(extras.noBalls)}, B ${fmt(extras.byes)}, LB ${fmt(extras.legByes)})</span></span><span><strong>TOTAL</strong> ${fmt(innings.runs)}/${fmt(innings.wickets)} (${fmt(innings.overs)})</span></div>${didNotBat.length?`<div class="ns-next"><strong>${breakMode||finalMode?'DID NOT BAT':'YET TO BAT'}:</strong> ${esc(didNotBat.join(', '))}</div>`:''}</div><div class="ns-panel ns-bowling"><div class="ns-panel-head">BOWLING · ${esc(bowlingTeam)}</div><table><thead><tr><th>BOWLER</th><th>O</th><th>M</th><th>R</th><th>W</th><th>ECO</th></tr></thead><tbody>${bowlRows}</tbody></table>${fow?`<div class="ns-section"><div class="ns-section-title">FALL OF WICKETS</div><div class="ns-fow-grid">${fow}</div></div>`:''}</div></div>${breakMode?`<div class="sc-target">${esc(bowlingTeam)} NEED ${fmt(runs===null?null:runs+1)} RUNS TO WIN</div>`:''}</section>`;
     let panel=root.querySelector('.cc-new-scorecard');
     if(!panel){panel=document.createElement('div');panel.className='cc-new-scorecard';root.querySelector('.fe-card')?.appendChild(panel);}
     panel.outerHTML=html;
