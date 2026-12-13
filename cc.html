@@ -5291,7 +5291,29 @@ body.layout7-toss-demo #ccL7 .board>.team .logo{background:linear-gradient(#ad14
     if(!announcement){closeXI();return;}
     const key=JSON.stringify([teams,announcement,window.ccPreviewExtras]);if(!xi.hidden&&xiKey===key)return;
     const grid=node('div','xi-grid');
-    for(const t of teams){const panel=node('div','xi-team');const head=node('h3','',t.name);const extra=window.ccPreviewExtras?.[String(t.teamId)]||{};const form=node('div','xi-form');form.setAttribute('aria-label','Recent form');for(const r of extra.form||[]){const badge=node('b','xi-form-'+r,r);form.append(badge);}head.append(form);panel.append(head);const columns=node('div','xi-columns');const list=node('div','xi-list');list.append(node('div','xi-sub','PLAYING XI'));for(const p of t.playingXI){const roles=[flag(p.captain)?'C':'',flag(p.wicketKeeper)?'WK':''].filter(Boolean);const row=node('div','xi-player'+(roles.length?' xi-leader':''));row.append(node('span','xi-name',p.name.replace(/\s*[*†]+\s*$/g,'')));if(roles.length)row.append(node('b','xi-role',roles.join(' · ')));list.append(row);}const watch=node('div','xi-watch');watch.append(node('div','xi-sub','PLAYERS TO WATCH'));const seenWatch=new Set();for(const g of (extra.groups||[]).slice(0,2)){const unique=(g.players||[]).filter(p=>{const id=String(p.playerID||p.playerId||p.playerName||'').trim().toLowerCase();if(!id||seenWatch.has(id))return false;seenWatch.add(id);return true;}).slice(0,3);if(!unique.length)continue;watch.append(node('div','xi-category',[g.category,g.type].filter((v,i,a)=>v&&a.indexOf(v)===i).join(' · ')));for(const p of unique){const row=node('div','xi-player');row.append(node('span','xi-name',p.playerName),node('b','xi-stat','('+p.value+')'));watch.append(row);}}columns.append(list,watch);panel.append(columns);grid.append(panel);}
+    for(const t of teams){
+      const panel=node('div','xi-team'),head=node('h3','',t.name),extra=window.ccPreviewExtras?.[String(t.teamId)]||{};
+      const form=node('div','xi-form');form.setAttribute('aria-label','Recent form');
+      if(Array.isArray(extra.form)&&extra.form.length){form.append(node('span','xi-form-label','RECENT FORM'));for(const r of extra.form){const result=String(r||'').trim().toUpperCase();const badge=node('b','xi-form-'+result,result);form.append(badge);}}
+      head.append(form);panel.append(head);
+      const columns=node('div','xi-columns'),list=node('div','xi-list');
+      list.append(node('div','xi-sub','PLAYING XI'));
+      for(const p of t.playingXI){const roles=[flag(p.captain)?'C':'',flag(p.wicketKeeper)?'WK':''].filter(Boolean);const row=node('div','xi-player'+(roles.length?' xi-leader':''));row.append(node('span','xi-name',p.name.replace(/\s*[*†]+\s*$/g,'')));if(roles.length)row.append(node('b','xi-role',roles.join(' · ')));list.append(row);}
+      const watch=node('div','xi-watch');watch.append(node('div','xi-sub','PLAYERS TO WATCH'));
+      const seenWatch=new Set();
+      for(const g of (extra.groups||[])){
+        const unique=(g.players||[]).filter(p=>{const id=String(p.playerID||p.playerId||p.playerName||'').trim().toLowerCase();if(!id||seenWatch.has(id))return false;seenWatch.add(id);return true;});
+        if(!unique.length)continue;
+        const group=node('section','xi-watch-group');
+        const category=[g.category,g.type].filter((v,i,a)=>v&&a.indexOf(v)===i).join(' · ');
+        group.append(node('div','xi-category',category));
+        const players=node('div','xi-watch-players');
+        const unit=/wicket/i.test(String(g.category||'')+' '+String(g.type||''))?'wickets':/run/i.test(String(g.category||'')+' '+String(g.type||''))?'runs':'';
+        for(const p of unique){const row=node('div','xi-player');const name=node('span','xi-name',p.playerName||p.name||'');const amount=String(p.value??p.stat??'').trim();row.append(name);if(amount)row.append(node('b','xi-stat','- '+amount+(unit?' '+unit:'')));players.append(row);}
+        group.append(players);watch.append(group);
+      }
+      columns.append(list,watch);panel.append(columns);grid.append(panel);
+    }
 
     xi.replaceChildren(node('h2','','TOSS & PLAYING XI'),node('div','xi-decision',announcement),grid);
     xiKey=key;xi.hidden=false;document.body.classList.add('cc-xi-active');
@@ -6300,5 +6322,21 @@ if(Number(q.get('matchId'))>0||!ids.clubId||!ids.seriesId||!q.get('fixtureId'))r
 </script>
 
 
+
+<style id="cc-playing-xi-recent-form-watch-fix-20261213">
+/* Playing XI: label recent-form badges and keep both teams' watch headings aligned. */
+#ccTossXI .xi-form{display:flex;justify-content:center;align-items:center;gap:clamp(3px,.45vw,7px);flex-wrap:nowrap;min-height:2.6vh;margin-top:4px;}
+#ccTossXI .xi-form-label{font:800 clamp(8px,1.35vh,13px) Arial,sans-serif;letter-spacing:.35px;color:#ffe08a;white-space:nowrap;margin-right:3px;}
+#ccTossXI .xi-form b{flex:0 0 auto;display:grid;place-items:center;width:2.5vh;height:2.5vh;min-width:16px;min-height:16px;box-sizing:border-box;}
+#ccTossXI .xi-watch{display:flex!important;flex-direction:column!important;min-height:0!important;align-content:stretch!important;}
+#ccTossXI .xi-watch>.xi-sub{flex:0 0 auto;min-height:34px;display:flex;align-items:center;justify-content:center;text-align:center;box-sizing:border-box;}
+#ccTossXI .xi-watch-group{display:flex;flex:1 1 0;flex-direction:column;min-height:0;}
+#ccTossXI .xi-category{flex:0 0 34px;min-height:34px;display:flex;align-items:center;justify-content:center;text-align:center;box-sizing:border-box;line-height:1.1;padding:3px 5px!important;}
+#ccTossXI .xi-watch-players{display:flex;flex:1 1 auto;flex-direction:column;min-height:0;}
+#ccTossXI .xi-watch-players .xi-player{display:flex;flex:1 1 0;min-height:0;align-items:center;justify-content:space-between;gap:5px;padding:2px 5px;box-sizing:border-box;}
+#ccTossXI .xi-watch-players .xi-name{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+#ccTossXI .xi-watch-players .xi-stat{flex:0 0 auto;white-space:nowrap;font-size:.9em;font-weight:800;}
+@media(max-width:700px){#ccTossXI .xi-category{font-size:clamp(8px,1.5vh,14px)!important}}
+</style>
 </body>
 </html>
