@@ -6318,7 +6318,7 @@ body #ccTossXI{position:fixed!important;left:50%!important;top:19vh!important;tr
 body.layout9-active:not(.layout7-toss-demo) #ccL7 .team .logo{background:transparent!important}body.layout9-active:not(.layout7-toss-demo) #ccL7 .team .logo img{width:calc(64 * var(--u))!important;height:calc(64 * var(--u))!important;max-height:68%;margin-top:0!important}
 </style><script>
 (()=>{const q=window.ccMatchParams,base='https://cricclubs-api.y-aditya369.workers.dev';const ids={clubId:q.get('clubId'),seriesId:q.get('seriesId')};const imageURL=p=>new URL(p,'https://cricclubs.com').href;const el=(tag,cls,text)=>{const e=document.createElement(tag);e.className=cls;if(text!=null)e.textContent=text;return e};window.ccPreviewPhoto=()=>{};async function get(path,args){const c=new AbortController(),t=setTimeout(()=>c.abort(),8000);try{const r=await fetch(base+'/'+path+'?'+new URLSearchParams(args),{cache:'no-store',signal:c.signal});if(!r.ok)throw Error(r.status);const j=await r.json();if(j.responseState===false||j.data==null)throw Error('Invalid response');return j.data}finally{clearTimeout(t)}}window.ccPreviewExtras={};let extrasStarted=false;window.ccLoadPreviewExtras=teams=>{if(extrasStarted||!ids.seriesId)return;extrasStarted=true;const args={...ids,matchId:q.get('matchId')||String(typeof matchId!=='undefined'?matchId:'')};for(const t of teams)get('recentForm',{...args,teamId:t.teamId}).then(x=>{const e=window.ccPreviewExtras[t.teamId]??={};e.form=Array.isArray(x.form)?x.form:[];window.ccRefreshPlayingXI?.()}).catch(console.warn);get('playersToWatch',args).then(x=>{for(const t of x){const e=window.ccPreviewExtras[t.teamId]??={};e.groups=t.groups||[]}window.ccRefreshPlayingXI?.()}).catch(console.warn)};
-if(Number(q.get('matchId'))>0||!ids.clubId||!ids.seriesId||!q.get('fixtureId'))return;let card=null;function ensureCard(){if(card)return;card=el('section','');card.id='ccFixture';document.body.append(card);document.body.classList.add('cc-fixture-active');card.append(el('div','fixture-title','Loading match details…'));document.documentElement.classList.remove('cc-fixture-resolving')}let last='';function render(x){ensureCard();const key=JSON.stringify(x);if(key===last)return;last=key;const main=el('div','fixture-main');for(const n of [1,2]){const k=n===1?'One':'Two',team=el('div','fixture-team'),logo=el('div','fixture-logo',x['team'+k+'Code']||'');const path=x['t'+n+'_logo_file_path'];if(path){const img=el('img','');img.src=imageURL(path);img.onload=()=>logo.replaceChildren(img);img.onerror=()=>logo.replaceChildren(document.createTextNode(x['team'+k+'Code']||''));}team.append(logo,el('div','',x['team'+k+'Name']));main.append(team);if(n===1){const d=el('div','fixture-details');d.append(el('div','fixture-vs','VS'),el('div','',[x.day,x.date,x.time].filter(Boolean).join(' · ')),el('div','',x.ground||x.location));const u=(x.umpiresList||[]).map(a=>a.entityName).filter(Boolean);if(u.length)d.append(el('div','','Umpires: '+u.join(' & ')));main.append(d)}}const foot=el('div','');foot.append(el('div','fixture-status','AWAITING TOSS'),el('div','fixture-credit','Powered by CricClubs'));card.replaceChildren(el('div','fixture-title',[x.seriesName,x.seriesType].filter(Boolean).join(' · ')),main,foot)}async function poll(){try{const x=await get('schedule',{...ids,fixtureId:q.get('fixtureId')});if(String(x.fixtureId)!==q.get('fixtureId'))throw Error('Fixture mismatch');if(Number(x.matchId)>0){matchId=String(x.matchId);q.set('matchId',matchId);API=`https://cricclubs.com/liveScoreOverlayData.do?clubId=${encodeURIComponent(clubId)}&matchId=${encodeURIComponent(matchId)}`;milestoneScope=String(clubId)+'|'+matchId;try{history.replaceState(history.state,'',location.pathname+'?'+q.toString()+location.hash)}catch(e){console.debug('URL update unavailable',e)}window.ccFixtureRelease=()=>{if(!card)return;if(card.classList.contains('fixture-exit'))return;card.classList.add('fixture-exit');document.body.classList.remove('cc-fixture-active');setTimeout(()=>card.remove(),350)};document.documentElement.classList.remove('cc-fixture-resolving');refresh();return}else{render(x)}}catch(e){console.warn('Schedule retry',e);if(card&&!last)card.firstChild.textContent='Waiting for match details…'}setTimeout(poll,5000)}poll();})();
+if(Number(q.get('matchId'))>0||!ids.clubId||!ids.seriesId||!q.get('fixtureId'))return;let card=null;function ensureCard(){if(card)return;card=el('section','');card.id='ccFixture';document.body.append(card);document.body.classList.add('cc-fixture-active');card.append(el('div','fixture-status','Loading fixture…'));document.documentElement.classList.remove('cc-fixture-resolving')}let last='';function render(x){ensureCard();const key=JSON.stringify(x);if(key===last)return;last=key;const main=el('div','fixture-main');for(const n of [1,2]){const k=n===1?'One':'Two',team=el('div','fixture-team'),logo=el('div','fixture-logo',x['team'+k+'Code']||'');const path=x['t'+n+'_logo_file_path'];if(path){const img=el('img','');img.src=imageURL(path);img.onload=()=>logo.replaceChildren(img);img.onerror=()=>logo.replaceChildren(document.createTextNode(x['team'+k+'Code']||''));}team.append(logo,el('div','',x['team'+k+'Name']));main.append(team);if(n===1){const d=el('div','fixture-details');d.append(el('div','fixture-vs','VS'),el('div','',[x.day,x.date,x.time].filter(Boolean).join(' · ')),el('div','',x.ground||x.location));const u=(x.umpiresList||[]).map(a=>a.entityName).filter(Boolean);if(u.length)d.append(el('div','','Umpires: '+u.join(' & ')));main.append(d)}}const foot=el('div','');foot.append(el('div','fixture-status','AWAITING TOSS'),el('div','fixture-credit','Powered by CricClubs'));card.replaceChildren(main,foot)}async function poll(){try{const x=await get('schedule',{...ids,fixtureId:q.get('fixtureId')});if(String(x.fixtureId)!==q.get('fixtureId'))throw Error('Fixture mismatch');if(Number(x.matchId)>0){matchId=String(x.matchId);q.set('matchId',matchId);API=`https://cricclubs.com/liveScoreOverlayData.do?clubId=${encodeURIComponent(clubId)}&matchId=${encodeURIComponent(matchId)}`;milestoneScope=String(clubId)+'|'+matchId;try{history.replaceState(history.state,'',location.pathname+'?'+q.toString()+location.hash)}catch(e){console.debug('URL update unavailable',e)}window.ccFixtureRelease=()=>{if(!card)return;if(card.classList.contains('fixture-exit'))return;card.classList.add('fixture-exit');document.body.classList.remove('cc-fixture-active');setTimeout(()=>card.remove(),350)};document.documentElement.classList.remove('cc-fixture-resolving');refresh();return}else{render(x)}}catch(e){console.warn('Schedule retry',e);if(card&&!last)card.firstChild.textContent='Waiting for match details…'}setTimeout(poll,5000)}poll();})();
 </script>
 
 
@@ -6337,6 +6337,97 @@ if(Number(q.get('matchId'))>0||!ids.clubId||!ids.seriesId||!q.get('fixtureId'))r
 #ccTossXI .xi-watch-players .xi-name{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
 #ccTossXI .xi-watch-players .xi-stat{flex:0 0 auto;white-space:nowrap;font-size:.9em;font-weight:800;}
 @media(max-width:700px){#ccTossXI .xi-category{font-size:clamp(8px,1.5vh,14px)!important}}
+</style>
+<style id="cc-layout9-pretoss-xi-refinement-20261213">
+/* Pre-Toss: compact fixture card; remove series-title strip entirely. */
+#ccFixture{
+  width:min(86vw,1500px)!important;height:21vh!important;min-height:150px!important;
+  bottom:3vh!important;padding:7px 12px 6px!important;gap:5px!important;
+  grid-template-rows:minmax(0,1fr) auto!important;
+  border:2px solid #d9ad57!important;border-radius:14px!important;
+  background:linear-gradient(145deg,#30272b 0%,#4b2932 52%,#251e22 100%)!important;
+  box-shadow:0 8px 26px #0008,inset 0 0 0 1px #f4d38a55!important;
+}
+#ccFixture .fixture-main{grid-template-columns:1fr 1.45fr 1fr!important;gap:10px!important;}
+#ccFixture .fixture-team{gap:3px!important;font-size:clamp(12px,1.8vh,20px)!important;}
+#ccFixture .fixture-logo{width:8vh!important;height:8vh!important;min-width:52px!important;min-height:52px!important;border:1.5px solid #d9ad57!important;background:#171416!important;box-shadow:0 2px 8px #0007!important;}
+#ccFixture .fixture-details{font-size:clamp(10px,1.55vh,17px)!important;line-height:1.22!important;color:#fff!important;}
+#ccFixture .fixture-vs{font-size:3vh!important;color:#f2cb72!important;line-height:1!important;margin-bottom:2px!important;}
+#ccFixture .fixture-status{background:linear-gradient(180deg,#a52b40,#671626)!important;border:1px solid #d9ad57!important;border-radius:6px!important;padding:3px 8px!important;font-size:clamp(10px,1.55vh,16px)!important;letter-spacing:.45px!important;color:#ffe29a!important;}
+#ccFixture .fixture-credit{font-size:8px!important;color:#e8d9c4!important;line-height:1.1!important;}
+#ccFixture .fixture-title{display:none!important;}
+
+/* Playing XI: bring the panel into the Layout 9 charcoal / maroon / gold system. */
+body #ccTossXI{
+  top:5vh!important;width:94vw!important;height:90vh!important;left:50%!important;
+  padding:clamp(8px,1.1vh,14px)!important;box-sizing:border-box!important;
+  display:flex!important;flex-direction:column!important;gap:clamp(5px,.8vh,10px)!important;
+  overflow:hidden!important;border:2px solid #d9ad57!important;border-radius:18px!important;
+  background:linear-gradient(145deg,#211b1e 0%,#302329 55%,#1c191b 100%)!important;
+  box-shadow:0 10px 32px #0009,inset 0 0 0 1px #f1d28a35!important;
+  color:#f8f4ef!important;font-family:Arial,sans-serif!important;
+}
+#ccTossXI>h2{
+  flex:0 0 auto!important;margin:0 auto!important;width:min(64%,900px)!important;
+  padding:clamp(5px,.8vh,10px) 12px!important;text-align:center!important;
+  color:#fff!important;font-size:clamp(15px,3vh,30px)!important;font-weight:900!important;
+  font-style:italic!important;letter-spacing:.7px!important;text-transform:uppercase!important;
+  background:linear-gradient(180deg,#b7354a 0%,#751729 100%)!important;
+  border:1px solid #e3bd69!important;border-radius:0 0 12px 12px!important;
+  box-shadow:0 3px 9px #0006!important;
+}
+#ccTossXI .xi-decision{
+  flex:0 0 auto!important;min-height:clamp(28px,5vh,48px)!important;
+  display:flex!important;align-items:center!important;justify-content:center!important;
+  padding:4px 10px!important;box-sizing:border-box!important;text-align:center!important;
+  color:#ffe08a!important;font-weight:800!important;font-size:clamp(11px,2vh,20px)!important;
+  background:linear-gradient(180deg,#a92d43,#641626)!important;
+  border:1px solid #d9ad57!important;border-radius:7px!important;
+}
+#ccTossXI .xi-grid{
+  flex:1 1 auto!important;min-height:0!important;display:grid!important;
+  grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:clamp(7px,.8vw,14px)!important;
+}
+#ccTossXI .xi-team{
+  min-width:0!important;min-height:0!important;display:flex!important;flex-direction:column!important;
+  overflow:hidden!important;border:1px solid #9b784b!important;border-radius:9px!important;
+  background:linear-gradient(180deg,#33272c,#211b1f)!important;
+  box-shadow:inset 0 0 0 1px #ffffff0b!important;
+}
+#ccTossXI .xi-team>h3{
+  flex:0 0 auto!important;display:flex!important;flex-direction:column!important;
+  align-items:center!important;justify-content:center!important;gap:2px!important;
+  margin:0!important;padding:clamp(4px,.65vh,8px)!important;box-sizing:border-box!important;
+  color:#fff!important;font-size:clamp(13px,2.2vh,23px)!important;font-weight:800!important;
+  font-style:italic!important;background:linear-gradient(180deg,#8f293b,#581624)!important;
+  border-bottom:1px solid #d9ad57!important;text-align:center!important;
+}
+#ccTossXI .xi-form{margin:1px 0 0!important;min-height:0!important;gap:clamp(3px,.4vw,7px)!important;}
+#ccTossXI .xi-form-label{font-size:clamp(8px,1.2vh,12px)!important;color:#f2d28a!important;}
+#ccTossXI .xi-form b{width:clamp(17px,2.4vh,27px)!important;height:clamp(17px,2.4vh,27px)!important;min-width:0!important;min-height:0!important;font-size:clamp(9px,1.35vh,14px)!important;}
+#ccTossXI .xi-columns{flex:1 1 auto!important;min-height:0!important;grid-template-columns:minmax(0,1.08fr) minmax(0,.92fr)!important;gap:5px!important;padding:5px!important;}
+#ccTossXI .xi-list,#ccTossXI .xi-watch{min-width:0!important;min-height:0!important;overflow:hidden!important;border:1px solid #ffffff16!important;border-radius:5px!important;background:#17141655!important;}
+#ccTossXI .xi-sub,#ccTossXI .xi-category{
+  color:#ffe08a!important;background:linear-gradient(180deg,#a32c42,#651626)!important;
+  border-bottom:1px solid #d9ad57!important;font-weight:800!important;
+  text-align:center!important;display:flex!important;align-items:center!important;justify-content:center!important;
+  line-height:1.1!important;box-sizing:border-box!important;
+}
+#ccTossXI .xi-sub{min-height:clamp(24px,4vh,40px)!important;padding:3px 5px!important;font-size:clamp(9px,1.55vh,16px)!important;}
+#ccTossXI .xi-category{flex:0 0 clamp(25px,4.3vh,42px)!important;min-height:clamp(25px,4.3vh,42px)!important;padding:3px 5px!important;font-size:clamp(9px,1.5vh,15px)!important;}
+#ccTossXI .xi-player{min-width:0!important;min-height:0!important;padding:2px clamp(4px,.45vw,8px)!important;gap:4px!important;color:#f7f3ee!important;font-size:clamp(9px,1.65vh,17px)!important;line-height:1.1!important;}
+#ccTossXI .xi-player:nth-child(even){background:#ffffff0b!important;}
+#ccTossXI .xi-leader .xi-name{color:#f4d27f!important;font-weight:800!important;}
+#ccTossXI .xi-role{background:#b18a45!important;color:#21180f!important;border-radius:4px!important;padding:1px 4px!important;font-size:.82em!important;}
+#ccTossXI .xi-stat{color:#f5d58b!important;font-size:clamp(8px,1.45vh,15px)!important;font-weight:800!important;}
+#ccTossXI .xi-watch-group{min-height:0!important;}
+#ccTossXI .xi-watch-players .xi-player{min-height:0!important;}
+@media(max-width:700px){
+  body #ccTossXI{width:97vw!important;top:2vh!important;height:96vh!important;padding:5px!important;}
+  #ccTossXI .xi-grid{gap:4px!important;}
+  #ccTossXI .xi-columns{grid-template-columns:minmax(0,1fr) minmax(0,.9fr)!important;gap:3px!important;padding:3px!important;}
+  #ccTossXI .xi-player{font-size:clamp(8px,1.5vh,13px)!important;}
+}
 </style>
 </body>
 </html>
