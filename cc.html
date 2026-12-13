@@ -5300,9 +5300,12 @@ body.layout7-toss-demo #ccL7 .board>.team .logo{background:linear-gradient(#ad14
       list.append(node('div','xi-sub','PLAYING XI'));
       for(const p of t.playingXI){const roles=[flag(p.captain)?'C':'',flag(p.wicketKeeper)?'WK':''].filter(Boolean);const row=node('div','xi-player'+(roles.length?' xi-leader':''));row.append(node('span','xi-name',p.name.replace(/\s*[*†]+\s*$/g,'')));if(roles.length)row.append(node('b','xi-role',roles.join(' · ')));list.append(row);}
       const watch=node('div','xi-watch');watch.append(node('div','xi-sub','PLAYERS TO WATCH'));
-      const seenWatch=new Set();
       for(const g of (extra.groups||[])){
-        const unique=(g.players||[]).filter(p=>{const id=String(p.playerID||p.playerId||p.playerName||'').trim().toLowerCase();if(!id||seenWatch.has(id))return false;seenWatch.add(id);return true;});
+        // Deduplicate within a category only. A player may legitimately appear
+        // in both Batting · Runs and Bowling · Wickets; a global Set hid that
+        // player's bowling entry (and could reduce the visible bowling list).
+        const seenInGroup=new Set();
+        const unique=(g.players||[]).filter(p=>{const playerLabel=String(p.playerName||p.name||p.fullName||p.displayName||'').trim();const id=String(p.playerID||p.playerId||p.id||playerLabel).trim().toLowerCase();if(!playerLabel||!id||seenInGroup.has(id))return false;seenInGroup.add(id);return true;});
         if(!unique.length)continue;
         const group=node('section','xi-watch-group');
         const category=[g.category,g.type].filter((v,i,a)=>v&&a.indexOf(v)===i).join(' · ');
