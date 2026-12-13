@@ -3522,8 +3522,17 @@ function showBowler(v,balls,inningsOvers){
   return `<div class="bowler-row"><div class="bowler-name">${escapeHTML(bowler)}</div><div class="bowler-meta">${escapeHTML(get(v,'bowlerWickets','0'))}/${escapeHTML(get(v,'bowlerRuns','0'))} (${escapeHTML(formatOvers(get(v,'bowlerOvers','0.0')))})</div></div>${overLine}`;
 }
 function ccVisibleResultText(value){
-  const text=String(value??" ").trim();
-  return /<\s*\/?\s*[a-z][^>]*>/i.test(text)?"":text;
+  const text=String(value??"").trim();
+  if(!text)return "";
+  // The upstream result can contain literal or entity-encoded HTML.
+  // Reject the entire message; never render a score-summary as a winner.
+  let decoded=text;
+  for(let i=0;i<3;i++){
+    const next=decoded.replace(/&(?:amp;)?lt;/gi,"<").replace(/&(?:amp;)?gt;/gi,">").replace(/&#(?:x0*3c|0*60);/gi,"<").replace(/&#(?:x0*3e|0*62);/gi,">");
+    if(next===decoded)break;
+    decoded=next;
+  }
+  return /<\s*\/?\s*[a-z][^>]*>/i.test(decoded)?"":text;
 }
 function escapeHTML(s){
   return String(s).replace(/[&<>"']/g,c=>({
@@ -3828,7 +3837,7 @@ function tossMessage(data,v) {
   return `${winner} won the toss${choice?" and elected to "+choice:""}`;
 }
 function postMatchMessage(data,v) {
-  const result=textField(data,v,["result","matchResult"]) || "Match completed";
+  const result=ccVisibleResultText(textField(data,v,["result","matchResult"]));
   const pom=textField(data,v,["playerOfMatch","playerOfTheMatch","pomName","manOfTheMatch"]) || urlParam("pom");
   return [result,pom?`POM: ${pom}`:""].filter(Boolean).join(" · ");
 }
@@ -3853,7 +3862,9 @@ function showFinalMatchResult(data,v,t1,t2){
     if(path){img.src=/^(https?:|data:|\/\/)/i.test(String(path))?path:new URL(path,"https://cricclubs.com").href;img.hidden=false;img.onerror=()=>{img.hidden=true};}
     else {img.hidden=true;img.removeAttribute("src")}
   });
-  setText("mrWinner",ccVisibleResultText(textField(data,v,["result","matchResult"])));
+  const safeWinner=ccVisibleResultText(textField(data,v,["result","matchResult"]));
+  setText("mrWinner",safeWinner);
+  $("mrWinner").hidden=!safeWinner;
   const pom=cricclubsPom(data,v)||urlParam("pom");
   setText("mrPom",pom?`Player of the Match: ${pom}`:"");
   if(window.ccRenderMatchSummary?.(data,v,t1,t2)){panel.hidden=true;document.body.classList.remove("show-final-result");return;}
