@@ -3561,26 +3561,25 @@ function overBalls(overs){
 // Determine the match outcome from verified match state or the second-innings score.
 // A completed chase or all-out innings must not wait for a CricClubs result string.
 function matchCompletion(data,v,t1,t2,second){
-  const official=textField(data,v,["result","matchResult"]);
-  const status=textField(data,v,["matchStatus","status","statusText","matchState"]);
-  const explicitlyDone=completed(data,v) || /\b(completed|finished|match ended|match over|abandoned|no result|tied)\b/i.test(status);
-  if(!second && !explicitlyDone)return {finished:false,result:""};
+  // A first-innings or end-of-over flag must never terminate the match.
+  if (!second) return {finished:false,result:""};
+  const status=String(textField(data,v,["matchStatus","status","statusText","matchState"])||"");
+  const official=String(textField(data,v,["result","matchResult"])||"");
   const first=Number(t1.total), chase=Number(t2.total), wickets=Number(t2.wickets);
   const played=overBalls(t2.overs);
-  const limit=Number(optional(v.maxOvers,v.maximumOvers,v.totalOvers,v.oversLimit,v.matchOvers,urlParam("overs")));
-  const reached=second && Number.isFinite(first) && Number.isFinite(chase) && chase>first;
-  const allOut=second && Number.isFinite(wickets) && wickets>=10;
-  const oversDone=second && Number.isFinite(limit) && limit>0 && played!==null && played>=limit*6;
-  const finished=explicitlyDone || reached || allOut || oversDone;
+  // Only a known allocated match length can establish an overs-limit finish.
+  const allocated=Number(window.ccMatchOvers || optional(v.maxOvers,v.maximumOvers,v.oversLimit,v.matchOvers,urlParam("overs")));
+  const validScores=Number.isFinite(first)&&Number.isFinite(chase)&&played!==null&&played>0;
+  const reached=validScores&&chase>first;
+  const allOut=validScores&&Number.isFinite(wickets)&&wickets>=10;
+  const oversDone=validScores&&Number.isFinite(allocated)&&allocated>0&&played>=allocated*6;
+  // Status flags can describe an innings or a stale snapshot; don't use them alone.
+  const finished=reached||allOut||oversDone;
   if(!finished)return {finished:false,result:""};
-  if(official)return {finished:true,result:official};
-  if(/abandoned|no result/i.test(status))return {finished:true,result:"No result"};
-  if(second && Number.isFinite(first) && Number.isFinite(chase)){
-    if(chase>first)return {finished:true,result:`${t2.name || "Chasing team"} won by ${Math.max(0,10-wickets)} wickets`};
-    if(chase===first)return {finished:true,result:"Match tied"};
-    if(allOut || oversDone)return {finished:true,result:`${t1.name || "First batting team"} won by ${first-chase} runs`};
-  }
-  return {finished:true,result:"Match completed"};
+  if(official && !/<\s*\/?[a-z][^>]*>/i.test(official) && !/&lt;\s*\/?[a-z][^&]*&gt;/i.test(official))return {finished:true,result:official};
+  if(reached)return {finished:true,result:`${t2.name||"Chasing team"} won by ${Math.max(0,10-wickets)} wickets`};
+  if(chase===first)return {finished:true,result:"Match tied"};
+  return {finished:true,result:`${t1.name||"First batting team"} won by ${first-chase} runs`};
 }
 function completed(data,v){
   return [
@@ -5974,7 +5973,7 @@ function map(snap,over,second){const chart=snap?.overAndWorm;if(!chart)return fa
  for(let j=0;j<=8;j++)for(let i=0;i<=12;i++){const x=minX+(maxX-minX)*i/12,yy=minY+(maxY-minY)*j/8;const overlap=obstacles.reduce((a,b)=>a+Math.max(0,Math.min(x+lw,b[2])-Math.max(x,b[0]))*Math.max(0,Math.min(yy+lh,b[3])-Math.max(yy,b[1])),0);const score=overlap*1000+j*13+i;if(!best||score<best.score)best={x,yy,score};}
  legend.style.left=`${ox+best.x*scale}px`;legend.style.top=`${oy+best.yy*scale}px`;
  }
- function draw(panel,bar=false,demo=false){const limit=Math.max(scheduled,1,...history.flatMap(m=>Array.from(m.keys())));panel.classList.remove('cc-chart-exit');panel.style.animation='none';void panel.offsetWidth;panel.style.animation='';panel.innerHTML=`<h2>${bar?'OVER BY OVER CHART':'WORM CHART'}</h2><div class="chart-grid"><div class="chart-footer">${names.map((n,i)=>{const [k,r]=Array.from(history[i]).sort((a,b)=>b[0]-a[0])[0]||[0,0];return `<div class="chart-team team-${i}"><span>${esc(n)}</span><strong>${r}${wickets[i].has(k)?'/'+wickets[i].get(k):''} <small>(${esc(finalOvers[i]??k)} OV)</small></strong></div>`}).join('')}</div><div class="chart-tile">${bar?'<canvas class="cc-bar-canvas" role="img" aria-label="Runs per over"></canvas>':graphic(false,limit)}</div></div>`;panel.classList.toggle('cc-bar-legend',bar);const legend=panel.querySelector('.chart-footer'),tile=panel.querySelector('.chart-tile');tile.prepend(legend);panel.classList.add('cc-legend-inside');if(!bar){tile.querySelector('svg').outerHTML=graphic(false,limit);}if(bar){tile.style.alignSelf="stretch";tile.style.height="100%";try{paintBars(tile.querySelector('canvas'),limit);}catch(e){console.warn('Canvas chart failed; using SVG',e);tile.querySelector('canvas').outerHTML=graphic(true,limit);}}placeChartLegend(tile,bar,limit);}
+ function draw(panel,bar=false,demo=false){const limit=Math.max(scheduled,1,...history.flatMap(m=>Array.from(m.keys())));panel.classList.remove('cc-chart-exit');panel.style.animation='none';void panel.offsetWidth;panel.style.animation='';panel.innerHTML=`<h2>${bar?'OVER BY OVER CHART':'WORM CHART'}</h2><div class="chart-grid"><div class="chart-footer">${names.map((n,i)=>{const [k,r]=Array.from(history[i]).sort((a,b)=>b[0]-a[0])[0]||[0,0];return `<div class="chart-team team-${i}"><span>${esc(n)}</span><strong>${r}${wickets[i].has(k)?'/'+wickets[i].get(k):''} <small>(${esc(finalOvers[i]??k)} OV)</small></strong></div>`}).join('')}</div><div class="chart-tile">${bar?'<canvas class="cc-bar-canvas" role="img" aria-label="Runs per over"></canvas>':graphic(false,limit)}</div></div>`;panel.classList.toggle('cc-bar-legend',bar);const legend=panel.querySelector('.chart-footer'),tile=panel.querySelector('.chart-tile');panel.classList.remove('cc-legend-inside');if(!bar){tile.querySelector('svg').outerHTML=graphic(false,limit);}if(bar){tile.style.alignSelf="stretch";tile.style.height="100%";try{paintBars(tile.querySelector('canvas'),limit);}catch(e){console.warn('Canvas chart failed; using SVG',e);tile.querySelector('canvas').outerHTML=graphic(true,limit);}}/* Legend stays in its dedicated visible row. */}
  function sequence(panel){cancel();const pages=job.pages.slice();let index=0;function next(){if(index>=pages.length){reset();return;}const bar=pages[index++],ms=bar?barDuration:wormDuration();try{draw(panel,bar);panel.style.visibility='visible';document.body.classList.add('cc-chart-active');later(()=>panel.classList.add('cc-chart-exit'),Math.max(0,ms-350));later(next,ms);}catch(e){console.error('Chart rendering failed',e);panel.style.visibility='hidden';document.body.classList.remove('cc-chart-active');later(next,0);}}next();}
 
 window.ccChartMapTest=map;
@@ -6043,7 +6042,7 @@ body.layout7-active #freshEOO.cc-new-summary .fe-card{height:100%!important;padd
 body.layout7-active #freshEOO .fe-head,body.layout7-active #freshEOO.cc-new-summary .cc-new-scorecard .ns-banner,body.layout7-active #ccMatchCharts h2,body.layout7-active #ccTossXI h2 ,body #ccFinalSummary h2{position:absolute!important;left:50%!important;top:0!important;transform:translate(-50%,-50%) skewX(-15deg)!important;width:61%!important;max-width:none!important;height:var(--presentation-header)!important;min-height:0!important;margin:0!important;padding:0 8px!important;box-sizing:border-box!important;display:flex!important;align-items:center!important;justify-content:center!important;border:2px solid #efba53!important;border-radius:5px!important;background:var(--presentation-red)!important;color:white!important;font:italic 900 clamp(15px,4.3vh,34px) Arial,sans-serif!important;letter-spacing:1px!important;text-shadow:0 2px 2px #0008!important;box-shadow:0 4px 10px #0008!important;z-index:2!important;}
 body.layout7-active #freshEOO.cc-new-summary .cc-new-scorecard .ns-banner span{font:inherit!important;}
 body.layout7-active #ccMatchCharts.live-chart{display:flex!important;flex-direction:column;gap:var(--presentation-pad);}
-#ccMatchCharts .chart-grid{flex:1;min-height:0;display:flex;}
+#ccMatchCharts .chart-grid{flex:1;min-height:0;display:flex;flex-direction:column;}
 #ccMatchCharts .chart-tile{flex:1;min-height:0;display:flex;flex-direction:column;align-items:stretch;position:relative;gap:4px;}
 #ccMatchCharts .chart-footer{display:flex;flex-direction:column;align-self:flex-start;flex:none;gap:4px;margin:0 0 0 5.3%;padding:5px 9px;background:rgba(18,10,15,var(--overlay-opacity,.8));border:1px solid #69504c;border-radius:5px;max-width:90%;box-sizing:border-box;z-index:3;}
 #ccMatchCharts .chart-team{display:flex;align-items:center;gap:8px;min-width:0;font:bold clamp(10px,2.3vh,18px) Arial,sans-serif;--legend-color:#ef2348;}
