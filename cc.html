@@ -5929,7 +5929,7 @@ const cancel=()=>{timers.forEach(clearTimeout);timers=[];};const later=(fn,ms)=>
 function reset(){cancel();job=null;shown=false;panel?.remove();panel=null;document.body.classList.remove("cc-chart-active","cc-chart-pending");}
 function map(snap,over,second){const chart=snap?.overAndWorm;if(!chart)return false;const current=second?1:0;for(let i=0;i<2;i++){history[i].clear();barRuns[i].clear();overWickets[i].clear();wickets[i].clear();history[i].set(0,0);wickets[i].set(0,0);finalOvers[i]=null;names[i]=chart['team'+(i+1)+'Name']||'';if(i>current)continue;const rows=chart['team'+(i+1)];if(!Array.isArray(rows))return false;let totalW=0;for(const row of [...rows].sort((a,b)=>a.over-b.over)){const k=Number(row.over),r=Number(row.totalRuns),w=Number(row.wickets),runs=Number(row.runs);if(i===current&&k>over)continue;if(!Number.isInteger(k)||k<1||![r,w,runs].every(n=>Number.isFinite(n)&&n>=0))continue;history[i].set(k,r);barRuns[i].set(k,runs);overWickets[i].set(k,w);totalW+=w;wickets[i].set(k,totalW);}const last=Math.max(...history[i].keys());finalOvers[i]=i===current?String(snap.innings?.find(x=>Number(x.inningsNumber)===i+1)?.overs??over):String(snap.innings?.find(x=>Number(x.inningsNumber)===i+1)?.overs??last);}scheduled=window.ccMatchOvers||Math.max(1,...history.flatMap(m=>Array.from(m.keys())));return history[current].has(over);}
  function demoPartial(i,k){return String(finalOvers[i]).includes('.')&&k===Math.ceil(Number(finalOvers[i]));}
- function chartHeight(){const tile=document.querySelector("#ccMatchCharts .chart-tile");if(!tile||!tile.clientWidth||!tile.clientHeight)return Math.max(280,Math.min(520,1000*innerHeight*.57/(innerWidth*.94)));const legend=tile.querySelector('.chart-footer'),inside=tile.closest('#ccMatchCharts').classList.contains('cc-legend-inside');return Math.max(180,1000*(tile.clientHeight-(inside||!legend?0:legend.offsetHeight+6))/tile.clientWidth);}
+ function chartHeight(){const tile=document.querySelector("#ccMatchCharts .chart-tile");if(!tile||!tile.clientWidth||!tile.clientHeight)return Math.max(280,Math.min(520,1000*innerHeight*.57/(innerWidth*.94)));return Math.max(180,1000*tile.clientHeight/tile.clientWidth);}
  function graphic(bar,limit){
   const W=1000,H=chartHeight(),L=96,R=24,T=bar?18:34,B=64,pw=W-L-R,ph=H-T-B;
   const series=history.map(m=>Array.from(m).filter(([k])=>k<=limit).sort((a,b)=>a[0]-b[0]));
@@ -5956,6 +5956,7 @@ function map(snap,over,second){const chart=snap?.overAndWorm;if(!chart)return fa
  const units=barRuns.flatMap((m,i)=>Array.from(m,([k,r])=>({k,r,i,count:overWickets[i].get(k)||0,center:L+slot*(k-.5)+(i?1:-1)*slot*.24})).filter(u=>u.k<=limit));
  const peak=Math.max(0,...units.map(u=>u.r)),raw=Math.max(1,peak)*1.15/4,unit=10**Math.floor(Math.log10(raw)),step=([1,2,2.5,3,4,5,6,8,10].find(n=>n*unit>=raw)||10)*unit,ymax=step*4;
  const T=Math.min(base-40,Math.max(18,...units.map(u=>u.count*(2*marker+1)+8))),ph=base-T,y=r=>base-ph*r/ymax;
+ canvas.dataset.plotTopFraction=String(T/H);
  canvas.width=W*2;canvas.height=Math.round(H*2);canvas.style.aspectRatio="auto";canvas.style.objectFit="fill";canvas.style.flex="none";canvas.style.width="100%";canvas.style.height="100%";canvas.style.maxHeight="none";const c=canvas.getContext('2d');if(!c)throw new Error("Canvas context unavailable");c.scale(2,2);const start=performance.now(),sweep=Math.min(1800,barDuration*.55);
  function frame(now){if(!canvas.isConnected)return;c.clearRect(0,0,W,H);c.font='19px Arial';c.fillStyle='#eee';c.textAlign='right';c.textBaseline='middle';c.lineWidth=1;
  for(let j=0;j<=4;j++){const yy=y(j*step);c.strokeStyle='#ffffff50';c.beginPath();c.moveTo(L,yy);c.lineTo(W-R,yy);c.stroke();c.fillText(String(j*step),L-9,yy);}
@@ -5965,22 +5966,26 @@ function map(snap,over,second){const chart=snap?.overAndWorm;if(!chart)return fa
  }frame(start+1);
  }
  function placeChartLegend(tile,bar,limit){
- const legend=tile.querySelector('.chart-footer'),plot=tile.querySelector('canvas,svg');if(!legend||!plot)return;
- const H=bar&&plot.tagName.toLowerCase()==='canvas'?plot.height/2:chartHeight(),W=1000,L=96,R=24,B=64,base=H-B,slot=(W-L-R)/limit,marker=Math.min(8,slot*.40*.45);
- const values=(bar?barRuns:history).flatMap((m,i)=>Array.from(m,([k,r])=>({k,r,i,count:overWickets[i].get(k)||0})).filter(u=>u.k<=limit&&(!bar||u.k>0)));
- const peak=Math.max(0,...values.map(u=>u.r)),raw=Math.max(1,peak)*1.15/4,unit=10**Math.floor(Math.log10(raw)),step=([1,2,2.5,3,4,5,6,8,10].find(n=>n*unit>=raw)||10)*unit;
- const T=bar?(plot.tagName.toLowerCase()==='canvas'?Math.min(base-40,Math.max(18,...values.map(u=>u.count*(2*marker+1)+8))):18):34,ymax=bar?step*4:Math.max(100,50*(Math.floor(peak/45)+1)),y=r=>base-(base-T)*r/ymax;
- const pr=plot.getBoundingClientRect(),tr=tile.getBoundingClientRect(),scale=Math.min(pr.width/W,pr.height/H);if(!(scale>0))return;
- const ox=pr.left-tr.left-tile.clientLeft+(pr.width-W*scale)/2,oy=pr.top-tr.top-tile.clientTop+(pr.height-H*scale)/2;
- legend.style.maxWidth=`${Math.min((W-L-R-16)*scale,pr.width*.55)}px`;
- const lw=legend.offsetWidth/scale,lh=legend.offsetHeight/scale,pad=8;
- const obstacles=[];for(const u of values){const x=bar?L+slot*(u.k-.5)+(u.i?1:-1)*slot*.24:L+slot*(demoPartial(u.i,u.k)?Math.floor(Number(finalOvers[u.i]))+Number(String(finalOvers[u.i]).split('.')[1])/6:u.k),py=y(u.r);
- if(bar)obstacles.push([x-slot*.20-4,py-u.count*(2*marker+1)-5,x+slot*.20+4,base]);else{const direction=py-(u.count-1)*18-8>=2?-1:1,end=py+direction*Math.max(0,u.count-1)*18;obstacles.push([x-10,Math.min(py,end)-10,x+10,Math.max(py,end)+10]);const prev=history[u.i].get(u.k-1);if(prev!==undefined)obstacles.push([L+slot*(u.k-1)-5,Math.min(py,y(prev))-5,x+5,Math.max(py,y(prev))+5]);}}
- const minX=L+pad,maxX=Math.max(minX,W-R-pad-lw),minY=T+pad,maxY=Math.max(minY,base-pad-lh);let best=null;
- for(let j=0;j<=8;j++)for(let i=0;i<=12;i++){const x=minX+(maxX-minX)*i/12,yy=minY+(maxY-minY)*j/8;const overlap=obstacles.reduce((a,b)=>a+Math.max(0,Math.min(x+lw,b[2])-Math.max(x,b[0]))*Math.max(0,Math.min(yy+lh,b[3])-Math.max(yy,b[1])),0);const score=overlap*1000+j*13+i;if(!best||score<best.score)best={x,yy,score};}
- legend.style.left=`${ox+best.x*scale}px`;legend.style.top=`${oy+best.yy*scale}px`;
+  const legend=tile.querySelector('.chart-footer'),plot=tile.querySelector('canvas,svg');
+  if(!legend||!plot)return;
+  // Position within the rendered plot, not the outer chart container.
+  const pr=plot.getBoundingClientRect(),tr=tile.getBoundingClientRect();
+  if(!pr.width||!pr.height)return;
+  const left=pr.left-tr.left-tile.clientLeft;
+  const top=pr.top-tr.top-tile.clientTop;
+  // A compact, opaque backing keeps either team's line or bars readable beneath the legend.
+  // Plot coordinates are x=96..976 of 1000, with the top gridline at
+  // y=34 (worm) or the canvas's calculated top margin (bars).
+  // Center within that rectangle and move below its top gridline.
+  const plotLeft=left+pr.width*96/1000;
+  const plotWidth=pr.width*(976-96)/1000;
+  const barTopFraction=bar?Number(plot.dataset.plotTopFraction):NaN;
+  const plotTop=top+(bar&&Number.isFinite(barTopFraction)?pr.height*barTopFraction:34*pr.height/Math.max(180,chartHeight()));
+  legend.style.maxWidth=`${Math.min(plotWidth*.82,460)}px`;
+  legend.style.left=`${plotLeft+(plotWidth-legend.offsetWidth)/2}px`;
+  legend.style.top=`${plotTop+Math.max(12,pr.height*.035)}px`;
  }
- function draw(panel,bar=false,demo=false){const limit=Math.max(scheduled,1,...history.flatMap(m=>Array.from(m.keys())));panel.classList.remove('cc-chart-exit');panel.style.animation='none';void panel.offsetWidth;panel.style.animation='';panel.innerHTML=`<h2>${bar?'OVER BY OVER CHART':'WORM CHART'}</h2><div class="chart-grid"><div class="chart-footer">${names.map((n,i)=>{const [k,r]=Array.from(history[i]).sort((a,b)=>b[0]-a[0])[0]||[0,0];return `<div class="chart-team team-${i}"><span>${esc(n)}</span><strong>${r}${wickets[i].has(k)?'/'+wickets[i].get(k):''} <small>(${esc(finalOvers[i]??k)} OV)</small></strong></div>`}).join('')}</div><div class="chart-tile">${bar?'<canvas class="cc-bar-canvas" role="img" aria-label="Runs per over"></canvas>':graphic(false,limit)}</div></div>`;panel.classList.toggle('cc-bar-legend',bar);const legend=panel.querySelector('.chart-footer'),tile=panel.querySelector('.chart-tile');panel.classList.remove('cc-legend-inside');if(!bar){tile.querySelector('svg').outerHTML=graphic(false,limit);}if(bar){tile.style.alignSelf="stretch";tile.style.height="100%";try{paintBars(tile.querySelector('canvas'),limit);}catch(e){console.warn('Canvas chart failed; using SVG',e);tile.querySelector('canvas').outerHTML=graphic(true,limit);}}/* Legend stays in its dedicated visible row. */}
+ function draw(panel,bar=false,demo=false){const limit=Math.max(scheduled,1,...history.flatMap(m=>Array.from(m.keys())));panel.classList.remove('cc-chart-exit');panel.style.animation='none';void panel.offsetWidth;panel.style.animation='';panel.innerHTML=`<h2>${bar?'OVER BY OVER CHART':'WORM CHART'}</h2><div class="chart-grid"><div class="chart-tile"><div class="chart-footer">${names.map((n,i)=>{const [k,r]=Array.from(history[i]).sort((a,b)=>b[0]-a[0])[0]||[0,0];return `<div class="chart-team team-${i}"><span>${esc(n)}</span><strong>${r}${wickets[i].has(k)?'/'+wickets[i].get(k):''} <small>(${esc(finalOvers[i]??k)} OV)</small></strong></div>`}).join('')}</div>${bar?'<canvas class="cc-bar-canvas" role="img" aria-label="Runs per over"></canvas>':graphic(false,limit)}</div></div>`;panel.classList.toggle('cc-bar-legend',bar);const legend=panel.querySelector('.chart-footer'),tile=panel.querySelector('.chart-tile');panel.classList.add('cc-legend-inside');if(!bar){tile.querySelector('svg').outerHTML=graphic(false,limit);}if(bar){tile.style.alignSelf="stretch";tile.style.height="100%";try{paintBars(tile.querySelector('canvas'),limit);}catch(e){console.warn('Canvas chart failed; using SVG',e);tile.querySelector('canvas').outerHTML=graphic(true,limit);}}requestAnimationFrame(()=>{if(tile.isConnected)placeChartLegend(tile,bar,limit);});}
  function sequence(panel){cancel();const pages=job.pages.slice();let index=0;function next(){if(index>=pages.length){reset();return;}const bar=pages[index++],ms=bar?barDuration:wormDuration();try{draw(panel,bar);panel.style.visibility='visible';document.body.classList.add('cc-chart-active');later(()=>panel.classList.add('cc-chart-exit'),Math.max(0,ms-350));later(next,ms);}catch(e){console.error('Chart rendering failed',e);panel.style.visibility='hidden';document.body.classList.remove('cc-chart-active');later(next,0);}}next();}
 
 window.ccChartMapTest=map;
@@ -6051,14 +6056,14 @@ body.layout7-active #freshEOO.cc-new-summary .cc-new-scorecard .ns-banner span{f
 body.layout7-active #ccMatchCharts.live-chart{display:flex!important;flex-direction:column;gap:var(--presentation-pad);}
 #ccMatchCharts .chart-grid{flex:1;min-height:0;display:flex;flex-direction:column;}
 #ccMatchCharts .chart-tile{flex:1;min-height:0;display:flex;flex-direction:column;align-items:stretch;position:relative;gap:4px;}
-#ccMatchCharts .chart-footer{display:flex;flex-direction:column;align-self:flex-start;flex:none;gap:4px;margin:0 0 2px 5.3%;padding:5px 9px;background:rgba(18,10,15,var(--overlay-opacity,.8));border:1px solid #69504c;border-radius:5px;max-width:90%;box-sizing:border-box;z-index:3;}
+#ccMatchCharts .chart-footer{display:flex;flex-direction:column;align-self:flex-start;flex:none;gap:4px;margin:0 0 2px 9.6%;padding:5px 9px;background:rgba(18,10,15,var(--overlay-opacity,.8));border:1px solid #69504c;border-radius:5px;max-width:90%;box-sizing:border-box;z-index:3;}
 #ccMatchCharts .chart-team{display:flex;align-items:center;gap:8px;min-width:0;font:bold clamp(10px,2.3vh,18px) Arial,sans-serif;--legend-color:#ef2348;}
 #ccMatchCharts .chart-team.team-1{--legend-color:#cd956c;}
 #ccMatchCharts .chart-team::before{content:"";flex:0 0 24px;height:12px;background:radial-gradient(circle,var(--legend-color) 0 4px,transparent 4.5px),linear-gradient(var(--legend-color),var(--legend-color)) center/100% 3px no-repeat;}
 #ccMatchCharts.cc-bar-legend .chart-team::before{background:var(--legend-color);border-radius:2px;}
 #ccMatchCharts .chart-team>span{min-width:0;overflow-wrap:anywhere;}
 #ccMatchCharts .chart-team strong{margin-left:auto;padding-left:12px;white-space:nowrap;}
-#ccMatchCharts.cc-legend-inside .chart-footer{position:absolute;top:12%;left:10%;margin:0;max-width:55%;}
+#ccMatchCharts.cc-legend-inside .chart-footer{position:absolute;top:0;left:0;margin:0;max-width:85%;z-index:5;}
 #ccMatchCharts .chart-tile>svg,#ccMatchCharts .chart-tile>canvas{flex:1 1 0;min-height:0;height:0;width:100%;max-height:none;object-fit:contain;}
 body.layout7-active #freshEOO.cc-new-summary .cc-new-scorecard{display:flex!important;flex-direction:column;gap:4px;}
 body.layout7-active #freshEOO.cc-new-summary .ns-grid{flex:1;min-height:0;overflow:auto;align-items:start!important;}
